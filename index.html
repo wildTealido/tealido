@@ -4,141 +4,590 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
-  <link rel="icon" type="image/png" href="favicon.png" />
   <meta name="description" content="Tealido幻末：异常报告#103：该域名已被不明生物单方面宣布占领O.o" />
   <meta name="keywords" content="Tealido, 幻末, 一只幻末, Tealido幻末, 一只野生的幻末" />
   <meta name="google-site-verification" content="h_dfPwPyRQ5TXyLkgpBdhDA0U9S4u-fpW-q91pnFVY" />
   <title>Tealido【幻末】 - 一只野生的幻末</title>
   <style>
-    /*  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起
-     对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起
-     对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起
-     对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起
-     对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起
-     对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起
-     对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起
-    */
-    :root { --black:#0a090d; --white:#fff; --purple:#d100ff; --violet:#8d4cff; --muted:#d4c9df; --panel:rgba(24,16,34,.86); }
-    * { box-sizing:border-box; }
-    html { scroll-behavior:smooth; }
-    body { margin:0; color:var(--white); background:#100b17; font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; line-height:1.7; overflow-x:hidden; text-shadow:1px 1px 0 var(--black),2px 2px 0 rgba(209,0,255,.58); }
-    body::before { content:""; position:fixed; inset:0; z-index:-2; background:radial-gradient(circle at 85% 5%,#621783 0,transparent 27%),radial-gradient(circle at 7% 75%,#28134d 0,transparent 32%),linear-gradient(135deg,#08070c,#1b1025 56%,#0a080e); }
-    body::after { content:""; position:fixed; inset:0; z-index:-1; opacity:.18; pointer-events:none; background-image:radial-gradient(#fff 1px,transparent 1px); background-size:46px 46px; }
-    a { color:inherit; text-decoration:none; }
-    .wrap { width:min(1080px,calc(100% - 40px)); margin:auto; }
-    header { position:sticky; top:0; z-index:5; background:rgba(8,7,12,.82); backdrop-filter:blur(14px); border-bottom:1px solid rgba(234,195,255,.2); }
-    nav { height:70px; display:flex; align-items:center; justify-content:space-between; }
-    .brand { display:flex; align-items:center; gap:12px; font-weight:900; letter-spacing:.05em; }
-    .brand-mark { width:34px; height:34px; display:grid; place-items:center; background:transparent; color:var(--purple); }
-    .clover-mark { width:32px; height:32px; display:block; filter:drop-shadow(2px 2px 0 var(--black)); }
-    .links { display:flex; gap:24px; color:var(--muted); font-size:16px; }
-    .links a:hover { color:#fff; }
-    /* 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起
-     对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起
-     对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起
-     对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起*/
-    .headline { color:#fff; -webkit-text-stroke:3px var(--black); text-shadow:4px 4px 0 var(--purple),7px 7px 0 var(--black); }
-    .hero { min-height:calc(100vh - 70px); display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:46px; padding:76px 0 92px; }
-    .eyebrow { display:inline-block; background:var(--purple); color:#fff; padding:3px 11px; font-size:15px; font-weight:900; letter-spacing:.14em; box-shadow:4px 4px 0 var(--black); }
-    h1 { max-width:620px; margin:20px 0 24px; font-size:clamp(42px,6.5vw,76px); line-height:1.12; letter-spacing:-.06em; }
-    .hero-copy { color:var(--muted); font-size:20px; max-width:560px; margin:0; }
-    .hero-actions { display:flex; flex-wrap:wrap; gap:14px; margin-top:30px; }
-    .button { display:inline-block; padding:10px 18px; border:2px solid #fff; color:#fff; font-weight:900; font-size:14px; box-shadow:4px 4px 0 var(--black); transition:.18s ease; }
-    .button.primary { background:var(--purple); border-color:var(--black); }
-    .button:hover { transform:translate(3px,3px); box-shadow:1px 1px 0 var(--black); }
-    .portrait { position:relative; min-height:500px; display:grid; place-items:center; }
-    .portrait::before,.portrait::after { content:""; position:absolute; border:2px solid var(--purple); transform:rotate(-14deg); }
-    .portrait::before { width:320px; height:310px; background:rgba(92,23,131,.22); }
-    .portrait::after { width:370px; height:340px; border-color:#fff; opacity:.2; transform:rotate(20deg); }
-    .portrait img { position:relative; z-index:1; width:min(440px,82vw); height:500px; object-fit:contain; object-position:center bottom; filter:drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209,0,255,.72)); animation:float 5s ease-in-out infinite; }
-    @keyframes float { 50% { transform:translateY(-10px) rotate(1deg); } }
-    section { padding:82px 0; }
-    .section-title { margin:0 0 24px; font-size:42px; letter-spacing:-.04em; }
-    .profile-facts { color:#fff; max-width:760px; margin:0 0 14px; font-size:20px; line-height:1.55; }
-    .intro-line { color:var(--muted); max-width:760px; margin:0 0 28px; font-size:19px; }
-    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; }
-    .card { min-height:175px; padding:22px; background:var(--panel); border:1px solid rgba(234,195,255,.2); box-shadow:6px 6px 0 rgba(0,0,0,.42); }
-    .card-number { color:var(--purple); font-size:12px; font-weight:900; }
-    .card h3 { margin:11px 0 7px; font-size:24px; }
-    .card p { margin:0; color:var(--muted); font-size:17px; }
-    .lamp-panel { display:flex; width:fit-content; max-width:100%; align-items:center; gap:16px; padding:12px 18px; background:linear-gradient(135deg,#551678,#241035); border:2px solid var(--black); box-shadow:5px 5px 0 var(--purple); }
-    .lamp-button { width:92px; height:92px; display:grid; place-items:center; cursor:pointer; border:0; background:transparent; padding:0; touch-action:manipulation; }
-    .lamp-button:focus-visible { outline:3px solid #fff; outline-offset:8px; }
-    .pixel-lamp { width:82px; height:82px; image-rendering:pixelated; transition:filter .32s ease,transform .18s ease; filter:brightness(var(--lamp-brightness,.28)) drop-shadow(0 0 4px rgba(255,225,109,.25)); }
-    .lamp-button:active .pixel-lamp { transform:scale(.94); }
-    .lamp-copy h3 { margin:0; font-size:19px; }
-    .lamp-copy p { margin:0; color:#fff; font-size:18px; line-height:1.45; }
+    /* 颜色与字幕描边样式：纯白字芯 + 较粗纯黑外描边 + 右下偏重硬紫边（不用 -webkit-text-stroke，避免 13 寸屏笔画交点黑点） */
+    :root {
+      --black: #000;
+      --white: #fff;
+      --purple: #d100ff;
+      --purple-edge: #c400f5;
+      --violet: #8d4cff;
+      --muted: #f5eeff;
+      --panel: rgba(24, 16, 34, .86);
+      --font-main: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --stroke-body:
+        -1px -1px 0 #000,
+         1px -1px 0 #000,
+        -1px  1px 0 #000,
+         1px  1px 0 #000,
+         0   -1px 0 #000,
+         0    1px 0 #000,
+        -1px  0   0 #000,
+         1px  0   0 #000,
+        -2px -2px 0 #000,
+         2px -2px 0 #000,
+        -2px  2px 0 #000,
+         2px  2px 0 #000,
+         0   -2px 0 #000,
+         0    2px 0 #000,
+        -2px  0   0 #000,
+         2px  0   0 #000,
+         3px -1px 0 var(--purple-edge),
+         3.5px 0   0 var(--purple-edge),
+         3.5px 1.5px 0 var(--purple-edge),
+         3.5px 3px 0 var(--purple-edge),
+        -1px  3px 0 var(--purple-edge),
+         0    3.5px 0 var(--purple-edge),
+         1.5px 3.5px 0 var(--purple-edge),
+         3px  3.5px 0 var(--purple-edge),
+         2px  2px 2px rgba(209, 0, 255, .55);
+      --stroke-headline:
+        -1.5px -1.5px 0 #000,
+         1.5px -1.5px 0 #000,
+        -1.5px  1.5px 0 #000,
+         1.5px  1.5px 0 #000,
+         0     -1.5px 0 #000,
+         0      1.5px 0 #000,
+        -1.5px  0     0 #000,
+         1.5px  0     0 #000,
+        -3px   -3px   0 #000,
+         3px   -3px   0 #000,
+        -3px    3px   0 #000,
+         3px    3px   0 #000,
+         0     -3px   0 #000,
+         0      3px   0 #000,
+        -3px    0     0 #000,
+         3px    0     0 #000,
+        -3px   -1.5px 0 #000,
+         3px   -1.5px 0 #000,
+        -3px    1.5px 0 #000,
+         3px    1.5px 0 #000,
+        -1.5px -3px   0 #000,
+         1.5px -3px   0 #000,
+        -1.5px  3px   0 #000,
+         1.5px  3px   0 #000,
+         5px   -1.5px 0 var(--purple-edge),
+         5.5px  0     0 var(--purple-edge),
+         5.5px  2px   0 var(--purple-edge),
+         5.5px  4px   0 var(--purple-edge),
+        -1.5px  5px   0 var(--purple-edge),
+         0      5.5px 0 var(--purple-edge),
+         2px    5.5px 0 var(--purple-edge),
+         4px    5.5px 0 var(--purple-edge),
+         5.5px  5.5px 0 var(--purple-edge),
+         3px    3px   3px rgba(209, 0, 255, .55);
+      --stroke-compact:
+        -1px -1px 0 #000,
+         1px -1px 0 #000,
+        -1px  1px 0 #000,
+         1px  1px 0 #000,
+        -1.5px 0  0 #000,
+         1.5px 0  0 #000,
+         0  -1.5px 0 #000,
+         0   1.5px 0 #000,
+         2.5px 0   0 var(--purple-edge),
+         2.5px 1.5px 0 var(--purple-edge),
+         0   2.5px 0 var(--purple-edge),
+         1.5px 2.5px 0 var(--purple-edge),
+         2.5px 2.5px 0 var(--purple-edge);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--white);
+      background: #100b17;
+      font-family: var(--font-main);
+      font-weight: 700;
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-shadow: var(--stroke-body);
+    }
+    body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: radial-gradient(circle at 85% 5%, #621783 0, transparent 27%), radial-gradient(circle at 7% 75%, #28134d 0, transparent 32%), linear-gradient(135deg, #08070c, #1b1025 56%, #0a080e); }
+    body::after { content: ""; position: fixed; inset: 0; z-index: -1; opacity: .18; pointer-events: none; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 46px 46px; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin: auto; }
+    header { position: sticky; top: 0; z-index: 5; background: rgba(8, 7, 12, .82); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(234, 195, 255, .2); }
+    nav { height: 70px; display: flex; align-items: center; justify-content: space-between; }
+    .brand-group { position: relative; display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; font-weight: 900; letter-spacing: .04em; color: var(--white); }
+    .cat-button {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex: 0 0 auto;
+    }
+    .cat-button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
+    .cat-svg {
+      width: 36px;
+      height: 42px;
+      display: block;
+      overflow: visible;
+      pointer-events: none;
+      filter: drop-shadow(2px 2px 0 var(--purple-edge));
+      transition: transform .16s ease;
+    }
+    .cat-button:hover .cat-svg { transform: scale(1.07); }
+    .cat-button.is-meowing .cat-svg { animation: catHop .34s ease; }
+    @keyframes catHop {
+      0% { transform: scale(1, 1); }
+      30% { transform: scale(1.12, .9) translateY(2px); }
+      65% { transform: scale(.96, 1.08) translateY(-3px) rotate(-4deg); }
+      100% { transform: scale(1, 1) translateY(0) rotate(0); }
+    }
+    .cat-meow-bubble {
+      position: absolute;
+      left: 6px;
+      top: 44px;
+      z-index: 20;
+      pointer-events: none;
+      white-space: nowrap;
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: var(--stroke-compact);
+      animation: meowPop 1.15s ease-out forwards;
+    }
+    @keyframes meowPop {
+      0% { opacity: 0; transform: translate(0, 4px) scale(.85); }
+      15% { opacity: 1; transform: translate(0, 0) scale(1.06); }
+      78% { opacity: 1; transform: translate(0, -3px) scale(1); }
+      100% { opacity: 0; transform: translate(0, -9px) scale(.96); }
+    }
+    .links { display: flex; gap: 24px; color: var(--muted); font-size: 16px; }
+    .links a:hover { color: #fff; }
+    /* 纯白字芯 + 紧贴黑边 + 紫红霓虹外环，彻底避免内描边黑点 */
+    .headline { color: #fff; font-weight: 900; text-shadow: var(--stroke-headline); }
+    .hero { min-height: calc(100vh - 70px); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 46px; padding: 76px 0 92px; }
+    .eyebrow { display: inline-block; background: var(--purple); color: #fff; padding: 3px 11px; font-size: 15px; font-weight: 900; letter-spacing: .12em; box-shadow: 4px 4px 0 var(--black); text-shadow: -1px -1px 0 var(--black), 1px -1px 0 var(--black), -1px 1px 0 var(--black), 1px 1px 0 var(--black); }
+    h1 { max-width: 620px; margin: 20px 0 24px; font-size: clamp(42px, 6.2vw, 74px); line-height: 1.15; letter-spacing: .01em; word-break: keep-all; }
+    .hero-copy { color: var(--white); font-size: 20px; max-width: 560px; margin: 0; letter-spacing: .02em; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+    .button { display: inline-block; padding: 10px 18px; border: 2px solid #fff; color: #fff; font-weight: 900; font-size: 14px; box-shadow: 4px 4px 0 var(--black); transition: .18s ease; text-shadow: var(--stroke-compact); }
+    .button.primary { background: var(--purple); border-color: var(--black); text-shadow: -1px -1px 0 var(--black), 1px -1px 0 var(--black), -1px 1px 0 var(--black), 1px 1px 0 var(--black); }
+    .button:hover { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--black); }
+    .portrait { position: relative; min-height: 500px; display: grid; place-items: center; }
+    .portrait::before, .portrait::after { content: ""; position: absolute; border: 2px solid var(--purple); transform: rotate(-14deg); }
+    .portrait::before { width: 320px; height: 310px; background: rgba(92, 23, 131, .22); }
+    .portrait::after { width: 370px; height: 340px; border-color: #fff; opacity: .2; transform: rotate(20deg); }
+    .portrait img { position: relative; z-index: 1; width: min(440px, 82vw); height: 500px; object-fit: contain; object-position: center bottom; filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)); animation: float 5s ease-in-out infinite; }
+    @keyframes float { 50% { transform: translateY(-10px) rotate(1deg); } }
+    section { padding: 82px 0; scroll-margin-top: 76px; }
+    .section-title { margin: 0 0 24px; font-size: 42px; letter-spacing: .01em; }
+    .profile-facts { color: #fff; max-width: 760px; margin: 0 0 14px; font-size: 20px; line-height: 1.75; letter-spacing: .02em; }
+    .intro-line { color: var(--muted); max-width: 760px; margin: 0 0 28px; font-size: 19px; letter-spacing: .02em; }
+    .secret-tag {
+      display: inline;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font: inherit;
+      letter-spacing: inherit;
+      text-align: left;
+      text-shadow: inherit;
+      cursor: pointer;
+    }
+    .secret-tag:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+    .secret-tag.is-flashing {
+      animation: secretFlash .24s ease-out;
+    }
+    @keyframes secretFlash {
+      0% { opacity: .25; }
+      100% { opacity: 1; }
+    }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .card { min-height: 175px; padding: 22px; background: var(--panel); border: 1px solid rgba(234, 195, 255, .2); box-shadow: 6px 6px 0 rgba(0, 0, 0, .42); }
+    .card-number { color: var(--purple); font-size: 13px; font-weight: 900; letter-spacing: .04em; text-shadow: -1px -1px 0 var(--black), 1px -1px 0 var(--black), -1px 1px 0 var(--black), 1px 1px 0 var(--black); }
+    .card h3 { margin: 11px 0 7px; font-size: 24px; }
+    .card p { margin: 8px 0 0; color: var(--white); font-size: 17px; letter-spacing: .02em; }
+    .lamp-panel { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 16px; padding: 12px 18px; background: linear-gradient(135deg, #551678, #241035); border: 2px solid var(--black); box-shadow: 5px 5px 0 var(--purple); }
+    .lamp-button { width: 92px; height: 92px; display: grid; place-items: center; cursor: pointer; border: 0; background: transparent; padding: 0; touch-action: manipulation; }
+    .lamp-button:focus-visible { outline: 3px solid #fff; outline-offset: 8px; }
+    .pixel-lamp { width: 82px; height: 82px; image-rendering: pixelated; transition: filter .32s ease, transform .18s ease; filter: brightness(var(--lamp-brightness, .28)) drop-shadow(0 0 4px rgba(255, 225, 109, .25)); }
+    .lamp-button:active .pixel-lamp { transform: scale(.94); }
+    .lamp-copy h3 { margin: 0; font-size: 19px; }
+    .lamp-copy p { margin: 0; color: #fff; font-size: 18px; line-height: 1.5; letter-spacing: .02em; }
 
-    .ticker { border-top:2px solid var(--purple); border-bottom:2px solid var(--purple); padding:10px 0; background:#09070d; }
-    .ticker-inner { display:flex; align-items:center; gap:14px; }
-    .ticker-label { flex:0 0 auto; padding:3px 9px; background:var(--purple); color:#fff; font-size:15px; font-weight:900; }
-    .ticker-window { height:66px; overflow:hidden; flex:1; }
-    .ticker-track { transition:transform .55s cubic-bezier(.2,.75,.25,1); }
-    .ticker-item { height:66px; display:flex; align-items:center; color:#fff; font-size:16px; font-weight:900; letter-spacing:.03em; white-space:normal; }
-    .ticker-dot { color:var(--purple); margin-right:10px; }
-    footer { padding:30px 0 50px; color:var(--muted); font-size:13px; }
-    .footer-row { display:flex; justify-content:space-between; gap:16px; }
-    @media (max-width:760px) { .headline { -webkit-text-stroke:0; text-shadow:2px 2px 0 var(--purple),4px 4px 0 var(--black); } .wrap { width:min(100% - 28px,560px); } .links { display:none; } .hero { grid-template-columns:1fr; padding:55px 0 70px; } .portrait { order:-1; min-height:350px; } .portrait img { width:290px; height:360px; } .portrait::before { width:230px; height:220px; } .portrait::after { width:270px; height:250px; } h1 { font-size:clamp(40px,13vw,64px); } .hero-copy { font-size:18px; } .section-title { font-size:35px; } section { padding:64px 0; } .grid { grid-template-columns:1fr; } .lamp-panel { width:100%; } .ticker-window { height:86px; } .ticker-item { height:86px; font-size:15px; } .footer-row { display:block; } .footer-row span { display:block; margin-top:8px; } }
+    .ticker { border-top: 2px solid var(--purple); border-bottom: 2px solid var(--purple); padding: 10px 0; background: #09070d; }
+    .ticker-inner { display: flex; align-items: center; gap: 14px; }
+    .ticker-label { flex: 0 0 auto; padding: 3px 9px; background: var(--purple); color: #fff; font-size: 15px; font-weight: 900; text-shadow: -1px -1px 0 var(--black), 1px -1px 0 var(--black), -1px 1px 0 var(--black), 1px 1px 0 var(--black); }
+    .ticker-window { height: 66px; overflow: hidden; flex: 1; }
+    .ticker-track { transition: transform .55s cubic-bezier(.2, .75, .25, 1); }
+    .ticker-item { height: 66px; display: flex; align-items: center; padding-left: calc(1em + 10px); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .03em; white-space: normal; }
+    footer { padding: 30px 0 50px; color: var(--muted); font-size: 13px; text-shadow: var(--stroke-compact); }
+    .footer-row { display: flex; justify-content: space-between; gap: 16px; }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding: 55px 0 70px; gap: 36px; }
+      .portrait { order: -1; min-height: 380px; }
+      .portrait img { width: min(340px, 78vw); height: 390px; }
+      .portrait::before { width: 250px; height: 240px; }
+      .portrait::after { width: 290px; height: 270px; }
+    }
+    @media (max-width: 760px) {
+      .headline {
+        text-shadow:
+          -1px -1px 0 #000,
+           1px -1px 0 #000,
+          -1px  1px 0 #000,
+           1px  1px 0 #000,
+          -2px -2px 0 #000,
+           2px -2px 0 #000,
+          -2px  2px 0 #000,
+           2px  2px 0 #000,
+           0   -2px 0 #000,
+           0    2px 0 #000,
+          -2px  0   0 #000,
+           2px  0   0 #000,
+           3.5px -1px 0 var(--purple-edge),
+           4px    0   0 var(--purple-edge),
+           4px    2px 0 var(--purple-edge),
+          -1px    3.5px 0 var(--purple-edge),
+           0      4px 0 var(--purple-edge),
+           2px    4px 0 var(--purple-edge),
+           4px    4px 0 var(--purple-edge),
+           2px    2px 2px rgba(209, 0, 255, .55);
+      }
+      .wrap { width: min(100% - 28px, 560px); }
+      .brand-group { gap: 6px; }
+      .brand { font-size: 14px; white-space: nowrap; }
+      .cat-button { width: 34px; height: 38px; }
+      .cat-svg { width: 31px; height: 36px; }
+      .links { gap: 14px; font-size: 14px; white-space: nowrap; }
+      .portrait { min-height: 350px; }
+      .portrait img { width: 290px; height: 360px; }
+      .portrait::before { width: 230px; height: 220px; }
+      .portrait::after { width: 270px; height: 250px; }
+      h1 { font-size: clamp(40px, 13vw, 64px); }
+      .hero-copy { font-size: 18px; }
+      .section-title { font-size: 35px; }
+      section { padding: 64px 0; }
+      .grid { grid-template-columns: 1fr; }
+      .lamp-panel { width: 100%; }
+      .ticker-window { height: 98px; }
+      .ticker-item { height: 98px; font-size: 15px; }
+      .footer-row { display: block; }
+      .footer-row span { display: block; margin-top: 8px; }
+    }
   </style>
 </head>
 <body>
   <header><div class="wrap"><nav>
-    <a class="brand" href=" " aria-label="回到顶部"><span class="brand-mark" aria-hidden="true"><img class="clover-mark" src="assets/tealido-icon.png" alt="" style="object-fit:contain;image-rendering:pixelated;" /></span><span>Tealido幻末</span></a >
-    <div class="links"><a href="#profile">幻末图鉴</a ><a href="#habits">生活习性</a ></div>
+    <div class="brand-group" id="brandGroup">
+      <button type="button" id="catButton" class="cat-button" aria-label="点一下小猫咪">
+        <svg class="cat-svg" viewBox="0 0 58 68" role="img" aria-label="手绘小猫咪">
+          <!-- 贴纸感白色底衬，让暗背景下的胡须、耳尖动线和尾巴轮廓同样清晰 -->
+          <g fill="#fff" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 21.5 54.5 Q 11 53 9.5 46 Q 8.5 41.5 13 42.5 Q 16.5 43.5 21.8 51.5 Z" />
+            <path d="M 18 27 L 18.5 16.5 Q 19 14.5 21.2 16 L 27.2 20.5 Q 31.8 18 36 18.6 L 40.8 11 Q 42.5 9.2 44.2 11.4 L 49.2 26 Q 50.4 32.5 48.8 37.5 Q 46.8 40.8 42.8 41.2 L 42.8 53 Q 42.5 60.5 36.5 61.5 Q 27.5 62 21.8 55.5 Q 21.2 48.5 26.2 40.8 Q 19.8 40 18.8 33.5 Z" />
+            <path d="M 13 28.8 L 19.2 30.2" fill="none" />
+            <path d="M 47.5 29.2 L 53.5 27.8" fill="none" />
+          </g>
+          <!-- 手绘黑色墨线 -->
+          <g fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <!-- 尾巴 -->
+            <path d="M 21.5 54.5 Q 11 53 9.5 46 Q 8.5 41.5 13 42.5 Q 16.5 43.5 21.5 51.5" />
+            <!-- 左耳 -->
+            <path d="M 18 26.5 L 18.5 16.5 Q 19 14.5 21.2 16 L 26.5 20.2" />
+            <!-- 头顶短弧 -->
+            <path d="M 29 19.5 Q 32.5 18 35.8 18.6" />
+            <!-- 右耳与右侧轮廓 -->
+            <path d="M 37.5 16.8 L 40.8 11 Q 42.5 9.2 44.2 11.4 L 49.2 26" />
+            <!-- 脸颊与修长坐姿身体 -->
+            <path d="M 18.8 33.5 Q 19.8 40 26.2 40.8 Q 21.8 48.5 21.8 55.5 Q 27.5 62 36.5 61.5 Q 42.5 60.5 42.8 53 L 42.8 41.2 Q 49 40 49.6 33.5" />
+            <!-- 左右小胡须 -->
+            <path d="M 13 28.8 L 19.2 30.2" />
+            <path d="M 47.5 29.2 L 53.5 27.8" />
+          </g>
+          <!-- 小黑豆豆眼 -->
+          <ellipse cx="29.8" cy="31.8" rx="1.8" ry="3.7" fill="#111" transform="rotate(-7 29.8 31.8)" />
+          <ellipse cx="39.8" cy="31" rx="1.8" ry="3.7" fill="#111" transform="rotate(-5 39.8 31)" />
+        </svg>
+      </button>
+      <a class="brand" href="#top" aria-label="回到顶部">Tealido幻末</a>
+    </div>
+    <div class="links"><a href="#profile">幻末图鉴</a><a href="#habits">生活习性</a></div>
   </nav></div></header>
   <main id="top">
     <div class="wrap hero">
       <div>
         <div class="eyebrow">TEALIDO 幻末</div>
         <h1 class="headline">Tealido幻末</h1>
-        <p class="hero-copy">异常报告#103：该域名已被不明生物单方面宣布占领O.o</p >
-        <div class="hero-actions"><a class="button primary" href="#profile">幻末图鉴</a ><a class="button" href="#habits">生活习性</a ></div>
+        <p class="hero-copy">异常报告#103：该域名已被不明生物单方面宣布占领O.o</p>
+        <div class="hero-actions"><a class="button primary" href="#profile">幻末图鉴</a><a class="button" href="#habits">生活习性</a></div>
       </div>
       <div class="portrait" aria-label="Tealido幻末像素图"><img id="heroPortrait" src="assets/tealido-normal.png" alt="Tealido幻末像素头像" /></div>
     </div>
-    <section id="profile"><div class="wrap"><h2 class="headline section-title">幻末图鉴</h2><p class="profile-facts">喜欢的天气：？？？<br />尾巴长度：数据异常<br />喜欢的冰淇淋口味：机密</p ><p class="intro-line">由于幻末极为神秘，图鉴暂未更新。</p ></div></section>
+    <section id="profile"><div class="wrap"><h2 class="headline section-title">幻末图鉴</h2><p class="profile-facts">喜欢的天气：？？？<br />尾巴长度：数据异常<br />喜欢的冰淇淋口味：<button type="button" id="secretFlavor" class="secret-tag" aria-live="polite">机密</button></p><p class="intro-line">由于幻末极为神秘，图鉴暂未更新。</p></div></section>
     <section id="habits"><div class="wrap"><h2 class="headline section-title">幻末的生活习性</h2><div class="grid">
-      <article class="card"><div class="card-number">栖息地</div><p>常出没于没人的角落</p ></article>
-      <article class="card"><div class="card-number">出没时间</div><p>多于夜晚进行活动（肯定不是因为睡不着TwT</p ></article>
-      <article class="card"><div class="card-number">饮食习惯</div><p>最喜欢的食物是…冰淇淋！</p ></article>
+      <article class="card"><div class="card-number">栖息地</div><p>常出没于没人的角落</p></article>
+      <article class="card"><div class="card-number">出没时间</div><p>多于夜晚进行活动（肯定不是因为睡不着TwT</p></article>
+      <article class="card"><div class="card-number">饮食习惯</div><p>最喜欢的食物是…冰淇淋！</p></article>
     </div></div></section>
-    <section id="lamp"><div class="wrap"><div class="lamp-panel"><button class="lamp-button" id="lampButton" type="button" aria-label="点击让小灯泡变亮"><svg id="pixelLamp" class="pixel-lamp" viewBox="0 0 16 16" role="img" aria-label="可点击的像素灯泡"><g shape-rendering="crispEdges"><rect x="6" y="0" width="4" height="1" fill="#fff8b0"/><rect x="4" y="1" width="8" height="1" fill="#fff8b0"/><rect x="3" y="2" width="10" height="1" fill="#ffe46e"/><rect x="2" y="3" width="12" height="5" fill="#ffd54a"/><rect x="3" y="8" width="10" height="1" fill="#ffbc35"/><rect x="4" y="9" width="8" height="1" fill="#ffbc35"/><rect x="5" y="10" width="6" height="1" fill="#a04cff"/><rect x="5" y="11" width="6" height="2" fill="#7130b7"/><rect x="6" y="13" width="4" height="1" fill="#fff"/><rect x="7" y="14" width="2" height="1" fill="#35125b"/><rect x="5" y="3" width="1" height="1" fill="#fff"/><rect x="6" y="4" width="1" height="3" fill="#fffdf0"/><rect x="9" y="4" width="1" height="3" fill="#fffdf0"/><rect x="7" y="6" width="2" height="1" fill="#fffdf0"/></g></svg></button><div class="lamp-copy"><p id="lampMessage">It’s time to sleep!</p ></div></div></div></section>
+    <section id="lamp"><div class="wrap"><div class="lamp-panel"><button class="lamp-button" id="lampButton" type="button" aria-label="点击让小灯泡变亮"><svg id="pixelLamp" class="pixel-lamp" viewBox="0 0 16 16" role="img" aria-label="可点击的像素灯泡"><g shape-rendering="crispEdges"><rect x="6" y="0" width="4" height="1" fill="#fff8b0"/><rect x="4" y="1" width="8" height="1" fill="#fff8b0"/><rect x="3" y="2" width="10" height="1" fill="#ffe46e"/><rect x="2" y="3" width="12" height="5" fill="#ffd54a"/><rect x="3" y="8" width="10" height="1" fill="#ffbc35"/><rect x="4" y="9" width="8" height="1" fill="#ffbc35"/><rect x="5" y="10" width="6" height="1" fill="#a04cff"/><rect x="5" y="11" width="6" height="2" fill="#7130b7"/><rect x="6" y="13" width="4" height="1" fill="#fff"/><rect x="7" y="14" width="2" height="1" fill="#35125b"/><rect x="5" y="3" width="1" height="1" fill="#fff"/><rect x="6" y="4" width="1" height="3" fill="#fffdf0"/><rect x="9" y="4" width="1" height="3" fill="#fffdf0"/><rect x="7" y="6" width="2" height="1" fill="#fffdf0"/></g></svg></button><div class="lamp-copy"><p id="lampMessage" aria-live="polite">It’s time to sleep!</p></div></div></div></section>
   </main>
   <div class="ticker" aria-label="循环播放的底部文本">
     <div class="wrap ticker-inner">
       <div class="ticker-label">幻末资讯</div>
       <div class="ticker-window"><div id="tickerTrack" class="ticker-track">
-        <div class="ticker-item"><span class="ticker-dot">✦</span>一只野生的幻末出没中</div>
-        <div class="ticker-item"><span class="ticker-dot">✦</span>幻末，本质上是宇宙中最神秘的高智慧产物，但是吃起来是苹果味的！</div>
-        <div class="ticker-item"><span class="ticker-dot">✦</span>“最新研究表明，幻末头发的黄色程度与尾巴长度成反比。”此番言论引发黄发长尾派幻末的强烈不满</div>
-        <div class="ticker-item"><span class="ticker-dot">✦</span>摄入一只幻末的热量，相当于摄入三只成年蛞蝓猫</div>
-        <div class="ticker-item"><span class="ticker-dot">✦</span>有学者指出，世界上只有一只野生幻末为真幻末，大量幻末表示质疑。</div>
-        <div class="ticker-item"><span class="ticker-dot">✦</span>“只有笨蛋才会认为所有的幻末都是假的！”一只愚蠢的幻末如是说道。</div>
-        <div class="ticker-item"><span class="ticker-dot">✦</span>温馨提示：如果连续吃太多冰淇淋，可能会导致幻末脑袋被冻住成为愚蠢的幻末</div>
-        <div class="ticker-item"><span class="ticker-dot">✦</span>全球冰淇淋的数量正在快速减少。</div>
+        <div class="ticker-item">一只野生的幻末出没中</div>
+        <div class="ticker-item">幻末，本质上是宇宙中最神秘的高智慧产物，但是吃起来是苹果味的！</div>
+        <div class="ticker-item">“最新研究表明，幻末头发的黄色程度与尾巴长度成反比。”此番言论引发黄发长尾派幻末的强烈不满</div>
+        <div class="ticker-item">摄入一只幻末的热量，相当于摄入三只成年蛞蝓猫</div>
+        <div class="ticker-item">有学者指出，世界上只有一只野生幻末为真幻末，大量幻末表示质疑。</div>
+        <div class="ticker-item">“只有笨蛋才会认为所有的幻末都是假的！”一只愚蠢的幻末如是说道。</div>
+        <div class="ticker-item">温馨提示：如果连续吃太多冰淇淋，可能会导致幻末脑袋被冻住成为愚蠢的幻末</div>
+        <div class="ticker-item">全球冰淇淋的数量正在快速减少。</div>
       </div></div>
     </div>
   </div>
   <footer><div class="wrap footer-row"><span>© 2026 Tealido幻末</span><span>幻末酱赛高！</span></div></footer>
   <script>
+    // 左上角小猫咪：点一下会抖抖耳朵、冒出“喵~”并轻柔叫一声。
+    const catButton = document.getElementById('catButton');
+    const brandGroup = document.getElementById('brandGroup');
+    if (catButton && brandGroup) {
+      const meowWords = ['喵~', '喵呜~', '咪~', '喵！', '咪呜~'];
+      let meowCount = 0;
+      let catAnimTimer = null;
+      let audioCtx = null;
+
+      const playMeow = () => {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const p = 0.96 + Math.random() * 0.14;
+          const dur = 0.50 + Math.random() * 0.08;
+
+          // 声带谐波源（锯齿波 + 柔和三角波）+ 轻微颤音，提供清晰的元音共振峰泛音
+          const saw = audioCtx.createOscillator();
+          const tri = audioCtx.createOscillator();
+          const lfo = audioCtx.createOscillator();
+          const lfoGain = audioCtx.createGain();
+          const srcMix = audioCtx.createGain();
+          const triGain = audioCtx.createGain();
+
+          saw.type = 'sawtooth';
+          tri.type = 'triangle';
+          saw.frequency.setValueAtTime(620 * p, now);
+          saw.frequency.exponentialRampToValueAtTime(1040 * p, now + dur * 0.24);
+          saw.frequency.exponentialRampToValueAtTime(920 * p, now + dur * 0.58);
+          saw.frequency.exponentialRampToValueAtTime(640 * p, now + dur);
+
+          tri.frequency.setValueAtTime(620 * p, now);
+          tri.frequency.exponentialRampToValueAtTime(1040 * p, now + dur * 0.24);
+          tri.frequency.exponentialRampToValueAtTime(920 * p, now + dur * 0.58);
+          tri.frequency.exponentialRampToValueAtTime(640 * p, now + dur);
+
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(22, now);
+          lfoGain.gain.setValueAtTime(11 * p, now);
+          lfo.connect(lfoGain);
+          lfoGain.connect(saw.frequency);
+          lfoGain.connect(tri.frequency);
+
+          srcMix.gain.setValueAtTime(0.65, now);
+          triGain.gain.setValueAtTime(0.35, now);
+          saw.connect(srcMix);
+          tri.connect(triGain);
+          triGain.connect(srcMix);
+
+          // 双共振峰滤波模拟“m -> i -> a -> o~”滑音，发出清晰的“喵~”而不是“汪”
+          const f1 = audioCtx.createBiquadFilter();
+          f1.type = 'bandpass';
+          f1.Q.setValueAtTime(4.2, now);
+          f1.frequency.setValueAtTime(340, now);
+          f1.frequency.exponentialRampToValueAtTime(460, now + dur * 0.16);
+          f1.frequency.exponentialRampToValueAtTime(940, now + dur * 0.48);
+          f1.frequency.exponentialRampToValueAtTime(460, now + dur);
+
+          const f2 = audioCtx.createBiquadFilter();
+          f2.type = 'bandpass';
+          f2.Q.setValueAtTime(5.5, now);
+          f2.frequency.setValueAtTime(1400, now);
+          f2.frequency.exponentialRampToValueAtTime(2600, now + dur * 0.20);
+          f2.frequency.exponentialRampToValueAtTime(1650, now + dur * 0.56);
+          f2.frequency.exponentialRampToValueAtTime(920, now + dur);
+
+          const f1Gain = audioCtx.createGain();
+          const f2Gain = audioCtx.createGain();
+          f1Gain.gain.setValueAtTime(1.15, now);
+          f2Gain.gain.setValueAtTime(0.85, now);
+
+          // 极轻的气息声，让叫声更像软绵绵的小奶猫
+          const noiseBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = noiseBuf;
+          const noiseFilter = audioCtx.createBiquadFilter();
+          noiseFilter.type = 'bandpass';
+          noiseFilter.frequency.setValueAtTime(2500, now);
+          noiseFilter.Q.setValueAtTime(2.5, now);
+          const noiseGain = audioCtx.createGain();
+          noiseGain.gain.setValueAtTime(0.014, now);
+          noise.connect(noiseFilter);
+          noiseFilter.connect(noiseGain);
+
+          const smooth = audioCtx.createBiquadFilter();
+          smooth.type = 'lowpass';
+          smooth.frequency.setValueAtTime(3400, now);
+
+          const master = audioCtx.createGain();
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.linearRampToValueAtTime(0.08, now + dur * 0.10);
+          master.gain.linearRampToValueAtTime(0.20, now + dur * 0.26);
+          master.gain.exponentialRampToValueAtTime(0.11, now + dur * 0.68);
+          master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          srcMix.connect(f1);
+          srcMix.connect(f2);
+          f1.connect(f1Gain);
+          f2.connect(f2Gain);
+          f1Gain.connect(smooth);
+          f2Gain.connect(smooth);
+          noiseGain.connect(smooth);
+          smooth.connect(master);
+          master.connect(audioCtx.destination);
+
+          saw.start(now);
+          tri.start(now);
+          lfo.start(now);
+          noise.start(now);
+          saw.stop(now + dur + 0.02);
+          tri.stop(now + dur + 0.02);
+          lfo.stop(now + dur + 0.02);
+          noise.stop(now + dur + 0.02);
+        } catch (err) {
+          // 浏览器禁用音频时静默降级，保留视觉气泡。
+        }
+      };
+
+      catButton.addEventListener('click', () => {
+        catButton.classList.remove('is-meowing');
+        void catButton.offsetWidth;
+        catButton.classList.add('is-meowing');
+        clearTimeout(catAnimTimer);
+        catAnimTimer = setTimeout(() => catButton.classList.remove('is-meowing'), 360);
+
+        const bubble = document.createElement('span');
+        bubble.className = 'cat-meow-bubble';
+        bubble.textContent = meowWords[meowCount % meowWords.length];
+        meowCount += 1;
+        brandGroup.appendChild(bubble);
+        setTimeout(() => bubble.remove(), 1180);
+
+        playMeow();
+      });
+    }
+
     // 北京时间（UTC+8）每年1月3日一整天：切换生日专属大图并在幻末资讯中新增“祝幻末酱生日快乐！”
     const ticker = document.getElementById('tickerTrack');
     const heroPortrait = document.getElementById('heroPortrait');
     const bjNow = new Date(Date.now() + 8 * 3600 * 1000);
     if (bjNow.getUTCMonth() === 0 && bjNow.getUTCDate() === 3) {
-      if (heroPortrait) heroPortrait.src = 'assets/tealido-birthday.png';
+      if (heroPortrait) {
+        heroPortrait.addEventListener('error', () => {
+          if (!heroPortrait.src.endsWith('assets/tealido-normal.png')) {
+            heroPortrait.src = 'assets/tealido-normal.png';
+          }
+        }, { once: true });
+        heroPortrait.src = 'assets/tealido-birthday.png';
+      }
       const bdayItem = document.createElement('div');
       bdayItem.className = 'ticker-item';
-      bdayItem.innerHTML = '<span class="ticker-dot">✦</span>祝幻末酱生日快乐！';
+      bdayItem.textContent = '祝幻末酱生日快乐！';
       ticker.insertBefore(bdayItem, ticker.firstChild);
     }
 
-    //  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起  对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起 对不起
-    
+    // 底部提示逐条上下切换，并在窗口尺寸变化时自动校准高度。
     let tickerIndex = 0;
-    setInterval(() => { tickerIndex = (tickerIndex + 1) % ticker.children.length; ticker.style.transform = `translateY(-${tickerIndex * ticker.children[0].offsetHeight}px)`; }, 6000);
+    const syncTicker = (instant = false) => {
+      const itemHeight = ticker.children[0]?.offsetHeight || 0;
+      if (instant) ticker.style.transition = 'none';
+      ticker.style.transform = `translateY(-${tickerIndex * itemHeight}px)`;
+      if (instant) {
+        void ticker.offsetWidth;
+        ticker.style.transition = '';
+      }
+    };
+    setInterval(() => {
+      tickerIndex = (tickerIndex + 1) % ticker.children.length;
+      syncTicker();
+    }, 6000);
+    window.addEventListener('resize', () => syncTicker(true));
 
-    // 灯泡点击循环：微光 → 半亮 → 明亮 → 最亮 → 熄灭 → 微光。
+    // “机密”彩蛋：鼠标滑过时闪一下“反正不是冰箱里的串味冰淇淋”；若鼠标停留在上面则保持变化，移开后闪回“机密”（手机端支持轻点触发）。
+    const secretFlavor = document.getElementById('secretFlavor');
+    if (secretFlavor) {
+      const DEFAULT_TEXT = '机密';
+      const SECRET_TEXT = '反正不是冰箱里的串味冰淇淋';
+      let isHovering = false;
+      let enteredAt = 0;
+      let revertTimer = null;
+      let flashEndTimer = null;
+
+      const triggerFlash = () => {
+        secretFlavor.classList.remove('is-flashing');
+        void secretFlavor.offsetWidth;
+        secretFlavor.classList.add('is-flashing');
+        clearTimeout(flashEndTimer);
+        flashEndTimer = setTimeout(() => secretFlavor.classList.remove('is-flashing'), 250);
+      };
+
+      secretFlavor.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        isHovering = true;
+        enteredAt = Date.now();
+        clearTimeout(revertTimer);
+        if (secretFlavor.textContent !== SECRET_TEXT) {
+          secretFlavor.textContent = SECRET_TEXT;
+          triggerFlash();
+        }
+      });
+
+      secretFlavor.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        isHovering = false;
+        clearTimeout(revertTimer);
+        const elapsed = Date.now() - enteredAt;
+        const delay = elapsed < 650 ? 650 - elapsed : 80;
+        revertTimer = setTimeout(() => {
+          if (isHovering) return;
+          secretFlavor.textContent = DEFAULT_TEXT;
+          triggerFlash();
+        }, delay);
+      });
+
+      secretFlavor.addEventListener('click', () => {
+        if (isHovering) return;
+        clearTimeout(revertTimer);
+        secretFlavor.textContent = SECRET_TEXT;
+        triggerFlash();
+        revertTimer = setTimeout(() => {
+          if (isHovering) return;
+          secretFlavor.textContent = DEFAULT_TEXT;
+          triggerFlash();
+        }, 1800);
+      });
+    }
+
+    // 灯泡点击循环：微光 → 半亮 → 明亮 → 最亮 → 熄灭 → 微光；从第二轮循环起，最亮档替换为隐藏吐槽。
     const lampButton = document.getElementById('lampButton');
     const lamp = document.getElementById('pixelLamp');
     const lampMessage = document.getElementById('lampMessage');
@@ -149,12 +598,17 @@
       ['.75', '最为温和的灯光…捧在手里一定很舒服UwU'],
       ['1.15', '至少这个世界的太阳不会被点坏…吧']
     ];
+    const lampLoopMessage = '别点了！太阳真要被你点坏了TwT';
     let lampIndex = 0;
+    let lampLoop = 0;
     lamp.style.setProperty('--lamp-brightness', lampStates[lampIndex][0]);
     lampButton.addEventListener('click', () => {
       lampIndex = (lampIndex + 1) % lampStates.length;
+      if (lampIndex === 0) lampLoop += 1;
       lamp.style.setProperty('--lamp-brightness', lampStates[lampIndex][0]);
-      lampMessage.textContent = lampStates[lampIndex][1];
+      lampMessage.textContent = (lampIndex === lampStates.length - 1 && lampLoop >= 1)
+        ? lampLoopMessage
+        : lampStates[lampIndex][1];
     });
   </script>
 </body>
