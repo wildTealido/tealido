@@ -1,4 +1,11 @@
 <!doctype html>
+<!--
+     /\_/\
+  ==( o o )==   T-01-03 // 抓到一只来翻源码的野生幻末O.o
+   (  =^=  )
+  _(       )
+ (__\_____/
+-->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
@@ -96,6 +103,11 @@
          2.5px 2.5px 0 var(--purple-edge);
     }
     * { box-sizing: border-box; }
+    ::selection {
+      background: var(--purple);
+      color: #fff;
+      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+    }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
@@ -188,12 +200,51 @@
     .portrait::before, .portrait::after { content: ""; position: absolute; border: 2px solid var(--purple); transform: rotate(-14deg); }
     .portrait::before { width: 320px; height: 310px; background: rgba(92, 23, 131, .22); }
     .portrait::after { width: 370px; height: 340px; border-color: #fff; opacity: .2; transform: rotate(20deg); }
-    .portrait img { position: relative; z-index: 1; width: min(440px, 82vw); height: 500px; object-fit: contain; object-position: center bottom; filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)); animation: float 5s ease-in-out infinite; }
+    .portrait-stage { position: relative; z-index: 1; display: grid; place-items: center; transition: transform .52s cubic-bezier(.22, 1.32, .36, 1); will-change: transform; }
+    .portrait-stage.is-dragging { z-index: 10; transition: none; cursor: grabbing; }
+    .portrait-stage.is-dragging img { cursor: grabbing; }
+    .portrait-stage.is-poked { animation: portraitBounce .36s ease; }
+    .portrait-stage.is-dizzy { animation: portraitDizzy .54s ease; }
+    @keyframes portraitBounce {
+      0% { transform: scale(1, 1) translateY(0); }
+      32% { transform: scale(1.04, .95) translateY(5px); }
+      68% { transform: scale(.98, 1.03) translateY(-7px); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+    @keyframes portraitDizzy {
+      0%, 100% { transform: rotate(0) translateX(0); }
+      20% { transform: rotate(-5deg) translateX(-8px); }
+      45% { transform: rotate(5deg) translateX(8px); }
+      70% { transform: rotate(-3deg) translateX(-4px); }
+      88% { transform: rotate(1.5deg) translateX(2px); }
+    }
+    .portrait img { position: relative; z-index: 1; width: min(440px, 82vw); height: 500px; object-fit: contain; object-position: center bottom; filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)); animation: float 5s ease-in-out infinite; user-select: none; -webkit-user-drag: none; }
     @keyframes float { 50% { transform: translateY(-10px) rotate(1deg); } }
+    .portrait-bubble {
+      position: absolute;
+      left: 6%;
+      top: 4%;
+      z-index: 4;
+      pointer-events: none;
+      white-space: nowrap;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: .03em;
+      color: #fff;
+      text-shadow: var(--stroke-body);
+      animation: portraitBubble 1.2s ease-out forwards;
+    }
+    @keyframes portraitBubble {
+      0% { opacity: 0; transform: translateY(8px) scale(.88); }
+      15% { opacity: 1; transform: translateY(0) scale(1.04); }
+      78% { opacity: 1; transform: translateY(-8px) scale(1); }
+      100% { opacity: 0; transform: translateY(-16px) scale(.97); }
+    }
     section { padding: 82px 0; scroll-margin-top: 76px; }
     .section-title { margin: 0 0 24px; font-size: 42px; letter-spacing: .01em; }
     .profile-facts { color: #fff; max-width: 760px; margin: 0 0 14px; font-size: 20px; line-height: 1.75; letter-spacing: .02em; }
     .intro-line { color: var(--muted); max-width: 760px; margin: 0 0 28px; font-size: 19px; letter-spacing: .02em; }
+    .footer-slogan.is-flashing { animation: secretFlash .24s ease-out; }
     .secret-tag {
       display: inline;
       padding: 0;
@@ -413,9 +464,9 @@
         <p class="hero-copy">异常报告#103：该域名已被不明生物单方面宣布占领O.o</p>
         <div class="hero-actions"><a class="button primary" href="#profile">幻末图鉴</a><a class="button" href="#habits">生活习性</a></div>
       </div>
-      <div class="portrait" aria-label="Tealido幻末像素图"><img id="heroPortrait" src="assets/tealido-normal.png" alt="Tealido幻末像素头像" /></div>
+      <div class="portrait" id="portraitBox" aria-label="Tealido幻末像素图"><div class="portrait-stage" id="portraitStage"><img id="heroPortrait" src="assets/tealido-normal.png" alt="Tealido幻末像素头像" /></div></div>
     </div>
-    <section id="profile"><div class="wrap"><h2 class="headline section-title">幻末图鉴</h2><p class="profile-facts">喜欢的天气：？？？<br />尾巴长度：<button type="button" id="secretTail" class="secret-tag" data-secret="似乎会受到外界观测的影响(0_x)" aria-live="polite">数据异常</button><br />喜欢的冰淇淋口味：<button type="button" id="secretFlavor" class="secret-tag" data-secret="反正不是冰箱里的串味冰淇淋" aria-live="polite">机密</button></p><p class="intro-line">由于幻末极为神秘，图鉴暂未更新。</p></div></section>
+    <section id="profile"><div class="wrap"><h2 class="headline section-title">幻末图鉴</h2><p class="profile-facts">喜欢的天气：？？？<br />尾巴长度：<button type="button" id="secretTail" class="secret-tag" data-secret="似乎会受到外界观测的影响(0_x)" aria-live="polite">数据异常</button><br />喜欢的冰淇淋口味：<button type="button" id="secretFlavor" class="secret-tag" data-secret="反正不是冰箱里的串味冰淇淋" aria-live="polite">机密</button></p><p id="introLine" class="intro-line">由于幻末极为神秘，图鉴暂未更新。</p></div></section>
     <section id="habits"><div class="wrap"><h2 class="headline section-title">幻末的生活习性</h2><div class="grid">
       <article class="card"><div class="card-number">栖息地</div><p>常出没于没人的角落</p></article>
       <article class="card"><div class="card-number">出没时间</div><p>多于夜晚进行活动（肯定不是因为睡不着TwT</p></article>
@@ -443,14 +494,17 @@
         <div class="ticker-item">幻末，本质上是宇宙中最神秘的高智慧产物，但是吃起来是苹果味的！</div>
         <div class="ticker-item">“最新研究表明，幻末头发的黄色程度与尾巴长度成反比。”此番言论引发黄发长尾派幻末的强烈不满</div>
         <div class="ticker-item">摄入一只幻末的热量，相当于摄入三只成年蛞蝓猫</div>
+        <div class="ticker-item">本台消息：如果你盯着这条资讯超过六秒，它就会装作什么都没发生过直接滚走。</div>
         <div class="ticker-item">有学者指出，世界上只有一只野生幻末为真幻末，大量幻末表示质疑。</div>
         <div class="ticker-item">“只有笨蛋才会认为所有的幻末都是假的！”一只愚蠢的幻末如是说道。</div>
         <div class="ticker-item">温馨提示：如果连续吃太多冰淇淋，可能会导致幻末脑袋被冻住成为愚蠢的幻末</div>
         <div class="ticker-item">全球冰淇淋的数量正在快速减少。</div>
+        <div class="ticker-item">专家提醒：切勿将冰淇淋与大葱同格存放，此举极易引发野生幻末的强烈应激反应</div>
+        <div class="ticker-item">温馨提示：如遇正在捧着发光小灯泡的幻末，请勿出于好奇将其太阳反复点亮。</div>
       </div></div>
     </div>
   </div>
-  <footer><div class="wrap footer-row"><span id="copyrightText">© 2026 Tealido幻末</span><span>幻末酱赛高！</span></div></footer>
+  <footer><div class="wrap footer-row"><span id="copyrightText">© 2026 Tealido幻末</span><span id="footerSlogan" class="footer-slogan" aria-live="polite">幻末酱赛高！</span></div></footer>
   <script>
     // 左上角小猫咪：点一下会抖抖耳朵、冒出“喵~”并轻柔叫一声。
     const catButton = document.getElementById('catButton');
@@ -636,6 +690,136 @@
       const bjYear = bjNow.getUTCFullYear();
       copyrightText.textContent = bjYear > 2026 ? `© 2026–${bjYear} Tealido幻末` : '© 2026 Tealido幻末';
     }
+    // 北京时间凌晨 0:00–6:00 夜猫子限定页脚
+    const footerSloganInit = document.getElementById('footerSlogan');
+    if (footerSloganInit && bjNow.getUTCHours() < 6) {
+      footerSloganInit.textContent = '这么晚还不睡，小心变成宇宙最笨最笨的幻末:p';
+    }
+
+    // 首页像素立绘互动：短点轻轻弹跳冒短台词；鼠标左键长按可拖动立绘，来回晃动会把幻末晃晕并冒出“别晃了！幻末要晕像素了@_@”（1.2 秒后淡出），松手弹性归位。
+    const portraitBox = document.getElementById('portraitBox');
+    const portraitStage = document.getElementById('portraitStage');
+    if (heroPortrait && portraitBox && portraitStage) {
+      const portraitLines = ['O.o', '苹果味的，不许咬', '冰淇淋交出来！', '别戳幻末啦', '尾巴要打结了！'];
+      let portraitLineIdx = 0;
+      let portraitAnimTimer = null;
+
+      const showPortraitBubble = (text) => {
+        portraitStage.querySelectorAll('.portrait-bubble').forEach((el) => el.remove());
+        const bubble = document.createElement('span');
+        bubble.className = 'portrait-bubble';
+        bubble.textContent = text;
+        portraitStage.appendChild(bubble);
+        setTimeout(() => bubble.remove(), 1220);
+      };
+
+      const playPortraitAnim = (animClass, animMs) => {
+        portraitStage.classList.remove('is-poked', 'is-dizzy');
+        void portraitStage.offsetWidth;
+        portraitStage.classList.add(animClass);
+        clearTimeout(portraitAnimTimer);
+        portraitAnimTimer = setTimeout(() => portraitStage.classList.remove(animClass), animMs);
+      };
+
+      let pointerId = null;
+      let startX = 0;
+      let startY = 0;
+      let isDragging = false;
+      let suppressClick = false;
+      let prevX = 0;
+      let dragDirX = 0;
+      let shakeFlips = 0;
+      let lastFlipAt = 0;
+      let dizzyCooldownUntil = 0;
+      let gotDizzyDuringDrag = false;
+
+      const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+
+      heroPortrait.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        e.preventDefault();
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        prevX = e.clientX;
+        isDragging = false;
+        dragDirX = 0;
+        shakeFlips = 0;
+        lastFlipAt = Date.now();
+        gotDizzyDuringDrag = false;
+        try { heroPortrait.setPointerCapture(pointerId); } catch (_) {}
+      });
+
+      heroPortrait.addEventListener('pointermove', (e) => {
+        if (pointerId === null || e.pointerId !== pointerId) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (!isDragging && Math.hypot(dx, dy) >= 6) {
+          isDragging = true;
+          suppressClick = true;
+          portraitStage.classList.remove('is-poked', 'is-dizzy');
+          portraitStage.classList.add('is-dragging');
+        }
+        if (!isDragging) return;
+
+        const clampedX = clamp(dx, -220, 220);
+        const clampedY = clamp(dy, -150, 150);
+        const stepX = e.clientX - prevX;
+        const tilt = clamp(clampedX * 0.045 + stepX * 0.22, -14, 14);
+        portraitStage.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0) rotate(${tilt.toFixed(1)}deg)`;
+
+        if (Math.abs(stepX) >= 18) {
+          const now = Date.now();
+          const dir = stepX > 0 ? 1 : -1;
+          prevX = e.clientX;
+          if (now - lastFlipAt > 420) {
+            shakeFlips = 0;
+            dragDirX = 0;
+          }
+          if (dragDirX !== 0 && dir !== dragDirX) {
+            shakeFlips += 1;
+            lastFlipAt = now;
+            if (shakeFlips >= 3 && now > dizzyCooldownUntil) {
+              shakeFlips = 0;
+              dragDirX = 0;
+              dizzyCooldownUntil = now + 1800;
+              gotDizzyDuringDrag = true;
+              showPortraitBubble('别晃了！幻末要晕像素了@_@');
+            }
+          } else if (dragDirX === 0) {
+            lastFlipAt = now;
+          }
+          dragDirX = dir;
+        }
+      });
+
+      const endDrag = (e) => {
+        if (pointerId === null || (e && e.pointerId !== pointerId)) return;
+        try { heroPortrait.releasePointerCapture(pointerId); } catch (_) {}
+        pointerId = null;
+        if (isDragging) {
+          isDragging = false;
+          portraitStage.classList.remove('is-dragging');
+          portraitStage.style.transform = '';
+          if (gotDizzyDuringDrag) {
+            gotDizzyDuringDrag = false;
+            setTimeout(() => playPortraitAnim('is-dizzy', 540), 360);
+          }
+          setTimeout(() => { suppressClick = false; }, 60);
+        }
+      };
+
+      heroPortrait.addEventListener('pointerup', endDrag);
+      heroPortrait.addEventListener('pointercancel', endDrag);
+
+      heroPortrait.addEventListener('click', () => {
+        if (suppressClick) return;
+        const line = portraitLines[portraitLineIdx % portraitLines.length];
+        portraitLineIdx += 1;
+        playPortraitAnim('is-poked', 380);
+        showPortraitBubble(line);
+      });
+    }
     if (bjNow.getUTCMonth() === 0 && bjNow.getUTCDate() === 3) {
       if (heroPortrait) {
         heroPortrait.addEventListener('error', () => {
@@ -651,8 +835,9 @@
       ticker.insertBefore(bdayItem, ticker.firstChild);
     }
 
-    // 底部提示逐条上下切换，并在窗口尺寸变化时自动校准高度。
+    // 底部提示逐条上下切换，并在窗口尺寸变化时自动校准高度；同时支持断网/联网插播与隐藏网址后缀暗门（#icecream / #103）。
     let tickerIndex = 0;
+    let tickerTimer = null;
     const syncTicker = (instant = false) => {
       const itemHeight = ticker.children[0]?.offsetHeight || 0;
       if (instant) ticker.style.transition = 'none';
@@ -662,10 +847,46 @@
         ticker.style.transition = '';
       }
     };
-    setInterval(() => {
-      tickerIndex = (tickerIndex + 1) % ticker.children.length;
-      syncTicker();
-    }, 6000);
+    const resetTickerInterval = () => {
+      clearInterval(tickerTimer);
+      tickerTimer = setInterval(() => {
+        tickerIndex = (tickerIndex + 1) % ticker.children.length;
+        syncTicker();
+      }, 6000);
+    };
+    const insertBreakingTicker = (attrName, text, instant = false) => {
+      let item = ticker.querySelector(`[data-${attrName}="true"]`);
+      if (!item) {
+        item = document.createElement('div');
+        item.className = 'ticker-item';
+        item.dataset[attrName] = 'true';
+        ticker.insertBefore(item, ticker.firstChild);
+      } else if (item !== ticker.firstChild) {
+        ticker.insertBefore(item, ticker.firstChild);
+      }
+      item.textContent = text;
+      tickerIndex = 0;
+      syncTicker(instant);
+      resetTickerInterval();
+    };
+
+    const SECRET_HASH_MESSAGES = {
+      '#icecream': '警告：检测到有人试图通过网址白嫖冰淇淋O.o',
+      '#103': '异常接入：已识别暗号 #103，正在向 T-01-03 汇报您的访问记录O.o'
+    };
+    const applySecretHash = (instant = false) => {
+      const msg = SECRET_HASH_MESSAGES[window.location.hash.toLowerCase()];
+      if (msg) insertBreakingTicker('secret', msg, instant);
+    };
+    applySecretHash(true);
+    resetTickerInterval();
+    window.addEventListener('hashchange', () => applySecretHash(false));
+    window.addEventListener('offline', () => {
+      insertBreakingTicker('network', '信号中断：幻末趁你断网偷偷溜走了O.o');
+    });
+    window.addEventListener('online', () => {
+      insertBreakingTicker('network', '信号恢复：刚把想去偷吃冰淇淋的幻末抓回来');
+    });
     window.addEventListener('resize', () => syncTicker(true));
 
     // 图鉴隐藏词条彩蛋（尾巴长度 / 冰淇淋口味）：鼠标滑过闪一下；停留在上面保持变化，移开后闪回原词（手机端支持轻点触发）。
@@ -745,6 +966,300 @@
         ? lampLoopMessage
         : lampMessages[lampIndex];
     });
+
+    // 标签页第四面墙彩蛋：切走标签页偷偷挽留，切回来闪 2 秒“抓到你回来了！”；页面静止发呆 30 秒后悄悄询问“你还在看吗O.o”。
+    (() => {
+      const BASE_TITLE = document.title;
+      const AWAY_TITLE = '喂！别把幻末丢在角落里啊O.o';
+      const BACK_TITLE = '抓到你回来了！';
+      const IDLE_TITLE = 'Tealido【幻末】 - 你还在看吗O.o';
+      const IDLE_DELAY = 30000;
+      let backTimer = null;
+      let idleTimer = null;
+      let isIdle = false;
+      let showingBack = false;
+
+      const resetIdle = () => {
+        clearTimeout(idleTimer);
+        if (document.hidden || showingBack) return;
+        if (isIdle) {
+          isIdle = false;
+          document.title = BASE_TITLE;
+        }
+        idleTimer = setTimeout(() => {
+          if (document.hidden || showingBack) return;
+          isIdle = true;
+          document.title = IDLE_TITLE;
+        }, IDLE_DELAY);
+      };
+
+      document.addEventListener('visibilitychange', () => {
+        clearTimeout(backTimer);
+        clearTimeout(idleTimer);
+        isIdle = false;
+        if (document.hidden) {
+          showingBack = false;
+          document.title = AWAY_TITLE;
+        } else {
+          showingBack = true;
+          document.title = BACK_TITLE;
+          backTimer = setTimeout(() => {
+            showingBack = false;
+            if (!document.hidden) {
+              document.title = BASE_TITLE;
+              resetIdle();
+            }
+          }, 2000);
+        }
+      });
+
+      ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((evt) => {
+        window.addEventListener(evt, resetIdle, { passive: true });
+      });
+
+      resetIdle();
+    })();
+
+    // 全选 / 划词替换彩蛋：选中“由于幻末极为神秘，图鉴暂未更新。”时整句原地替换成“被你用全选翻出来啦O.o”，取消选中后恢复原句。
+    (() => {
+      const introLine = document.getElementById('introLine');
+      if (!introLine) return;
+      const DEFAULT_INTRO = '由于幻末极为神秘，图鉴暂未更新。';
+      const SECRET_INTRO = '被你用全选翻出来啦O.o';
+      let isReplaced = false;
+      let isPointerDown = false;
+      let syncingSelection = false;
+
+      const syncIntroSelection = () => {
+        if (syncingSelection) return;
+        const sel = window.getSelection();
+        const selected = Boolean(sel && !sel.isCollapsed && sel.containsNode(introLine, true));
+
+        if (selected && !isReplaced) {
+          const range = sel.rangeCount ? sel.getRangeAt(0) : null;
+          const endpointsOutside = range && !introLine.contains(range.startContainer) && !introLine.contains(range.endContainer);
+          if (!endpointsOutside && isPointerDown) return;
+          isReplaced = true;
+          introLine.textContent = SECRET_INTRO;
+          if (!endpointsOutside) {
+            syncingSelection = true;
+            const r = document.createRange();
+            r.selectNodeContents(introLine);
+            sel.removeAllRanges();
+            sel.addRange(r);
+            syncingSelection = false;
+          }
+        } else if (!selected && isReplaced) {
+          isReplaced = false;
+          introLine.textContent = DEFAULT_INTRO;
+        }
+      };
+
+      window.addEventListener('pointerdown', () => { isPointerDown = true; }, { passive: true });
+      window.addEventListener('pointerup', () => {
+        isPointerDown = false;
+        syncIntroSelection();
+      }, { passive: true });
+      document.addEventListener('selectionchange', syncIntroSelection);
+    })();
+
+    // 页脚右下角彩蛋：1）滚到底部继续往下滚轮 3 下吐槽；2）短时间内反复拉窄拉宽挤压窗口 2 下吐槽，均在 2 秒后装作无事发生恢复。
+    (() => {
+      const footerSlogan = document.getElementById('footerSlogan');
+      if (!footerSlogan) return;
+      const DEFAULT_SLOGAN = footerSlogan.textContent;
+      const BOTTOM_SLOGAN = '真的到底啦，下面没有冰淇淋！';
+      const SQUEEZE_SLOGAN = '别挤了！要把幻末压成像素饼了TwT';
+      let bumpCount = 0;
+      let lastBumpAt = 0;
+      let reachedBottomAt = 0;
+      let wasAtBottom = false;
+      let sloganTimer = null;
+      let flashTimer = null;
+
+      const isAtBottom = () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+
+      const flashSlogan = (text) => {
+        footerSlogan.classList.remove('is-flashing');
+        void footerSlogan.offsetWidth;
+        footerSlogan.textContent = text;
+        footerSlogan.classList.add('is-flashing');
+        clearTimeout(flashTimer);
+        flashTimer = setTimeout(() => footerSlogan.classList.remove('is-flashing'), 250);
+      };
+
+      const triggerFooterSlogan = (text, duration = 2000) => {
+        clearTimeout(sloganTimer);
+        flashSlogan(text);
+        sloganTimer = setTimeout(() => flashSlogan(DEFAULT_SLOGAN), duration);
+      };
+
+      window.addEventListener('scroll', () => {
+        const bottom = isAtBottom();
+        if (bottom && !wasAtBottom) {
+          reachedBottomAt = Date.now();
+          bumpCount = 0;
+        } else if (!bottom) {
+          bumpCount = 0;
+        }
+        wasAtBottom = bottom;
+      }, { passive: true });
+
+      window.addEventListener('wheel', (e) => {
+        if (e.deltaY <= 0) {
+          bumpCount = 0;
+          return;
+        }
+        if (!isAtBottom()) {
+          bumpCount = 0;
+          return;
+        }
+        const now = Date.now();
+        if (!wasAtBottom) {
+          wasAtBottom = true;
+          reachedBottomAt = now;
+          return;
+        }
+        if (now - reachedBottomAt < 180) return;
+        if (now - lastBumpAt > 1800) bumpCount = 0;
+        if (now - lastBumpAt < 220) return;
+        lastBumpAt = now;
+        bumpCount += 1;
+        if (bumpCount >= 3) {
+          bumpCount = 0;
+          triggerFooterSlogan(BOTTOM_SLOGAN, 2000);
+        }
+      }, { passive: true });
+
+      // 网页缩放（Ctrl+/Ctrl-）与反复挤压窗口（2 次方向变化）检测，彼此隔离不误触
+      const ZOOM_IN_SLOGAN = '别凑这么近看啦O.o';
+      const ZOOM_OUT_SLOGAN = '喂！怎么把幻末变这么小！';
+      const getZoomLevel = () => (window.devicePixelRatio || 1) * (window.visualViewport ? window.visualViewport.scale : 1);
+      let lastZoom = getZoomLevel();
+      let lastZoomAt = 0;
+      let lastWidth = window.innerWidth;
+      let lastDir = 0;
+      let squeezeCount = 0;
+      let lastSqueezeAt = 0;
+
+      const handleZoomTrigger = (direction) => {
+        const now = Date.now();
+        if (now - lastZoomAt < 240) return;
+        lastZoomAt = now;
+        squeezeCount = 0;
+        lastDir = 0;
+        triggerFooterSlogan(direction > 0 ? ZOOM_IN_SLOGAN : ZOOM_OUT_SLOGAN, 2000);
+      };
+
+      window.addEventListener('keydown', (e) => {
+        if (!(e.ctrlKey || e.metaKey)) return;
+        if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') {
+          handleZoomTrigger(1);
+        } else if (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract') {
+          handleZoomTrigger(-1);
+        }
+      });
+
+      const handleViewportResize = () => {
+        const zoom = getZoomLevel();
+        if (Math.abs(zoom - lastZoom) > 0.02) {
+          const dir = zoom > lastZoom ? 1 : -1;
+          lastZoom = zoom;
+          lastWidth = window.innerWidth;
+          handleZoomTrigger(dir);
+          return;
+        }
+        const w = window.innerWidth;
+        const diff = w - lastWidth;
+        if (Math.abs(diff) < 20) return;
+        const dir = diff > 0 ? 1 : -1;
+        lastWidth = w;
+        const now = Date.now();
+        if (now - lastSqueezeAt > 3500) {
+          squeezeCount = 0;
+          lastDir = 0;
+        }
+        if (lastDir === 0 || dir !== lastDir) {
+          lastDir = dir;
+          lastSqueezeAt = now;
+          squeezeCount += 1;
+          if (squeezeCount >= 2) {
+            squeezeCount = 0;
+            lastDir = 0;
+            triggerFooterSlogan(SQUEEZE_SLOGAN, 2000);
+          }
+        }
+      };
+
+      window.addEventListener('resize', handleViewportResize, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', handleViewportResize, { passive: true });
+      }
+    })();
+
+    // F12 控制台秘密彩蛋与可互动隐藏指令（页面完全无痕）
+    console.log(
+      '%c T-01-03 %c 异常报告#103 // 控制台观测记录',
+      'background:#d100ff;color:#fff;font-weight:900;padding:2px 8px;border:1px solid #000;',
+      'color:#f3d6ff;font-weight:700;font-size:13px;'
+    );
+    console.log(
+      '%c/say 抓到一只试图偷看源码的野生幻末O.o',
+      'color:#e699ff;font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:700;'
+    );
+    console.log(
+      '%c# 【效果】此处并未藏匿任何冰淇淋，请继续观测页面\n# 提示：输入 feed() 尝试投喂幻末，或输入 observe() 进行一次观测',
+      'color:#a78bbd;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.6;'
+    );
+
+    const logAbnormality = (tag, msg) => {
+      console.log(
+        `%c ${tag} %c ${msg}`,
+        'background:#d100ff;color:#fff;font-weight:900;padding:2px 7px;border:1px solid #000;',
+        'color:#f5e6ff;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;'
+      );
+    };
+
+    const feedResults = [
+      '投喂成功：幻末叼走了冰淇淋并迅速躲回角落',
+      '工作结果：优 · 幻末满足地晃了晃尾巴（长度仍显示数据异常）',
+      '投喂警告：吃得太快，幻末脑袋短暂冻住进入愚蠢模式…',
+      '工作结果：良 · 幻末仔细闻了一下，确认不是冰箱串味冰淇淋后收下了',
+      '投喂结果：幻末把三只蛞蝓猫推了回来，并示意只收冰淇淋',
+      '投喂成功：没人的角落里传来了拆冰淇淋包装袋的声音'
+    ];
+    let feedIdx = 0;
+    window.feed = (item) => {
+      const text = typeof item === 'string' ? item.trim() : '';
+      let msg;
+      if (text && /(葱|蒜|串味)/.test(text)) {
+        msg = `投喂警报：幻末闻了一下「${text}」，产生强烈应激反应并连夜逃离现场！`;
+      } else if (text && /(冰淇淋|雪糕|冰激凌)/.test(text)) {
+        msg = `投喂大成功：幻末火速叼走了「${text}」并躲回没人的角落，好感度 +100！`;
+      } else if (text) {
+        msg = `投喂结果：幻末盯着「${text}」看了三秒，还是更想要冰淇淋O.o`;
+      } else {
+        msg = feedResults[feedIdx % feedResults.length];
+        feedIdx += 1;
+      }
+      logAbnormality('T-01-03 投喂', msg);
+      return 'O.o';
+    };
+
+    const observeResults = [
+      '状态：正在没人的角落发呆 | 危险等级：ZAYIN（冰箱断电时上升）',
+      '尾巴长度：数据异常（检测到来自控制台的观测干扰）',
+      '活动规律：多于夜晚出没，本人坚称绝非睡不着TwT',
+      '气味检测：轻微苹果味，警告：请勿尝试咬一口',
+      '特殊现象：网页左上角的小猫刚刚似乎又偷偷眨眼了'
+    ];
+    let observeIdx = 0;
+    window.observe = () => {
+      const msg = observeResults[observeIdx % observeResults.length];
+      observeIdx += 1;
+      logAbnormality('T-01-03 观测', msg);
+      return '观测完成';
+    };
   </script>
 </body>
 </html>
