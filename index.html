@@ -141,6 +141,12 @@
     }
     .cat-button:hover .cat-svg { transform: scale(1.07); }
     .cat-button.is-meowing .cat-svg { animation: catHop .34s ease; }
+    .cat-eye { transform-box: fill-box; transform-origin: center; }
+    .cat-svg.is-blinking .cat-eye { animation: catBlink .18s ease-in-out; }
+    @keyframes catBlink {
+      0%, 100% { transform: scaleY(1); }
+      45%, 55% { transform: scaleY(.12); }
+    }
     @keyframes catHop {
       0% { transform: scale(1, 1); }
       30% { transform: scale(1.12, .9) translateY(2px); }
@@ -216,7 +222,74 @@
     .lamp-panel { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 16px; padding: 12px 18px; background: linear-gradient(135deg, #551678, #241035); border: 2px solid var(--black); box-shadow: 5px 5px 0 var(--purple); }
     .lamp-button { width: 92px; height: 92px; display: grid; place-items: center; cursor: pointer; border: 0; background: transparent; padding: 0; touch-action: manipulation; }
     .lamp-button:focus-visible { outline: 3px solid #fff; outline-offset: 8px; }
-    .pixel-lamp { width: 82px; height: 82px; image-rendering: pixelated; transition: filter .32s ease, transform .18s ease; filter: brightness(var(--lamp-brightness, .28)) drop-shadow(0 0 4px rgba(255, 225, 109, .25)); }
+    .pixel-lamp { width: 82px; height: 82px; image-rendering: pixelated; overflow: visible; transition: filter .6s ease, transform .18s ease; }
+    .pixel-lamp rect { transition: fill .6s ease, opacity .6s ease; }
+    /* 所有档位使用完全相同的 filter 结构（两层 drop-shadow），光晕可平滑过渡、不会跳变 */
+
+    /* 1阶段：完全熄灭（纯黑，无光晕） */
+    .pixel-lamp[data-level="0"] { filter: drop-shadow(0 0 0 rgba(255, 190, 110, 0)) drop-shadow(0 0 0 rgba(255, 160, 90, 0)); }
+    .pixel-lamp[data-level="0"] .lamp-crown,
+    .pixel-lamp[data-level="0"] .lamp-top,
+    .pixel-lamp[data-level="0"] .lamp-mid,
+    .pixel-lamp[data-level="0"] .lamp-bottom,
+    .pixel-lamp[data-level="0"] .lamp-filament,
+    .pixel-lamp[data-level="0"] .lamp-base-hi,
+    .pixel-lamp[data-level="0"] .lamp-base-lo,
+    .pixel-lamp[data-level="0"] .lamp-tip,
+    .pixel-lamp[data-level="0"] .lamp-nub { fill: #050408; }
+    .pixel-lamp[data-level="0"] .lamp-shine { fill: #050408; opacity: 0; }
+
+    /* 2阶段：天刚亮——偏暗但高饱和的金黄微光，灯丝先亮起 */
+    .pixel-lamp[data-level="1"] { filter: drop-shadow(0 0 3px rgba(255, 212, 48, .28)) drop-shadow(0 0 8px rgba(255, 195, 32, .10)); }
+    .pixel-lamp[data-level="1"] .lamp-crown { fill: #cca314; }
+    .pixel-lamp[data-level="1"] .lamp-top { fill: #b88f10; }
+    .pixel-lamp[data-level="1"] .lamp-mid { fill: #9c740d; }
+    .pixel-lamp[data-level="1"] .lamp-bottom { fill: #7d560c; }
+    .pixel-lamp[data-level="1"] .lamp-filament { fill: #f2cc30; }
+    .pixel-lamp[data-level="1"] .lamp-shine { fill: #fae06b; opacity: .55; }
+    .pixel-lamp[data-level="1"] .lamp-base-hi { fill: #4c2474; }
+    .pixel-lamp[data-level="1"] .lamp-base-lo { fill: #30154c; }
+    .pixel-lamp[data-level="1"] .lamp-tip { fill: #6e5590; }
+    .pixel-lamp[data-level="1"] .lamp-nub { fill: #170829; }
+
+    /* 3阶段：明黄渐亮——上半部饱和明黄，下半部稍深的暖金黄 */
+    .pixel-lamp[data-level="2"] { filter: drop-shadow(0 0 5px rgba(255, 224, 58, .48)) drop-shadow(0 0 13px rgba(255, 200, 38, .22)); }
+    .pixel-lamp[data-level="2"] .lamp-crown { fill: #ffea52; }
+    .pixel-lamp[data-level="2"] .lamp-top { fill: #ffda2e; }
+    .pixel-lamp[data-level="2"] .lamp-mid { fill: #f7c218; }
+    .pixel-lamp[data-level="2"] .lamp-bottom { fill: #e09c10; }
+    .pixel-lamp[data-level="2"] .lamp-filament { fill: #fff799; }
+    .pixel-lamp[data-level="2"] .lamp-shine { fill: #fffbd1; opacity: .82; }
+    .pixel-lamp[data-level="2"] .lamp-base-hi { fill: #6a33a6; }
+    .pixel-lamp[data-level="2"] .lamp-base-lo { fill: #482077; }
+    .pixel-lamp[data-level="2"] .lamp-tip { fill: #b39ad6; }
+    .pixel-lamp[data-level="2"] .lamp-nub { fill: #230c3e; }
+
+    /* 4阶段：温和满亮——上半部清透亮黄，下半部饱和金黄 */
+    .pixel-lamp[data-level="3"] { filter: drop-shadow(0 0 8px rgba(255, 232, 82, .66)) drop-shadow(0 0 18px rgba(255, 208, 48, .34)); }
+    .pixel-lamp[data-level="3"] .lamp-crown { fill: #fff58a; }
+    .pixel-lamp[data-level="3"] .lamp-top { fill: #ffe84d; }
+    .pixel-lamp[data-level="3"] .lamp-mid { fill: #ffd426; }
+    .pixel-lamp[data-level="3"] .lamp-bottom { fill: #f7b418; }
+    .pixel-lamp[data-level="3"] .lamp-filament { fill: #fffce0; }
+    .pixel-lamp[data-level="3"] .lamp-shine { fill: #ffffff; opacity: .95; }
+    .pixel-lamp[data-level="3"] .lamp-base-hi { fill: #8a42db; }
+    .pixel-lamp[data-level="3"] .lamp-base-lo { fill: #60289e; }
+    .pixel-lamp[data-level="3"] .lamp-tip { fill: #e8dcfa; }
+    .pixel-lamp[data-level="3"] .lamp-nub { fill: #2f1052; }
+
+    /* 5阶段：太阳级——顶部耀眼浅黄，下半部高饱和亮金黄 */
+    .pixel-lamp[data-level="4"] { filter: drop-shadow(0 0 10px rgba(255, 246, 150, .94)) drop-shadow(0 0 24px rgba(255, 218, 64, .62)); }
+    .pixel-lamp[data-level="4"] .lamp-crown { fill: #fffcc2; }
+    .pixel-lamp[data-level="4"] .lamp-top { fill: #fff275; }
+    .pixel-lamp[data-level="4"] .lamp-mid { fill: #ffe138; }
+    .pixel-lamp[data-level="4"] .lamp-bottom { fill: #ffc424; }
+    .pixel-lamp[data-level="4"] .lamp-filament { fill: #ffffff; }
+    .pixel-lamp[data-level="4"] .lamp-shine { fill: #ffffff; opacity: 1; }
+    .pixel-lamp[data-level="4"] .lamp-base-hi { fill: #a04cff; }
+    .pixel-lamp[data-level="4"] .lamp-base-lo { fill: #7130b7; }
+    .pixel-lamp[data-level="4"] .lamp-tip { fill: #ffffff; }
+    .pixel-lamp[data-level="4"] .lamp-nub { fill: #35125b; }
     .lamp-button:active .pixel-lamp { transform: scale(.94); }
     .lamp-copy h3 { margin: 0; font-size: 19px; }
     .lamp-copy p { margin: 0; color: #fff; font-size: 18px; line-height: 1.5; letter-spacing: .02em; }
@@ -323,9 +396,9 @@
               <path d="M 47.6 33.8 L 52.6 35.0" />
             </g>
           </g>
-          <!-- 小黑豆豆眼 -->
-          <ellipse cx="29.8" cy="31.8" rx="1.8" ry="3.7" fill="#111" transform="rotate(-7 29.8 31.8)" />
-          <ellipse cx="39.8" cy="31" rx="1.8" ry="3.7" fill="#111" transform="rotate(-5 39.8 31)" />
+          <!-- 小黑豆豆眼（会眨眼） -->
+          <g class="cat-eye"><ellipse cx="29.8" cy="31.8" rx="1.8" ry="3.7" fill="#111" transform="rotate(-7 29.8 31.8)" /></g>
+          <g class="cat-eye"><ellipse cx="39.8" cy="31" rx="1.8" ry="3.7" fill="#111" transform="rotate(-5 39.8 31)" /></g>
         </svg>
       </button>
       <a class="brand" href="#top" aria-label="回到顶部">Tealido幻末</a>
@@ -342,13 +415,25 @@
       </div>
       <div class="portrait" aria-label="Tealido幻末像素图"><img id="heroPortrait" src="assets/tealido-normal.png" alt="Tealido幻末像素头像" /></div>
     </div>
-    <section id="profile"><div class="wrap"><h2 class="headline section-title">幻末图鉴</h2><p class="profile-facts">喜欢的天气：？？？<br />尾巴长度：数据异常<br />喜欢的冰淇淋口味：<button type="button" id="secretFlavor" class="secret-tag" aria-live="polite">机密</button></p><p class="intro-line">由于幻末极为神秘，图鉴暂未更新。</p></div></section>
+    <section id="profile"><div class="wrap"><h2 class="headline section-title">幻末图鉴</h2><p class="profile-facts">喜欢的天气：？？？<br />尾巴长度：<button type="button" id="secretTail" class="secret-tag" data-secret="似乎会受到外界观测的影响(0_x)" aria-live="polite">数据异常</button><br />喜欢的冰淇淋口味：<button type="button" id="secretFlavor" class="secret-tag" data-secret="反正不是冰箱里的串味冰淇淋" aria-live="polite">机密</button></p><p class="intro-line">由于幻末极为神秘，图鉴暂未更新。</p></div></section>
     <section id="habits"><div class="wrap"><h2 class="headline section-title">幻末的生活习性</h2><div class="grid">
       <article class="card"><div class="card-number">栖息地</div><p>常出没于没人的角落</p></article>
       <article class="card"><div class="card-number">出没时间</div><p>多于夜晚进行活动（肯定不是因为睡不着TwT</p></article>
       <article class="card"><div class="card-number">饮食习惯</div><p>最喜欢的食物是…冰淇淋！</p></article>
     </div></div></section>
-    <section id="lamp"><div class="wrap"><div class="lamp-panel"><button class="lamp-button" id="lampButton" type="button" aria-label="点击让小灯泡变亮"><svg id="pixelLamp" class="pixel-lamp" viewBox="0 0 16 16" role="img" aria-label="可点击的像素灯泡"><g shape-rendering="crispEdges"><rect x="6" y="0" width="4" height="1" fill="#fff8b0"/><rect x="4" y="1" width="8" height="1" fill="#fff8b0"/><rect x="3" y="2" width="10" height="1" fill="#ffe46e"/><rect x="2" y="3" width="12" height="5" fill="#ffd54a"/><rect x="3" y="8" width="10" height="1" fill="#ffbc35"/><rect x="4" y="9" width="8" height="1" fill="#ffbc35"/><rect x="5" y="10" width="6" height="1" fill="#a04cff"/><rect x="5" y="11" width="6" height="2" fill="#7130b7"/><rect x="6" y="13" width="4" height="1" fill="#fff"/><rect x="7" y="14" width="2" height="1" fill="#35125b"/><rect x="5" y="3" width="1" height="1" fill="#fff"/><rect x="6" y="4" width="1" height="3" fill="#fffdf0"/><rect x="9" y="4" width="1" height="3" fill="#fffdf0"/><rect x="7" y="6" width="2" height="1" fill="#fffdf0"/></g></svg></button><div class="lamp-copy"><p id="lampMessage" aria-live="polite">It’s time to sleep!</p></div></div></div></section>
+    <section id="lamp"><div class="wrap"><div class="lamp-panel"><button class="lamp-button" id="lampButton" type="button" aria-label="点击让小灯泡变亮"><svg id="pixelLamp" class="pixel-lamp" data-level="0" viewBox="0 0 16 16" role="img" aria-label="可点击的像素灯泡"><g shape-rendering="crispEdges">
+      <!-- 保持原始 16x16 无描边像素造型，按顶/上/中/下分区控制亮度层次 -->
+      <g class="lamp-crown"><rect x="6" y="0" width="4" height="1"/><rect x="4" y="1" width="8" height="1"/></g>
+      <g class="lamp-top"><rect x="3" y="2" width="10" height="1"/></g>
+      <g class="lamp-mid"><rect x="2" y="3" width="12" height="5"/></g>
+      <g class="lamp-bottom"><rect x="3" y="8" width="10" height="1"/><rect x="4" y="9" width="8" height="1"/></g>
+      <g class="lamp-base-hi"><rect x="5" y="10" width="6" height="1"/></g>
+      <g class="lamp-base-lo"><rect x="5" y="11" width="6" height="2"/></g>
+      <g class="lamp-tip"><rect x="6" y="13" width="4" height="1"/></g>
+      <g class="lamp-nub"><rect x="7" y="14" width="2" height="1"/></g>
+      <g class="lamp-shine"><rect x="5" y="3" width="1" height="1"/></g>
+      <g class="lamp-filament"><rect x="6" y="4" width="1" height="3"/><rect x="9" y="4" width="1" height="3"/><rect x="7" y="6" width="2" height="1"/></g>
+    </g></svg></button><div class="lamp-copy"><p id="lampMessage" aria-live="polite">It’s time to sleep!</p></div></div></div></section>
   </main>
   <div class="ticker" aria-label="循环播放的底部文本">
     <div class="wrap ticker-inner">
@@ -365,11 +450,31 @@
       </div></div>
     </div>
   </div>
-  <footer><div class="wrap footer-row"><span>© 2026 Tealido幻末</span><span>幻末酱赛高！</span></div></footer>
+  <footer><div class="wrap footer-row"><span id="copyrightText">© 2026 Tealido幻末</span><span>幻末酱赛高！</span></div></footer>
   <script>
     // 左上角小猫咪：点一下会抖抖耳朵、冒出“喵~”并轻柔叫一声。
     const catButton = document.getElementById('catButton');
     const brandGroup = document.getElementById('brandGroup');
+
+    // 小猫咪眨眼：每隔约 5~8 秒随机眨一次，偶尔连眨两下。
+    const catSvg = catButton ? catButton.querySelector('.cat-svg') : null;
+    if (catSvg) {
+      const blinkOnce = () => {
+        catSvg.classList.remove('is-blinking');
+        void catSvg.getBoundingClientRect();
+        catSvg.classList.add('is-blinking');
+        setTimeout(() => catSvg.classList.remove('is-blinking'), 200);
+      };
+      const scheduleBlink = () => {
+        const wait = 5000 + Math.random() * 3000;
+        setTimeout(() => {
+          blinkOnce();
+          if (Math.random() < 0.2) setTimeout(blinkOnce, 320);
+          scheduleBlink();
+        }, wait);
+      };
+      scheduleBlink();
+    }
     if (catButton && brandGroup) {
       const meowWords = ['喵~', '喵呜~', '咪~', '喵！', '咪呜~'];
       let meowCount = 0;
@@ -383,8 +488,7 @@
           if (!audioCtx) audioCtx = new AudioContextClass();
           if (audioCtx.state === 'suspended') audioCtx.resume();
           const now = audioCtx.currentTime;
-          const p = 0.96 + Math.random() * 0.14;
-          const dur = 0.50 + Math.random() * 0.08;
+          const dur = 0.52;
 
           // 声带谐波源（锯齿波 + 柔和三角波）+ 轻微颤音，提供清晰的元音共振峰泛音
           const saw = audioCtx.createOscillator();
@@ -396,19 +500,19 @@
 
           saw.type = 'sawtooth';
           tri.type = 'triangle';
-          saw.frequency.setValueAtTime(620 * p, now);
-          saw.frequency.exponentialRampToValueAtTime(1040 * p, now + dur * 0.24);
-          saw.frequency.exponentialRampToValueAtTime(920 * p, now + dur * 0.58);
-          saw.frequency.exponentialRampToValueAtTime(640 * p, now + dur);
+          saw.frequency.setValueAtTime(620, now);
+          saw.frequency.exponentialRampToValueAtTime(1040, now + dur * 0.24);
+          saw.frequency.exponentialRampToValueAtTime(920, now + dur * 0.58);
+          saw.frequency.exponentialRampToValueAtTime(640, now + dur);
 
-          tri.frequency.setValueAtTime(620 * p, now);
-          tri.frequency.exponentialRampToValueAtTime(1040 * p, now + dur * 0.24);
-          tri.frequency.exponentialRampToValueAtTime(920 * p, now + dur * 0.58);
-          tri.frequency.exponentialRampToValueAtTime(640 * p, now + dur);
+          tri.frequency.setValueAtTime(620, now);
+          tri.frequency.exponentialRampToValueAtTime(1040, now + dur * 0.24);
+          tri.frequency.exponentialRampToValueAtTime(920, now + dur * 0.58);
+          tri.frequency.exponentialRampToValueAtTime(640, now + dur);
 
           lfo.type = 'sine';
           lfo.frequency.setValueAtTime(22, now);
-          lfoGain.gain.setValueAtTime(11 * p, now);
+          lfoGain.gain.setValueAtTime(11, now);
           lfo.connect(lfoGain);
           lfoGain.connect(saw.frequency);
           lfoGain.connect(tri.frequency);
@@ -419,7 +523,7 @@
           tri.connect(triGain);
           triGain.connect(srcMix);
 
-          // 双共振峰滤波模拟“m -> i -> a -> o~”滑音，发出清晰的“喵~”而不是“汪”
+          // 双共振峰滤波模拟“m -> i -> a -> o~”滑音，发出清晰的“喵~”
           const f1 = audioCtx.createBiquadFilter();
           f1.type = 'bandpass';
           f1.Q.setValueAtTime(4.2, now);
@@ -490,17 +594,32 @@
         }
       };
 
+      // 连续戳猫计数：两次点击间隔不超过 1.5 秒算“连着戳”，停手 1.5 秒后重新计数
+      let pokeStreak = 0;
+      let lastPokeAt = 0;
+      const GRUMPY_AFTER = 10;
+
       catButton.addEventListener('click', () => {
+        const nowMs = Date.now();
+        pokeStreak = (nowMs - lastPokeAt <= 1500) ? pokeStreak + 1 : 1;
+        lastPokeAt = nowMs;
+        const grumpy = pokeStreak >= GRUMPY_AFTER;
+
         catButton.classList.remove('is-meowing');
         void catButton.offsetWidth;
         catButton.classList.add('is-meowing');
         clearTimeout(catAnimTimer);
         catAnimTimer = setTimeout(() => catButton.classList.remove('is-meowing'), 360);
 
+        brandGroup.querySelectorAll('.cat-meow-bubble').forEach((el) => el.remove());
         const bubble = document.createElement('span');
         bubble.className = 'cat-meow-bubble';
-        bubble.textContent = meowWords[meowCount % meowWords.length];
-        meowCount += 1;
+        if (grumpy) {
+          bubble.textContent = '别戳了喵！';
+        } else {
+          bubble.textContent = meowWords[meowCount % meowWords.length];
+          meowCount += 1;
+        }
         brandGroup.appendChild(bubble);
         setTimeout(() => bubble.remove(), 1180);
 
@@ -512,6 +631,11 @@
     const ticker = document.getElementById('tickerTrack');
     const heroPortrait = document.getElementById('heroPortrait');
     const bjNow = new Date(Date.now() + 8 * 3600 * 1000);
+    const copyrightText = document.getElementById('copyrightText');
+    if (copyrightText) {
+      const bjYear = bjNow.getUTCFullYear();
+      copyrightText.textContent = bjYear > 2026 ? `© 2026–${bjYear} Tealido幻末` : '© 2026 Tealido幻末';
+    }
     if (bjNow.getUTCMonth() === 0 && bjNow.getUTCDate() === 3) {
       if (heroPortrait) {
         heroPortrait.addEventListener('error', () => {
@@ -544,36 +668,35 @@
     }, 6000);
     window.addEventListener('resize', () => syncTicker(true));
 
-    // “机密”彩蛋：鼠标滑过时闪一下“反正不是冰箱里的串味冰淇淋”；若鼠标停留在上面则保持变化，移开后闪回“机密”（手机端支持轻点触发）。
-    const secretFlavor = document.getElementById('secretFlavor');
-    if (secretFlavor) {
-      const DEFAULT_TEXT = '机密';
-      const SECRET_TEXT = '反正不是冰箱里的串味冰淇淋';
+    // 图鉴隐藏词条彩蛋（尾巴长度 / 冰淇淋口味）：鼠标滑过闪一下；停留在上面保持变化，移开后闪回原词（手机端支持轻点触发）。
+    document.querySelectorAll('.secret-tag[data-secret]').forEach((tag) => {
+      const DEFAULT_TEXT = tag.textContent;
+      const SECRET_TEXT = tag.dataset.secret;
       let isHovering = false;
       let enteredAt = 0;
       let revertTimer = null;
       let flashEndTimer = null;
 
       const triggerFlash = () => {
-        secretFlavor.classList.remove('is-flashing');
-        void secretFlavor.offsetWidth;
-        secretFlavor.classList.add('is-flashing');
+        tag.classList.remove('is-flashing');
+        void tag.offsetWidth;
+        tag.classList.add('is-flashing');
         clearTimeout(flashEndTimer);
-        flashEndTimer = setTimeout(() => secretFlavor.classList.remove('is-flashing'), 250);
+        flashEndTimer = setTimeout(() => tag.classList.remove('is-flashing'), 250);
       };
 
-      secretFlavor.addEventListener('pointerenter', (e) => {
+      tag.addEventListener('pointerenter', (e) => {
         if (e.pointerType !== 'mouse') return;
         isHovering = true;
         enteredAt = Date.now();
         clearTimeout(revertTimer);
-        if (secretFlavor.textContent !== SECRET_TEXT) {
-          secretFlavor.textContent = SECRET_TEXT;
+        if (tag.textContent !== SECRET_TEXT) {
+          tag.textContent = SECRET_TEXT;
           triggerFlash();
         }
       });
 
-      secretFlavor.addEventListener('pointerleave', (e) => {
+      tag.addEventListener('pointerleave', (e) => {
         if (e.pointerType !== 'mouse') return;
         isHovering = false;
         clearTimeout(revertTimer);
@@ -581,46 +704,46 @@
         const delay = elapsed < 650 ? 650 - elapsed : 80;
         revertTimer = setTimeout(() => {
           if (isHovering) return;
-          secretFlavor.textContent = DEFAULT_TEXT;
+          tag.textContent = DEFAULT_TEXT;
           triggerFlash();
         }, delay);
       });
 
-      secretFlavor.addEventListener('click', () => {
+      tag.addEventListener('click', () => {
         if (isHovering) return;
         clearTimeout(revertTimer);
-        secretFlavor.textContent = SECRET_TEXT;
+        tag.textContent = SECRET_TEXT;
         triggerFlash();
         revertTimer = setTimeout(() => {
           if (isHovering) return;
-          secretFlavor.textContent = DEFAULT_TEXT;
+          tag.textContent = DEFAULT_TEXT;
           triggerFlash();
         }, 1800);
       });
-    }
+    });
 
-    // 灯泡点击循环：微光 → 半亮 → 明亮 → 最亮 → 熄灭 → 微光；从第二轮循环起，最亮档替换为隐藏吐槽。
+    // 灯泡点击循环：纯黑熄灭 → 上部微光 → 上亮下暖 → 温和满亮 → 太阳耀眼 → 纯黑熄灭；从第二轮循环起，最亮档替换为隐藏吐槽。
     const lampButton = document.getElementById('lampButton');
     const lamp = document.getElementById('pixelLamp');
     const lampMessage = document.getElementById('lampMessage');
-    const lampStates = [
-      ['.04', 'It’s time to sleep!'],
-      ['.28', '一天中最美妙的时候肯定是天刚亮的时候。'],
-      ['.50', '为什么每点一次灯泡都更亮呢？嘶，这是一只想让你得腱鞘炎的坏灯泡！'],
-      ['.75', '最为温和的灯光…捧在手里一定很舒服UwU'],
-      ['1.15', '至少这个世界的太阳不会被点坏…吧']
+    const lampMessages = [
+      'It’s time to sleep!',
+      '一天中最美妙的时候肯定是天刚亮的时候。',
+      '为什么每点一次灯泡都更亮呢？嘶，这是一只想让你得腱鞘炎的坏灯泡！',
+      '最为温和的灯光…捧在手里一定很舒服UwU',
+      '至少这个世界的太阳不会被点坏…吧'
     ];
     const lampLoopMessage = '别点了！太阳真要被你点坏了TwT';
     let lampIndex = 0;
     let lampLoop = 0;
-    lamp.style.setProperty('--lamp-brightness', lampStates[lampIndex][0]);
+    lamp.dataset.level = '0';
     lampButton.addEventListener('click', () => {
-      lampIndex = (lampIndex + 1) % lampStates.length;
+      lampIndex = (lampIndex + 1) % lampMessages.length;
       if (lampIndex === 0) lampLoop += 1;
-      lamp.style.setProperty('--lamp-brightness', lampStates[lampIndex][0]);
-      lampMessage.textContent = (lampIndex === lampStates.length - 1 && lampLoop >= 1)
+      lamp.dataset.level = String(lampIndex);
+      lampMessage.textContent = (lampIndex === lampMessages.length - 1 && lampLoop >= 1)
         ? lampLoopMessage
-        : lampStates[lampIndex][1];
+        : lampMessages[lampIndex];
     });
   </script>
 </body>
