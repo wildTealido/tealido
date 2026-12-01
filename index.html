@@ -179,26 +179,33 @@
       display: grid;
       place-items: center;
     }
+    .cat-slot.is-away { cursor: pointer; }
     .cat-away-note {
       position: absolute;
       left: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      padding: 2px 6px;
+      top: calc(100% - 4px);
+      padding: 0 2px;
       border: 0;
       background: transparent;
       color: #f3dcff;
       font: inherit;
       font-size: 12px;
       font-weight: 900;
+      line-height: 1.2;
       white-space: nowrap;
       cursor: pointer;
-      opacity: .92;
+      opacity: .94;
       text-shadow: var(--stroke-compact);
       z-index: 6;
     }
     .cat-away-note:hover { color: #fff; opacity: 1; }
     .cat-button.is-portal-away { opacity: 0; pointer-events: none; }
+    .cat-button.is-returning-top { animation: catDropBack .34s cubic-bezier(.22, 1.28, .36, 1); }
+    @keyframes catDropBack {
+      0% { opacity: 0; transform: translateY(-28px) scale(.86); }
+      70% { opacity: 1; transform: translateY(3px) scale(1.04); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
     .cat-button.is-sulky .cat-svg {
       transform: scaleX(-1) translateY(3px) scale(.94);
       filter: drop-shadow(-2px 2px 0 var(--purple-edge));
@@ -703,9 +710,9 @@
     }
     @keyframes partyFall {
       0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(.6); }
-      10% { opacity: 1; transform: translate3d(calc(var(--dx) * .25), calc(var(--dy) * .25), 0) rotate(90deg) scale(1); }
+      10% { opacity: 1; transform: translate3d(calc(var(--dx, 0px) * .25), calc(var(--dy, 0px) * .25), 0) rotate(90deg) scale(1); }
       80% { opacity: 1; }
-      100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot, 420deg)) scale(.85); }
+      100% { opacity: 0; transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) rotate(var(--rot, 420deg)) scale(.85); }
     }
     .hero-face { display: inline; user-select: none; }
     .hero-face.is-flashing { animation: secretFlash .22s ease-out; }
@@ -761,7 +768,7 @@
     body[data-lamp-level="2"] .lamp-panel { box-shadow: 5px 5px 0 var(--purple), 0 0 14px rgba(255, 214, 62, .14); }
     body[data-lamp-level="3"] .lamp-panel { box-shadow: 5px 5px 0 var(--purple), 0 0 24px rgba(255, 224, 82, .26); }
     body[data-lamp-level="4"] .lamp-panel { box-shadow: 5px 5px 0 var(--purple), 0 0 38px rgba(255, 236, 118, .44); }
-    .lamp-button { position: relative; width: 92px; height: 92px; display: grid; place-items: center; cursor: pointer; border: 0; background: transparent; padding: 0; touch-action: manipulation; }
+    .lamp-button { position: relative; width: 92px; height: 92px; display: grid; place-items: center; cursor: pointer; border: 0; background: transparent; padding: 0; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .lamp-button:focus-visible { outline: 3px solid #fff; outline-offset: 8px; }
     .pixel-lamp { width: 82px; height: 82px; image-rendering: pixelated; overflow: visible; transition: filter .6s ease, transform .18s ease; }
     .pixel-lamp.is-overheated { animation: lampOverheat .36s ease; }
@@ -867,6 +874,37 @@
     .pixel-lamp[data-level="4"] .lamp-tip { fill: #ffffff; }
     .pixel-lamp[data-level="4"] .lamp-nub { fill: #35125b; }
     .lamp-button:active .pixel-lamp { transform: scale(.94); }
+    .pixel-lamp.is-morse-dash {
+      transform: scale(.90);
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, .86)) drop-shadow(0 0 18px rgba(209, 0, 255, .56));
+    }
+    .pixel-lamp.is-sos-flash rect { transition: none !important; }
+    .pixel-lamp.is-sos-flash {
+      animation: lampSosBeam .96s steps(1, end) forwards;
+    }
+    .pixel-lamp.is-sos-flash .lamp-crown,
+    .pixel-lamp.is-sos-flash .lamp-top,
+    .pixel-lamp.is-sos-flash .lamp-mid,
+    .pixel-lamp.is-sos-flash .lamp-bottom,
+    .pixel-lamp.is-sos-flash .lamp-filament,
+    .pixel-lamp.is-sos-flash .lamp-shine,
+    .pixel-lamp.is-sos-flash .lamp-tip {
+      animation: lampSosWhiteFill .96s steps(1, end) forwards;
+    }
+    @keyframes lampSosBeam {
+      0%, 33%, 66% {
+        transform: scale(1.08);
+        filter: drop-shadow(0 0 14px rgba(255, 255, 255, 1)) drop-shadow(0 0 32px rgba(220, 240, 255, .95));
+      }
+      17%, 50%, 86%, 100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0)) drop-shadow(0 0 0 rgba(255, 255, 255, 0));
+      }
+    }
+    @keyframes lampSosWhiteFill {
+      0%, 33%, 66% { fill: #ffffff; opacity: 1; }
+      17%, 50% { fill: #07050c; opacity: 1; }
+    }
     .lamp-copy h3 { margin: 0; font-size: 19px; }
     .lamp-copy p { margin: 0; color: #fff; font-size: 18px; line-height: 1.5; letter-spacing: .02em; }
 
@@ -1064,7 +1102,7 @@
     }
     .dossier-reset:hover { background: rgba(255, 50, 120, .2); color: #fff; }
     @media print {
-      .lamp-ambient, .dark-cursor-glow, .dossier-backdrop, .shooting-star, .cat-pawprint, .laser-dot, .sky-charge-ring, .icecream-flake, .dark-firefly, .dropped-icecream { display: none !important; }
+      .lamp-ambient, .dark-cursor-glow, .dossier-backdrop, .shooting-star, .cat-pawprint, .laser-dot, .sky-charge-ring, .icecream-flake, .dark-firefly, .dropped-icecream, .drop-bubble, .portrait-sulk, .cat-away-note { display: none !important; }
       .print-secret {
         display: block;
         margin: 18px 0 0;
@@ -1254,7 +1292,7 @@
         <div class="dossier-progress-wrap">
           <div class="dossier-progress-row">
             <span>隐藏异常发现进度</span>
-            <span class="dossier-progress-count" id="dossierCount">0 / 93</span>
+            <span class="dossier-progress-count" id="dossierCount">0 / 95</span>
           </div>
           <div class="dossier-bar"><div class="dossier-bar-fill" id="dossierBarFill"></div></div>
           <div class="dossier-complete-banner" id="dossierCompleteBanner" hidden>★ 全收集达成：你已经比幻末本人还了解这个网站了O.o</div>
@@ -1328,7 +1366,7 @@
       ['secret_code', '键盘盲打隐藏暗号', '在网页任意处直接用键盘盲打 sleep、103、icecream、apple 或 rainworld'],
       ['multiverse_tabs', '双开标签页时空分裂', '在浏览器里同时打开两个本网站标签页'],
       ['multiverse_sync', '平行宇宙隔空联动', '双开两个标签页时，在一边按灯泡或往边框外拽小猫看另一边反应'],
-      ['multiverse_cat_portal', '平行宇宙跨窗传猫', '双开两个标签页，把小猫拖出左右边缘松手让它串门到隔壁标签页'],
+      ['multiverse_cat_portal', '小猫出门串门 / 跨窗传猫', '把顶部初始位置的小猫向上拖让它出门串门（点原位喊回），双开标签页时也可左右拖去隔壁串门'],
       ['paste_feed', '用 Ctrl+V 粘贴投喂', '复制任意文字后，在网页里直接按 Ctrl+V / Cmd+V 粘贴'],
       ['face_flip', '把副标题 O.o 捏到掀桌', '一口气连续点击副标题末尾的 O.o 满 10 下'],
       ['konami_code', '方向键究极神秘秘籍', '在网页任意处依次按键盘方向键 ↑ ↑ ↓ ↓ ← → ← →'],
@@ -1351,6 +1389,8 @@
       ['icecream_tease', '把冰淇淋放到幻末旁边馋她', '把冰淇淋放到幻末图片旁边（不放到她身上）、小猫没传进怀里或 6 秒消失，看她大喊艾斯库里慕'],
       ['icecream_fear_sun', '往下拖冰淇淋吓得逃回页顶', '弹出冰淇淋后最初向下拖动，看它怕靠近太阳化掉直接冲回页顶并喊想被吃掉'],
       ['sun_melt_icecream', '太阳 5 档加速晒化半空冰淇淋', '把像素灯泡点到最亮太阳档，再把冰淇淋拖到半空看它 2 秒融化'],
+      ['lamp_morse_sos', '用小灯泡敲出 SOS 摩斯电码', '对像素灯泡用左/右键或长/短按敲出 ··· --- ···（左右互换同样生效），闪三下白光召唤电台空投'],
+      ['url_hash_theater', '抓包地址栏 # 后缀三秒小剧场', '触发彩蛋时留意浏览器网址栏末尾，看 #O.o → #o.O → #偷吃一口冰淇淋 → #装作无事发生 悄悄演完恢复干净网址'],
       ['cat_catch_firefly', '抓到暗夜怕生小萤火虫', '关灯 0 档浮出小萤火虫时，拎小猫或用红点引小猫扑中它'],
       ['title_backspace', '按退格键偷偷删掉大标题', '在网页任意处连按键盘 Backspace 退格键，一格格删掉 Tealido幻末'],
       ['portrait_backflip', '双击幻末立绘 360° 后空翻', '快速双击首页幻末立绘让她原地翻跟头（连翻 3 次变陀螺幻末）'],
@@ -1403,6 +1443,9 @@
     let tryCatchFireflyAtRect = () => false;
     let tryBatIcecreamAtRect = () => false;
     let triggerCatPounceIcecream = () => false;
+    let airdropEmergencyIcecream = () => {};
+    let playUrlHashTheater = () => false;
+    let isPlayingHashTheater = false;
     let applyRemoteZeroGravity = () => {};
     let handleRemoteCatPortalIn = () => {};
     let handleRemoteCatPortalReturn = () => {};
@@ -1660,6 +1703,49 @@
         src.buffer = getLampClickBuffer(ctx);
         src.connect(out);
         src.start(ctx.currentTime + 0.004);
+      });
+    };
+
+    const playLampDashSound = () => {
+      withAudio((ctx, out) => {
+        const now = ctx.currentTime + 0.004;
+        const src = ctx.createBufferSource();
+        src.buffer = getLampClickBuffer(ctx);
+        src.playbackRate.setValueAtTime(0.82, now);
+        src.connect(out);
+        src.start(now);
+
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(660, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.048, now + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+        osc.connect(g);
+        g.connect(out);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      });
+    };
+
+    const playLampSosSound = () => {
+      withAudio((ctx, out) => {
+        const base = ctx.currentTime + 0.006;
+        [0, 0.317, 0.634].forEach((offset, idx) => {
+          const t0 = base + offset;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(idx === 2 ? 1046.5 : 880, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.042, t0 + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.145);
+          osc.connect(g);
+          g.connect(out);
+          osc.start(t0);
+          osc.stop(t0 + 0.155);
+        });
       });
     };
 
@@ -1935,7 +2021,7 @@
       };
 
       const startCatNap = (forced = false) => {
-        if (document.hidden || (!forced && isAnyDragging()) || isDossierOpen()) {
+        if (document.hidden || (!forced && isAnyDragging()) || isDossierOpen() || catButton.classList.contains('is-portal-away')) {
           if (!forced) resetCatNap();
           return;
         }
@@ -2308,6 +2394,9 @@
       };
       let catAwayNoteEl = null;
       let catPortalZipTimer = null;
+      let catAwayManualOnly = false;
+      let catStartedDocked = false;
+      let catLeftInitialSpot = false;
       let lastCatPortalSide = null;
       let lastCatPortalYRatio = 0.4;
       let lastCatDragX = 0;
@@ -2475,35 +2564,60 @@
 
       const recallPortalCat = (text = '串门回来啦喵！') => {
         if (!isCatAway) return;
+        const fromTop = catAwayManualOnly;
         isCatAway = false;
+        catAwayManualOnly = false;
         clearTimeout(catAwaySafetyTimer);
         clearTimeout(catPortalZipTimer);
+        catSlot.classList.remove('is-away');
+        catSlot.removeAttribute('title');
         if (catAwayNoteEl) {
           catAwayNoteEl.remove();
           catAwayNoteEl = null;
         }
         catIsFloating = false;
-        catButton.classList.remove('is-floating', 'is-dragging', 'is-portal-away');
+        catButton.classList.remove('is-floating', 'is-dragging', 'is-portal-away', 'is-returning-top');
         catButton.style.transform = '';
         if (catButton.parentNode !== catSlot) catSlot.appendChild(catButton);
+        if (fromTop) {
+          void catButton.offsetWidth;
+          catButton.classList.add('is-returning-top');
+          setTimeout(() => catButton.classList.remove('is-returning-top'), 360);
+        }
         showCatMeow(text, !document.hidden);
       };
+
+      catSlot.addEventListener('click', (e) => {
+        if (!isCatAway) return;
+        e.preventDefault();
+        e.stopPropagation();
+        recallPortalCat('串门回来啦喵！');
+      });
 
       const sendCatThroughPortal = (side, yRatio, dropX, dropY) => {
         if (isCatAway || isCatVisiting) return;
         isCatAway = true;
+        catAwayManualOnly = side === 'top';
         clearTimeout(catDockTimer);
         clearTimeout(catAwaySafetyTimer);
         clearTimeout(catPortalZipTimer);
         unlockSecret('multiverse_cat_portal');
-        unlockSecret('multiverse_sync');
+        if (hasMultiversePeers()) unlockSecret('multiverse_sync');
 
-        const exitX = side === 'right' ? window.innerWidth + 24 : -catWidth - 24;
         catButton.classList.remove('is-dragging');
         void catButton.offsetWidth;
-        catButton.style.transform = `translate3d(${exitX.toFixed(1)}px, ${dropY.toFixed(1)}px, 0) rotate(${side === 'right' ? 16 : -16}deg)`;
-        spawnCatPawprint(dropX + catWidth * 0.5, dropY + catHeight * 0.78, side === 'right' ? 0 : 180);
-        broadcastMultiverse('cat_portal_send', { side, yRatio });
+        if (side === 'top') {
+          const exitY = -(catHeight || 42) - 28;
+          catButton.style.transform = `translate3d(${dropX.toFixed(1)}px, ${exitY.toFixed(1)}px, 0) rotate(-8deg)`;
+          spawnCatPawprint(dropX + (catWidth || 42) * 0.5, Math.max(14, dropY + (catHeight || 42) * 0.45), -90);
+        } else {
+          const exitX = side === 'right' ? window.innerWidth + 24 : -(catWidth || 42) - 24;
+          catButton.style.transform = `translate3d(${exitX.toFixed(1)}px, ${dropY.toFixed(1)}px, 0) rotate(${side === 'right' ? 16 : -16}deg)`;
+          spawnCatPawprint(dropX + (catWidth || 42) * 0.5, dropY + (catHeight || 42) * 0.78, side === 'right' ? 0 : 180);
+        }
+        if (hasMultiversePeers()) {
+          broadcastMultiverse('cat_portal_send', { side, yRatio });
+        }
 
         catPortalZipTimer = setTimeout(() => {
           if (!isCatAway) return;
@@ -2512,47 +2626,63 @@
           catButton.classList.add('is-portal-away');
           catButton.style.transform = '';
           catSlot.appendChild(catButton);
+          catSlot.classList.add('is-away');
+          catSlot.title = '点一下喊回小猫';
           if (catAwayNoteEl) catAwayNoteEl.remove();
           catAwayNoteEl = document.createElement('button');
           catAwayNoteEl.type = 'button';
           catAwayNoteEl.className = 'cat-away-note';
           catAwayNoteEl.textContent = '串门去了喵…';
           catAwayNoteEl.title = '点一下喊回小猫';
-          catAwayNoteEl.addEventListener('click', () => recallPortalCat('被主人喊回来啦喵！'));
+          catAwayNoteEl.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            recallPortalCat('串门回来啦喵！');
+          });
           catSlot.appendChild(catAwayNoteEl);
         }, 230);
 
-        catAwaySafetyTimer = setTimeout(() => {
-          recallPortalCat('串门回来啦喵！');
-        }, 7200);
+        if (!catAwayManualOnly) {
+          catAwaySafetyTimer = setTimeout(() => {
+            recallPortalCat('串门回来啦喵！');
+          }, 7200);
+        }
       };
 
       handleRemoteCatPortalReturn = () => {
+        if (catAwayManualOnly) return;
         recallPortalCat('串门回来啦喵！');
       };
 
       handleRemoteCatPortalIn = (fromSide, yRatio) => {
         unlockSecret('multiverse_cat_portal');
         unlockSecret('multiverse_sync');
-        if (isCatAway) {
+        if (isCatAway && !catAwayManualOnly) {
           recallPortalCat('从隔壁平行宇宙钻过来啦喵！');
           return;
         }
-        if (isCatDragging || isCatWalking || isCatLaserChasing || isCatVisiting) {
-          showCatMeow('从隔壁平行宇宙钻过来啦喵！', !document.hidden);
+        if (isCatAway || isCatDragging || isCatWalking || isCatLaserChasing || isCatVisiting) {
+          if (!isCatAway) showCatMeow('从隔壁平行宇宙钻过来啦喵！', !document.hidden);
           return;
         }
         isCatVisiting = true;
         consumeCatJustWoke();
+        const fromTop = fromSide === 'top';
         const enterLeft = fromSide === 'right';
         const cw = catWidth || 42;
         const ch = catHeight || 42;
-        const targetY = Math.max(82, Math.min(window.innerHeight - ch - 36, Math.round((Number(yRatio) || 0.4) * window.innerHeight)));
-        const startX = enterLeft ? -cw - 14 : window.innerWidth + 14;
-        const restX = enterLeft
-          ? Math.min(window.innerWidth - cw - 24, Math.max(96, Math.round(window.innerWidth * 0.16)))
-          : Math.max(24, Math.min(window.innerWidth - cw - 96, Math.round(window.innerWidth * 0.84) - cw));
-        undockCat(startX, targetY);
+        const targetY = fromTop
+          ? 96
+          : Math.max(82, Math.min(window.innerHeight - ch - 36, Math.round((Number(yRatio) || 0.4) * window.innerHeight)));
+        const startX = fromTop
+          ? Math.max(48, Math.min(window.innerWidth - cw - 48, Math.round(window.innerWidth * 0.22)))
+          : (enterLeft ? -cw - 14 : window.innerWidth + 14);
+        const startY = fromTop ? -ch - 14 : targetY;
+        const restX = fromTop
+          ? startX
+          : (enterLeft
+            ? Math.min(window.innerWidth - cw - 24, Math.max(96, Math.round(window.innerWidth * 0.16)))
+            : Math.max(24, Math.min(window.innerWidth - cw - 96, Math.round(window.innerWidth * 0.84) - cw)));
+        undockCat(startX, startY);
         const t0 = performance.now();
         let greeted = false;
         let lastPawX = startX;
@@ -2564,10 +2694,10 @@
             const k = t / 0.78;
             const ease = 1 - Math.pow(1 - k, 3);
             const x = startX + (restX - startX) * ease;
-            const hop = Math.abs(Math.sin(k * Math.PI * 3)) * 10;
-            const rot = (enterLeft ? 1 : -1) * Math.sin(k * Math.PI * 3) * 8;
-            catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${(targetY - hop).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
-            if (Math.abs(x - lastPawX) >= 54) {
+            const y = fromTop ? (startY + (targetY - startY) * ease) : (targetY - Math.abs(Math.sin(k * Math.PI * 3)) * 10);
+            const rot = fromTop ? (Math.sin(k * Math.PI * 2) * 8) : ((enterLeft ? 1 : -1) * Math.sin(k * Math.PI * 3) * 8);
+            catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+            if (!fromTop && Math.abs(x - lastPawX) >= 54) {
               lastPawX = x;
               spawnCatPawprint(x + cw * 0.5, targetY + ch * 0.84, enterLeft ? 0 : 180);
             }
@@ -2584,16 +2714,16 @@
             const k = (t - 3.05) / 0.73;
             const ease = k * k;
             const x = restX + (startX - restX) * ease;
-            const hop = Math.abs(Math.sin(k * Math.PI * 3)) * 9;
-            const rot = (enterLeft ? -1 : 1) * Math.sin(k * Math.PI * 3) * 9;
-            catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${(targetY - hop).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
-            if (Math.abs(x - lastPawX) >= 54) {
+            const y = fromTop ? (targetY + (startY - targetY) * ease) : (targetY - Math.abs(Math.sin(k * Math.PI * 3)) * 9);
+            const rot = fromTop ? (-Math.sin(k * Math.PI * 2) * 8) : ((enterLeft ? -1 : 1) * Math.sin(k * Math.PI * 3) * 9);
+            catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+            if (!fromTop && Math.abs(x - lastPawX) >= 54) {
               lastPawX = x;
               spawnCatPawprint(x + cw * 0.5, targetY + ch * 0.84, enterLeft ? 180 : 0);
             }
           } else {
             isCatVisiting = false;
-            broadcastMultiverse('cat_portal_return');
+            if (!fromTop) broadcastMultiverse('cat_portal_return');
             dockCatSmooth();
             return;
           }
@@ -2627,6 +2757,8 @@
         catLastPawX = null;
         catLastPawY = null;
         lastCatPortalSide = null;
+        catStartedDocked = !catIsFloating;
+        catLeftInitialSpot = false;
         catDragDirX = 0;
         catShakeFlips = 0;
         catLastFlipAt = Date.now();
@@ -2902,10 +3034,25 @@
 
         const rawX = catOriginX + dx;
         const rawY = catOriginY + dy;
+        if (catStartedDocked && (dy > 26 || Math.abs(dx) > 48)) {
+          catLeftInitialSpot = true;
+        }
+        // 顶部初始位置的小猫向上移动 -> 直接出门串门，点击原位后再回来
+        if (catStartedDocked && !catLeftInitialSpot && !isCatAway && !isCatVisiting
+          && ((dy <= -16 && Math.abs(dy) >= Math.abs(dx) * 0.65) || (e.clientY <= 6 && dy <= -8))) {
+          catPointerId = null;
+          isCatDragging = false;
+          catVelSamples = [];
+          lastCatPortalSide = null;
+          sendCatThroughPortal('top', 0.14, Math.max(8, rawX), Math.min(catOriginY, rawY));
+          setTimeout(() => { suppressCatClick = false; }, 60);
+          return;
+        }
         const maxX = Math.max(8, window.innerWidth - catWidth - 8);
         const maxY = Math.max(8, window.innerHeight - catHeight - 8);
+        const minY = (catStartedDocked && !catLeftInitialSpot) ? -18 : 8;
         const clampedX = Math.max(8, Math.min(maxX, rawX));
-        const clampedY = Math.max(8, Math.min(maxY, rawY));
+        const clampedY = Math.max(minY, Math.min(maxY, rawY));
         lastCatDragX = clampedX;
         lastCatDragY = clampedY;
         lastCatPortalYRatio = Math.max(0.14, Math.min(0.82, clampedY / Math.max(1, window.innerHeight)));
@@ -3148,7 +3295,8 @@
       stopCatLaserForNap = stopCatLaserChase;
 
       const startCatLaserChase = () => {
-        if (isCatLaserChasing || isCatDragging || isCatWalking || isCatAway || isCatVisiting || isDossierOpen()) return;
+        if (isCatLaserChasing || isCatDragging || isCatWalking || isCatAway || isCatVisiting || isCatPouncing || isDossierOpen()) return;
+        stopCatThrow();
         stopCatIdleVisit();
         clearCatSulky();
         isCatLaserChasing = true;
@@ -4107,7 +4255,6 @@
       let nativeDragTriggeredTop = false;
       let nativeDragFearedSun = false;
       let activeIcecreamChipDragging = false;
-      let activeIcecreamChipY = 0;
       let lastIcecreamCryAt = 0;
       let lastSelectPopAt = 0;
       const prevIsDraggingForChip = isAnyDragging;
@@ -4201,6 +4348,21 @@
         playPortraitAnim('is-poked', 380);
         showPortraitBubble(fromCatPass ? '哇！！小猫把冰淇淋传球给我了，好耶UwU' : '啊呜！直接从网页上抠冰淇淋喂我，好耶UwU');
         burstIcecreamSparks(fx, fy, fromCatPass ? 12 : 8);
+        playUrlHashTheater();
+      };
+
+      airdropEmergencyIcecream = (anchorEl) => {
+        let ax = window.innerWidth * 0.5;
+        let ay = window.innerHeight * 0.62;
+        if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
+          const r = anchorEl.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0 && r.bottom > 40 && r.top < window.innerHeight - 20) {
+            ax = clamp(r.right + 44, 58, window.innerWidth - 58);
+            ay = clamp(r.top + r.height * 0.5 - 6, 84, window.innerHeight - 44);
+          }
+        }
+        burstIcecreamSparks(ax, ay, 10);
+        spawnDroppedIcecream(ax, ay, 6000, true, '', true);
       };
 
       const activeIcecreamChips = new Set();
@@ -4226,7 +4388,7 @@
 
       // 弹出/保留紫色选中态「冰淇淋」：选中后弹出（不玩 6 秒自动消失，若幻末在视野内则喊「啊！艾斯库里慕！！！」；太阳 5 档 2 秒晒化）；
       // 在页面下方轻微上拖直接快速滚顶，最初下拖则因怕靠近太阳化掉直接逃回页顶并附带「我想被吃掉……太阳……可怕(ｰ ｰ;)」；到顶后移动页面不再滚动，可自由喂幻末或和小猫玩！
-      const spawnDroppedIcecream = (initX, initY, initialLifeMs = 6000, fromPopOut = false, initialWhisper = '') => {
+      const spawnDroppedIcecream = (initX, initY, initialLifeMs = 6000, fromPopOut = false, initialWhisper = '', ignoreInitialSolar = false) => {
         const chip = document.createElement('span');
         chip.className = fromPopOut ? 'dropped-icecream is-popping' : 'dropped-icecream';
         chip.textContent = '冰淇淋';
@@ -4304,9 +4466,9 @@
           chip.classList.remove('is-melting');
         };
 
-        const armMeltTimers = (baseLifeMs = 6000) => {
+        const armMeltTimers = (baseLifeMs = 6000, ignoreSolar = false) => {
           clearMeltTimers();
-          const solar = isSolarNow();
+          const solar = !ignoreSolar && isSolarNow();
           const totalMs = solar ? 2000 : baseLifeMs;
           const fadeStartMs = Math.max(200, totalMs - 350);
           meltStartTimer = setTimeout(() => {
@@ -4315,7 +4477,7 @@
           }, fadeStartMs);
           meltRemoveTimer = setTimeout(() => {
             if (chipPointerId !== null || isFlying) return;
-            const meltedBySun = solar || isSolarNow();
+            const meltedBySun = !ignoreSolar && (solar || isSolarNow());
             const mx = cx;
             const my = cy;
             const portraitVisible = Boolean(getRenderedPortraitRect());
@@ -4457,7 +4619,6 @@
           if (chipPointerId === null || ev.pointerId !== chipPointerId) return;
           cx = clamp(ev.clientX, 36, window.innerWidth - 36);
           cy = clamp(ev.clientY, 24, window.innerHeight - 24);
-          activeIcecreamChipY = cy;
           chip.style.left = `${cx.toFixed(1)}px`;
           chip.style.top = `${cy.toFixed(1)}px`;
           syncWhisperSide();
@@ -4535,7 +4696,6 @@
           clearMeltTimers();
           chipPointerId = ev.pointerId;
           activeIcecreamChipDragging = true;
-          activeIcecreamChipY = cy;
           dragStartY = ev.clientY;
           const scroller = document.scrollingElement || document.documentElement;
           dragCanTriggerTop = scroller.scrollTop > 4;
@@ -4548,7 +4708,7 @@
         window.addEventListener('pointermove', onMove, { passive: true });
         window.addEventListener('pointerup', onUp);
         window.addEventListener('pointercancel', onUp);
-        armMeltTimers(initialLifeMs);
+        armMeltTimers(initialLifeMs, ignoreInitialSolar);
       };
 
       // 精确定位选区中「冰淇淋」三个字的屏幕矩形，兼容卡片与底部“幻末资讯”长句选词
@@ -4873,6 +5033,7 @@
         faceStreak = (now - lastFaceClickAt <= 1800) ? faceStreak + 1 : 1;
         lastFaceClickAt = now;
         unlockSecret('hero_face');
+        playUrlHashTheater();
         if (faceStreak >= 10) {
           faceStreak = 0;
           isFlippingTable = true;
@@ -4911,6 +5072,7 @@
         clearTimeout(peekTimer);
         clearTimeout(hidePeekTimer);
         cornerCard.classList.add('is-peeking');
+        playUrlHashTheater();
         hidePeekTimer = setTimeout(() => {
           if (!isMouseOverCorner) cornerCard.classList.remove('is-peeking');
         }, 2200);
@@ -5141,12 +5303,68 @@
       insertBreakingTicker('catnews', '猫猫插播：本台已被顶栏小猫短暂接管，立刻交出小鱼干喵！');
     };
 
+    const DEFAULT_HASH_THEATER_FRAMES = ['#O.o', '#o.O', '#偷吃一口冰淇淋', '#装作无事发生'];
+    let hashTheaterTimers = [];
+    let lastHashTheaterAt = 0;
+
+    const clearHashTheaterTimers = () => {
+      hashTheaterTimers.forEach((id) => clearTimeout(id));
+      hashTheaterTimers = [];
+      isPlayingHashTheater = false;
+    };
+
+    const replaceUrlHashSilently = (hashSuffix) => {
+      try {
+        const cleanBase = `${window.location.pathname}${window.location.search}`;
+        window.history.replaceState(window.history.state, '', hashSuffix ? `${cleanBase}${hashSuffix}` : cleanBase);
+      } catch (_) {}
+    };
+
+    // 零后退历史污染的地址栏 3 秒 # 小剧场（仅用 history.replaceState，演完自动恢复干净 URL）
+    playUrlHashTheater = (frames = DEFAULT_HASH_THEATER_FRAMES, force = false) => {
+      const now = Date.now();
+      if (!force && (isPlayingHashTheater || now - lastHashTheaterAt < 3600)) return false;
+      clearHashTheaterTimers();
+      lastHashTheaterAt = now;
+      isPlayingHashTheater = true;
+      unlockSecret('url_hash_theater');
+
+      const seq = Array.isArray(frames) && frames.length ? frames : DEFAULT_HASH_THEATER_FRAMES;
+      const totalMs = 3000;
+      const stepMs = Math.floor(totalMs / seq.length);
+      seq.forEach((frame, idx) => {
+        const h = frame.startsWith('#') ? frame : `#${frame}`;
+        if (idx === 0) {
+          replaceUrlHashSilently(h);
+        } else {
+          hashTheaterTimers.push(setTimeout(() => {
+            if (!isPlayingHashTheater) return;
+            replaceUrlHashSilently(h);
+          }, idx * stepMs));
+        }
+      });
+      hashTheaterTimers.push(setTimeout(() => {
+        if (!isPlayingHashTheater) return;
+        isPlayingHashTheater = false;
+        hashTheaterTimers = [];
+        replaceUrlHashSilently('');
+      }, totalMs));
+      return true;
+    };
+
+    document.addEventListener('click', (e) => {
+      if (isPlayingHashTheater && e.target && e.target.closest && e.target.closest('a[href^="#"]')) {
+        clearHashTheaterTimers();
+      }
+    });
+
     const NORMAL_HASHES = new Set(['', '#', '#top', '#profile', '#habits', '#lamp']);
     const SECRET_HASH_MESSAGES = {
       '#icecream': '警告：检测到有人试图通过网址白嫖冰淇淋O.o',
       '#103': '异常接入：已识别暗号 #103，正在向 T-01-03 汇报您的访问记录O.o'
     };
     const applySecretHash = (instant = false) => {
+      if (isPlayingHashTheater) return;
       const rawHash = window.location.hash;
       const lowerHash = rawHash.toLowerCase();
       if (NORMAL_HASHES.has(lowerHash)) return;
@@ -5204,7 +5422,10 @@
 
     syncTicker(true);
     resetTickerInterval();
-    window.addEventListener('hashchange', () => applySecretHash(false));
+    window.addEventListener('hashchange', () => {
+      clearHashTheaterTimers();
+      applySecretHash(false);
+    });
     window.addEventListener('offline', () => {
       insertBreakingTicker('network', '信号中断：幻末趁你断网偷偷溜走了O.o');
     });
@@ -5519,7 +5740,106 @@
       lampMessage.textContent = getLampMessageForState();
     };
 
-    lampButton.addEventListener('click', () => {
+    // 像素灯泡摩斯电码监听：同时支持「鼠标左键 / 右键」与「短按(<220ms) / 长按(>=250ms)」两种情景，且对称兼容谁当 · 谁当 —（左3右3左3 / 右3左3右3 / 短3长3短3 / 长3短3长3 均可触发）！
+    let lampPressDownAt = 0;
+    let lampLastPressDur = 0;
+    let lampSoundPlayedOnDown = false;
+    let lampDashHoldTimer = null;
+    let lampRightPulseTimer = null;
+    let lampMorseResetTimer = null;
+    let lampMorseSeq = '';
+    let lampLastMorseAt = 0;
+    let lampTapTimes = [];
+    let lampSosFlashTimer = null;
+    let lampSosMsgLockUntil = 0;
+
+    // 自动根据本轮起手按键/时长映射显示为 · 与 —（无论左起手还是右起手、短起手还是长起手，第一组都直观显示为 ·）
+    const formatMorseDisplay = (seq) => {
+      if (!seq) return '';
+      const dotChar = seq[0];
+      let out = '';
+      for (let i = 0; i < seq.length; i++) {
+        out += seq[i] === dotChar ? '·' : '—';
+      }
+      return out;
+    };
+
+    const scheduleMorseIdleReset = () => {
+      clearTimeout(lampMorseResetTimer);
+      lampMorseResetTimer = setTimeout(() => {
+        const hadDash = lampMorseSeq.includes('-');
+        lampMorseSeq = '';
+        lampTapTimes = [];
+        if (hadDash && !isLampBlown && !lamp.classList.contains('is-sos-flash')) {
+          lampMessage.textContent = getLampMessageForState();
+        }
+      }, 4500);
+    };
+
+    const clearLampHoldState = () => {
+      clearTimeout(lampDashHoldTimer);
+      lampDashHoldTimer = null;
+      lamp.classList.remove('is-morse-dash');
+    };
+
+    const beginLampPress = () => {
+      if (isLampBlown || lampPressDownAt > 0) return;
+      lampPressDownAt = performance.now();
+      lampSoundPlayedOnDown = true;
+      playLampSound();
+      clearLampHoldState();
+      lampDashHoldTimer = setTimeout(() => {
+        if (lampPressDownAt <= 0 || isLampBlown) return;
+        lamp.classList.add('is-morse-dash');
+        playLampDashSound();
+        const previewSeq = ((Date.now() - lampLastMorseAt > 4500 ? '' : lampMorseSeq) + '-').slice(-12);
+        lampMessage.textContent = `电报信号：${formatMorseDisplay(previewSeq)}`;
+      }, 220);
+    };
+
+    const isSosTapRhythm = (times) => {
+      if (times.length < 9) return false;
+      const recent = times.slice(-9);
+      const gaps = [];
+      for (let i = 1; i < recent.length; i++) gaps.push(recent[i] - recent[i - 1]);
+      const fastA = gaps[0] < 430 && gaps[1] < 430 && gaps[3] < 430 && gaps[4] < 430 && gaps[6] < 430 && gaps[7] < 430;
+      const pauseA = gaps[2] >= 380 && gaps[2] <= 2000 && gaps[5] >= 380 && gaps[5] <= 2000
+        && gaps[2] > Math.max(gaps[0], gaps[1]) * 1.45 && gaps[5] > Math.max(gaps[3], gaps[4]) * 1.45;
+      if (fastA && pauseA) return true;
+      const fastStartEnd = gaps[0] < 380 && gaps[1] < 380 && gaps[6] < 380 && gaps[7] < 380;
+      const slowMid = gaps[3] >= 380 && gaps[3] <= 1300 && gaps[4] >= 380 && gaps[4] <= 1300;
+      return fastStartEnd && slowMid;
+    };
+
+    const checkMorseMatched = (seq, times) => (
+      /\.{2,4}-{2,4}\.{3}$/.test(seq)
+      || /-{2,4}\.{2,4}-{3}$/.test(seq)
+      || /(\.-){3}$/.test(seq)
+      || /(-\.){3}$/.test(seq)
+      || isSosTapRhythm(times)
+    );
+
+    const triggerLampMorseSos = () => {
+      clearTimeout(lampMorseResetTimer);
+      lampMorseSeq = '';
+      lampTapTimes = [];
+      lampRapidStreak = 0;
+      lampSosMsgLockUntil = Date.now() + 1500;
+      unlockSecret('lamp_morse_sos');
+      clearTimeout(lampSosFlashTimer);
+      lamp.classList.remove('is-sos-flash');
+      void lamp.offsetWidth;
+      lamp.classList.add('is-sos-flash');
+      playLampSosSound();
+      lampSosFlashTimer = setTimeout(() => {
+        lamp.classList.remove('is-sos-flash');
+      }, 980);
+      lampMessage.textContent = '收到角落求救信号，正在向你的坐标空投应急冰淇淋';
+      airdropEmergencyIcecream(lampButton);
+      playUrlHashTheater(['#···---···', '#收到求救信号', '#空投应急冰淇淋', '#装作无事发生'], true);
+    };
+
+    const executeLampInput = (morseSym, advanceLampLevel, alreadyPlayedSound) => {
       // 烧断冒烟冷却期内（5 秒）灯泡保持纯黑点不亮，只轻微抖一下
       if (isLampBlown) {
         lamp.classList.remove('is-overheated');
@@ -5531,32 +5851,129 @@
       }
 
       const nowClick = Date.now();
-      lampRapidStreak = (nowClick - lastLampClickAt <= 550) ? lampRapidStreak + 1 : 1;
+      if (nowClick - lampLastMorseAt > 4500) {
+        lampMorseSeq = '';
+        lampTapTimes = [];
+      }
+      lampLastMorseAt = nowClick;
+      lampMorseSeq = (lampMorseSeq + morseSym).slice(-16);
+      lampTapTimes.push(nowClick);
+      if (lampTapTimes.length > 12) lampTapTimes.shift();
+
+      const hasMorseDash = lampMorseSeq.includes('-');
+      if (hasMorseDash || !advanceLampLevel) {
+        lampRapidStreak = 0;
+      } else {
+        lampRapidStreak = (nowClick - lastLampClickAt <= 420) ? lampRapidStreak + 1 : 1;
+      }
       lastLampClickAt = nowClick;
 
-      if (lampRapidStreak >= 12) {
+      if (!hasMorseDash && advanceLampLevel && lampRapidStreak >= 12) {
         lampRapidStreak = 0;
+        lampMorseSeq = '';
+        lampTapTimes = [];
         triggerLampBlow(lampIndex, false);
         return;
       }
 
-      lampIndex = (lampIndex + 1) % lampMessages.length;
-      if (lampIndex === 0) lampLoop += 1;
-      lamp.dataset.level = String(lampIndex);
-      document.body.dataset.lampLevel = String(lampIndex);
-      playLampSound();
-      broadcastMultiverse('lamp_sync', { level: lampIndex, loop: lampLoop });
+      if (advanceLampLevel) {
+        lampIndex = (lampIndex + 1) % lampMessages.length;
+        if (lampIndex === 0) lampLoop += 1;
+        lamp.dataset.level = String(lampIndex);
+        document.body.dataset.lampLevel = String(lampIndex);
+        if (!alreadyPlayedSound) playLampSound();
+        broadcastMultiverse('lamp_sync', { level: lampIndex, loop: lampLoop });
 
-      if (lampIndex === lampMessages.length - 1) {
-        setFaviconGlowing(true);
-        if (lampLoop >= 1) unlockSecret('lamp_loop');
-      } else {
-        resetSunPortraitFlag();
-        if (lampIndex === 0) setFaviconGlowing(false);
+        if (lampIndex === lampMessages.length - 1) {
+          setFaviconGlowing(true);
+          if (lampLoop >= 1) unlockSecret('lamp_loop');
+        } else {
+          resetSunPortraitFlag();
+          if (lampIndex === 0) setFaviconGlowing(false);
+        }
       }
 
       clearTimeout(lampOverheatRestoreTimer);
-      lampMessage.textContent = getLampMessageForState();
+      if (checkMorseMatched(lampMorseSeq, lampTapTimes)) {
+        triggerLampMorseSos();
+      } else if (Date.now() < lampSosMsgLockUntil) {
+        // 刚解码出电台回信后的 1.5 秒保护期内不覆盖回信文案，防止手快多点一下把回信顶掉
+        lampMorseSeq = '';
+      } else if (hasMorseDash) {
+        lampMessage.textContent = `电报信号：${formatMorseDisplay(lampMorseSeq)}`;
+        scheduleMorseIdleReset();
+      } else {
+        lampMessage.textContent = getLampMessageForState();
+        scheduleMorseIdleReset();
+      }
+    };
+
+    const finishLampPress = (ev) => {
+      if (lampPressDownAt <= 0) return;
+      const dur = Math.max(1, performance.now() - lampPressDownAt);
+      const playedDown = lampSoundPlayedOnDown;
+      lampPressDownAt = 0;
+      clearLampHoldState();
+      const sym = dur >= 220 ? '-' : '.';
+      if (ev && ev.target && !lampButton.contains(ev.target)) {
+        lampLastPressDur = 0;
+        lampSoundPlayedOnDown = false;
+        executeLampInput(sym, true, playedDown);
+      } else {
+        lampLastPressDur = dur;
+      }
+    };
+
+    lampButton.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey)) return;
+      beginLampPress();
+    });
+    window.addEventListener('pointerup', finishLampPress, { passive: true });
+    window.addEventListener('pointercancel', () => {
+      if (lampPressDownAt > 0) {
+        const dur = Math.max(1, performance.now() - lampPressDownAt);
+        const playedDown = lampSoundPlayedOnDown;
+        lampPressDownAt = 0;
+        lampLastPressDur = 0;
+        lampSoundPlayedOnDown = false;
+        clearLampHoldState();
+        if (dur >= 220) executeLampInput('-', true, playedDown);
+        return;
+      }
+      clearLampHoldState();
+    });
+    lampButton.addEventListener('keydown', (e) => {
+      if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) beginLampPress();
+    });
+    lampButton.addEventListener('keyup', (e) => {
+      if (e.key === ' ' || e.key === 'Enter') finishLampPress(null);
+    });
+
+    // 右键点击灯泡（兼容双指触控板与 Mac Ctrl+左键）：清脆电报划音，与左键对称支持 · 或 —
+    lampButton.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      lampPressDownAt = 0;
+      lampLastPressDur = 0;
+      lampSoundPlayedOnDown = false;
+      clearLampHoldState();
+      if (!isLampBlown) {
+        playLampDashSound();
+        lamp.classList.add('is-morse-dash');
+        clearTimeout(lampRightPulseTimer);
+        lampRightPulseTimer = setTimeout(() => lamp.classList.remove('is-morse-dash'), 160);
+      }
+      executeLampInput('-', true, true);
+    });
+
+    lampButton.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.button !== 0) return;
+      const pressDur = lampLastPressDur > 0 ? lampLastPressDur : 80;
+      const playedDown = lampSoundPlayedOnDown;
+      lampLastPressDur = 0;
+      lampSoundPlayedOnDown = false;
+      clearLampHoldState();
+      executeLampInput(pressDur >= 220 ? '-' : '.', true, playedDown);
     });
 
     // 标签页第四面墙彩蛋：切走标签页偷偷挽留，切回来闪 2 秒“抓到你回来了！”；页面静止发呆 30 秒后悄悄询问“你还在看吗O.o”。
@@ -6757,6 +7174,7 @@
         if (!text && !hasFiles) return;
         lastPasteAt = now;
         unlockSecret('paste_feed');
+        playUrlHashTheater();
 
         let msg = '';
         if (!text && hasFiles) {
