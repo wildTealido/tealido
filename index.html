@@ -171,11 +171,54 @@
     .brand { display: flex; align-items: center; font-size: 19px; font-weight: 900; letter-spacing: .04em; color: var(--white); }
     .brand.is-flashing { animation: secretFlash .24s ease-out; }
     .cat-slot {
+      position: relative;
       width: 42px;
       height: 42px;
       flex: 0 0 auto;
       display: grid;
       place-items: center;
+    }
+    .cat-away-note {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 2px 6px;
+      border: 0;
+      background: transparent;
+      color: #f3dcff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      cursor: pointer;
+      opacity: .92;
+      text-shadow: var(--stroke-compact);
+      z-index: 6;
+    }
+    .cat-away-note:hover { color: #fff; opacity: 1; }
+    .cat-button.is-portal-away { opacity: 0; pointer-events: none; }
+    .cat-button.is-sulky .cat-svg {
+      transform: scaleX(-1) translateY(3px) scale(.94);
+      filter: drop-shadow(-2px 2px 0 var(--purple-edge));
+    }
+    .cat-button.is-sulky .cat-eye { transform: scaleY(.36) rotate(8deg); }
+    .cat-button.is-long-meowing .cat-svg { animation: catLongMeow .28s ease-in-out infinite alternate; }
+    @keyframes catLongMeow {
+      from { transform: scale(1.06, .95) translateY(1px); }
+      to { transform: scale(.96, 1.09) translateY(-2px); }
+    }
+    .cat-meow-bubble.is-long-meow {
+      animation: longMeowIn .14s ease-out forwards;
+    }
+    @keyframes longMeowIn {
+      from { opacity: 0; transform: translate(0, 4px) scale(.9); }
+      to { opacity: 1; transform: translate(0, 0) scale(1); }
+    }
+    .cat-button.is-speeding .cat-svg { animation: catSpeedCling .22s ease-in-out infinite; }
+    @keyframes catSpeedCling {
+      0%, 100% { transform: translate(0, 0) rotate(-13deg) scale(1.04, .95); }
+      50% { transform: translate(2px, -2px) rotate(13deg) scale(.96, 1.05); }
     }
     .cat-button {
       position: relative;
@@ -311,6 +354,10 @@
     .portrait::before, .portrait::after { content: ""; position: absolute; border: 2px solid var(--purple); transition: transform .32s cubic-bezier(.2, .8, .3, 1); }
     .portrait::before { width: 320px; height: 310px; background: rgba(92, 23, 131, .22); transform: translate3d(calc(var(--px, 0) * -9px), calc(var(--py, 0) * -7px), 0) rotate(calc(-14deg + var(--px, 0) * -1.8deg)); }
     .portrait::after { width: 370px; height: 340px; border-color: #fff; opacity: .2; transform: translate3d(calc(var(--px, 0) * 11px), calc(var(--py, 0) * 8px), 0) rotate(calc(20deg + var(--px, 0) * 2.1deg)); }
+    .portrait.is-overdrive::before { border-color: #ffe866; box-shadow: 0 0 24px rgba(209, 0, 255, .65); animation: overdriveSpinA 1.1s linear infinite; }
+    .portrait.is-overdrive::after { opacity: .68; border-color: var(--purple); box-shadow: 0 0 22px rgba(255, 232, 102, .55); animation: overdriveSpinB 1.4s linear infinite; }
+    @keyframes overdriveSpinA { from { transform: rotate(-14deg); } to { transform: rotate(346deg); } }
+    @keyframes overdriveSpinB { from { transform: rotate(20deg); } to { transform: rotate(-340deg); } }
     .portrait-stage { position: relative; z-index: 1; display: grid; place-items: center; translate: calc(var(--px, 0) * 6px) calc(var(--py, 0) * 5px); transition: transform .52s cubic-bezier(.22, 1.32, .36, 1), translate .32s cubic-bezier(.2, .8, .3, 1); will-change: transform; }
     .portrait-stage.is-dragging { z-index: 10; translate: 0 0; transition: none; cursor: grabbing; }
     .portrait-stage.is-dragging img { cursor: grabbing; }
@@ -348,6 +395,27 @@
       color: #fff;
       text-shadow: var(--stroke-body);
       animation: portraitBubble 1.2s ease-out forwards;
+    }
+    .portrait-sulk {
+      position: absolute;
+      left: 4%;
+      bottom: 14%;
+      z-index: 5;
+      pointer-events: none;
+      white-space: nowrap;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: .03em;
+      color: #fff;
+      text-shadow: var(--stroke-body);
+      animation: portraitSulk 4.6s ease-out forwards;
+    }
+    @keyframes portraitSulk {
+      0% { opacity: 0; transform: translate(-8px, 6px) scale(.88); }
+      7% { opacity: 1; transform: translate(0, 0) scale(1.04); }
+      14% { opacity: 1; transform: translate(0, 0) scale(1); }
+      86% { opacity: 1; transform: translate(0, -3px) scale(1); }
+      100% { opacity: 0; transform: translate(0, -10px) scale(.97); }
     }
     @keyframes portraitBubble {
       0% { opacity: 0; transform: translateY(8px) scale(.88); }
@@ -457,6 +525,132 @@
       transform: translate(-50%, -50%) rotate(var(--paw-rot, 0deg));
       filter: drop-shadow(0 0 4px rgba(209, 0, 255, .55));
       animation: pawFade 1.25s ease-out forwards;
+    }
+    .laser-dot {
+      position: fixed;
+      z-index: 48;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ff2a78;
+      box-shadow: 0 0 4px #fff, 0 0 10px #ff2a78, 0 0 22px rgba(255, 42, 120, .9);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      animation: laserPulse .55s ease-in-out infinite alternate;
+    }
+    body.is-laser-active, body.is-laser-active * { cursor: none !important; }
+    @keyframes laserPulse {
+      from { transform: translate(-50%, -50%) scale(.92); }
+      to { transform: translate(-50%, -50%) scale(1.18); }
+    }
+    .sky-charge-ring {
+      position: fixed;
+      z-index: 44;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid rgba(244, 212, 255, .86);
+      box-shadow: 0 0 14px rgba(209, 0, 255, .62), inset 0 0 10px rgba(255, 255, 255, .24);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.25);
+      animation: skyChargeGather .72s cubic-bezier(.22, .8, .3, 1) forwards;
+    }
+    .sky-charge-ring.is-ready {
+      border-color: #fff39e;
+      box-shadow: 0 0 16px rgba(255, 232, 110, .92), 0 0 30px rgba(209, 0, 255, .75), inset 0 0 12px rgba(255, 248, 190, .48);
+      animation: skyChargeReady .55s ease-in-out infinite alternate;
+    }
+    @keyframes skyChargeGather {
+      from { opacity: .25; transform: translate(-50%, -50%) scale(1.38); }
+      to { opacity: .95; transform: translate(-50%, -50%) scale(.68); }
+    }
+    @keyframes skyChargeReady {
+      from { opacity: .9; transform: translate(-50%, -50%) scale(.64); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(.82); }
+    }
+    .icecream-flake {
+      position: fixed;
+      top: -14px;
+      z-index: 46;
+      width: 7px;
+      height: 7px;
+      pointer-events: none;
+      box-shadow: 0 0 6px rgba(255, 224, 250, .75);
+      animation: icecreamFall var(--flake-dur, 2.2s) linear forwards;
+    }
+    @keyframes icecreamFall {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+      12% { opacity: .95; }
+      85% { opacity: .88; }
+      100% { opacity: 0; transform: translate3d(var(--flake-dx, 24px), calc(100vh + 36px), 0) rotate(var(--flake-rot, 240deg)); }
+    }
+    .dark-firefly {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      width: 5px;
+      height: 5px;
+      pointer-events: none;
+      background: #fff4ff;
+      box-shadow: 0 0 6px #fff, 0 0 13px rgba(218, 88, 255, .9), 0 0 22px rgba(209, 0, 255, .45);
+      opacity: 0;
+      transition: opacity .45s ease;
+      will-change: transform, opacity;
+    }
+    .dark-firefly.is-visible { opacity: .78; }
+    .dark-firefly.is-shy {
+      background: #fff7b8;
+      box-shadow: 0 0 8px #fff, 0 0 16px rgba(255, 232, 120, .95), 0 0 26px rgba(209, 0, 255, .65);
+    }
+    .dropped-icecream {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 47;
+      padding: 3px 10px;
+      background: rgba(24, 12, 40, .86);
+      border: 1.5px solid var(--purple);
+      box-shadow: 3px 3px 0 var(--black), 0 0 12px rgba(209, 0, 255, .44);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      white-space: nowrap;
+      text-shadow: var(--stroke-compact);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transform: translate(-50%, -50%);
+      transition: opacity .35s ease, transform .18s ease;
+    }
+    .dropped-icecream.is-dragging {
+      cursor: grabbing;
+      transition: none;
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+    .dropped-icecream.is-melting {
+      opacity: 0;
+      transform: translate(-50%, -50%) translateY(10px) scale(.86);
+      pointer-events: none;
+    }
+    body.is-quaking .portrait-stage,
+    body.is-quaking .card,
+    body.is-quaking .lamp-panel,
+    body.is-quaking .eyebrow,
+    body.is-quaking .cat-svg {
+      animation: cornerQuake .24s ease-in-out 4;
+    }
+    body.is-zero-gravity .cat-svg,
+    body.is-zero-gravity .button,
+    body.is-zero-gravity .portrait-stage:not(.is-dragging) {
+      transition: filter .65s ease, border-color .65s ease, box-shadow .65s ease;
+    }
+    @keyframes cornerQuake {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      20% { transform: translate3d(-6px, 2px, 0) rotate(-2.2deg); }
+      45% { transform: translate3d(6px, -2px, 0) rotate(2.2deg); }
+      72% { transform: translate3d(-4px, 1px, 0) rotate(-1.3deg); }
     }
     @keyframes pawFade {
       0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--paw-rot, 0deg)) scale(.65); }
@@ -829,7 +1023,7 @@
     }
     .dossier-reset:hover { background: rgba(255, 50, 120, .2); color: #fff; }
     @media print {
-      .lamp-ambient, .dark-cursor-glow, .dossier-backdrop, .shooting-star, .cat-pawprint { display: none !important; }
+      .lamp-ambient, .dark-cursor-glow, .dossier-backdrop, .shooting-star, .cat-pawprint, .laser-dot, .sky-charge-ring, .icecream-flake, .dark-firefly, .dropped-icecream { display: none !important; }
       .print-secret {
         display: block;
         margin: 18px 0 0;
@@ -960,18 +1154,18 @@
   <main id="top">
     <div class="wrap hero">
       <div>
-        <div class="eyebrow" id="eyebrowBadge">T-01-03</div>
+        <div class="eyebrow" id="eyebrowBadge" role="button" tabindex="0" aria-label="T-01-03 异常编号牌">T-01-03</div>
         <h1 class="headline" id="heroTitle">Tealido幻末</h1>
         <p class="hero-copy">异常报告#103：该域名已被不明生物单方面宣布占领<span id="heroFace" class="hero-face" role="button" tabindex="0" aria-label="点一下换表情">O.o</span></p>
         <div class="hero-actions"><a class="button primary" href="#profile">幻末图鉴</a><a class="button" href="#habits">生活习性</a></div>
       </div>
       <div class="portrait" id="portraitBox" aria-label="Tealido幻末像素图"><div class="portrait-stage" id="portraitStage"><img id="heroPortrait" src="assets/tealido-normal.png" alt="Tealido幻末像素头像" /></div></div>
     </div>
-    <section id="profile"><div class="wrap"><h2 class="headline section-title">幻末图鉴</h2><p class="profile-facts">喜欢的天气：？？？<br />尾巴长度：<button type="button" id="secretTail" class="secret-tag" data-secret="似乎会受到外界观测的影响(0_x)" aria-live="polite">数据异常</button><br />喜欢的冰淇淋口味：<button type="button" id="secretFlavor" class="secret-tag" data-secret="反正不是冰箱里的串味冰淇淋" aria-live="polite">机密</button></p><p id="introLine" class="intro-line">由于幻末极为神秘，图鉴暂未更新。</p></div></section>
+    <section id="profile"><div class="wrap"><h2 class="headline section-title">幻末图鉴</h2><p class="profile-facts">喜欢的天气：<button type="button" id="secretWeather" class="secret-tag" data-secret="冰淇淋雨天" aria-live="polite">？？？</button><br />尾巴长度：<button type="button" id="secretTail" class="secret-tag" data-secret="似乎会受到外界观测的影响(0_x)" aria-live="polite">数据异常</button><br />喜欢的冰淇淋口味：<button type="button" id="secretFlavor" class="secret-tag" data-secret="反正不是冰箱里的串味冰淇淋" aria-live="polite">机密</button></p><p id="introLine" class="intro-line">由于幻末极为神秘，图鉴暂未更新。</p></div></section>
     <section id="habits"><div class="wrap"><h2 class="headline section-title">幻末的生活习性</h2><div class="grid">
       <article class="card" id="cornerCard"><div class="card-number">栖息地</div><p>常出没于没人的角落</p><span class="corner-eyes" aria-hidden="true">O.o</span></article>
       <article class="card"><div class="card-number">出没时间</div><p>多于夜晚进行活动（肯定不是因为睡不着TwT</p></article>
-      <article class="card" id="dietCard"><div class="card-number">饮食习惯</div><p>最喜欢的食物是…冰淇淋！</p></article>
+      <article class="card" id="dietCard"><div class="card-number">饮食习惯</div><p>喜欢的食物是…<span style="white-space:nowrap">冰淇淋</span><br />！</p></article>
     </div></div></section>
     <section id="lamp"><div class="wrap"><div class="lamp-panel"><button class="lamp-button" id="lampButton" type="button" aria-label="点击让小灯泡变亮"><svg id="pixelLamp" class="pixel-lamp" data-level="0" viewBox="0 0 16 16" role="img" aria-label="可点击的像素灯泡"><g shape-rendering="crispEdges">
       <!-- 保持原始 16x16 无描边像素造型，按顶/上/中/下分区控制亮度层次 -->
@@ -1019,7 +1213,7 @@
         <div class="dossier-progress-wrap">
           <div class="dossier-progress-row">
             <span>隐藏异常发现进度</span>
-            <span class="dossier-progress-count" id="dossierCount">0 / 56</span>
+            <span class="dossier-progress-count" id="dossierCount">0 / 83</span>
           </div>
           <div class="dossier-bar"><div class="dossier-bar-fill" id="dossierBarFill"></div></div>
           <div class="dossier-complete-banner" id="dossierCompleteBanner" hidden>★ 全收集达成：你已经比幻末本人还了解这个网站了O.o</div>
@@ -1090,7 +1284,34 @@
       ['cat_catch_star', '拎着小猫抓住暗夜流星', '流星划过夜空时，拎起顶栏小猫一爪子拍中它'],
       ['cat_anchor', '小猫接管幻末资讯台', '滑到页面底部，把顶栏小猫拖到紫色「幻末资讯」条上'],
       ['title_bump', '拿幻末撞自己的大标题', '拖着首页幻末立绘撞向大字「Tealido幻末」'],
-      ['secret_code', '键盘盲打隐藏暗号', '在网页任意处直接用键盘敲出 sleep 或 103']
+      ['secret_code', '键盘盲打隐藏暗号', '在网页任意处直接用键盘盲打 sleep、103、icecream、apple 或 rainworld'],
+      ['multiverse_tabs', '双开标签页时空分裂', '在浏览器里同时打开两个本网站标签页'],
+      ['multiverse_sync', '平行宇宙隔空联动', '双开两个标签页时，在一边按灯泡或往边框外拽小猫看另一边反应'],
+      ['multiverse_cat_portal', '平行宇宙跨窗传猫', '双开两个标签页，把小猫拖出左右边缘松手让它串门到隔壁标签页'],
+      ['paste_feed', '用 Ctrl+V 粘贴投喂', '复制任意文字后，在网页里直接按 Ctrl+V / Cmd+V 粘贴'],
+      ['face_flip', '把副标题 O.o 捏到掀桌', '一口气连续点击副标题末尾的 O.o 满 10 下'],
+      ['konami_code', '方向键究极神秘秘籍', '在网页任意处依次按键盘方向键 ↑ ↑ ↓ ↓ ← → ← →'],
+      ['fullscreen_catch', '全屏领地扩张抓包', '把浏览器切换进全屏模式（如 F11）或退出全屏'],
+      ['audio_mute', '无痕一键静音开关', '按 Shift + M（或在控制台输入 mute()）静音/恢复全部音效'],
+      ['laser_cat', '按字母键激光笔逗猫', '按住键盘上除 M、G 外的任意字母键移动鼠标，鼠标立刻变成小红点，顶栏小猫会跳下来满屏扑红点'],
+      ['zero_gravity', '按 G 键开启零重力悬浮', '按一下键盘字母 G 去除页面重力，所有文字、幻末与小猫一起慢速漂浮，再按 G 恢复原位'],
+      ['laser_interact', '激光红点遛猫触发联动', '用激光小红点把小猫引到幻末、灯泡、卡片、图鉴或流星上触发联动'],
+      ['throw_bounce', '把幻末或小猫甩飞撞墙', '拖起首页幻末立绘或顶栏小猫，加速往窗口边缘猛甩出去松手'],
+      ['portrait_throw_3', '连续弹飞幻末三次', '一口气连续把首页幻末立绘甩飞弹出去三次，看她委屈抗议'],
+      ['cat_sulky', '连续甩飞小猫三次哄好它', '连续把顶栏小猫甩飞三次惹它生气，再轻抚或右键呼噜哄好它'],
+      ['cat_idle_visit', '挂机偶遇小猫偷溜去贴贴', '停在页面首屏静静发呆约 30 秒，偷看顶栏小猫自己溜去找幻末贴贴'],
+      ['cat_long_meow', '按住 M 键超长拉丝喵呜', '按住键盘字母 M 不放，听顶栏小猫拉长喵叫直到没气'],
+      ['text_drag_icecream', '从网页抠「冰淇淋」拖给幻末或小猫', '用鼠标划选页面里的“冰淇淋”，直接拖到幻末立绘或小猫身上松手'],
+      ['cat_catch_firefly', '抓到暗夜怕生小萤火虫', '关灯 0 档浮出小萤火虫时，拎小猫或用红点引小猫扑中它'],
+      ['window_quake', '晃动整个浏览器窗口地震', '桌面端拎着浏览器标题栏左右猛晃整个窗口，触发角落地震'],
+      ['dark_fireflies', '关灯暗夜怕生的小萤火虫', '像素灯泡处在纯黑 0 档时，在星空里等小萤火虫浮出并用光标靠近它'],
+      ['badge_click', '狂点 T-01-03 拆铭牌', '点击紫色编号牌 T-01-03（点 1 下显生日，连点 5 下触发乱码拆机）'],
+      ['weather_hover', '观测喜欢的天气', '把鼠标轻轻滑过或轻点幻末图鉴里的“？？？”'],
+      ['portrait_catch_star', '拎着幻末抓住流星', '流星划过夜空时，拎起首页幻末立绘去接住它'],
+      ['charge_meteor', '长按夜空指尖放飞流星', '在空白暗紫夜空按住不放蓄力约 1 秒后松手，亲手放飞流星'],
+      ['scroll_speeding', '狂刷滚轮电梯超速', '在页面里疯狂极速上下猛甩滚轮，把顶栏小猫甩晕'],
+      ['battery_watch', '设备低电量 / 插电感知', '在支持的浏览器里，设备电量低于 20% 或插上充电器时触发'],
+      ['mobile_landscape', '手机横屏世界歪斜抓包', '在手机或平板上将页面从竖屏旋转成横屏']
     ];
     const SECRET_STORE_KEY = 'tealido_secrets_v1';
     const unlockedSecrets = new Set();
@@ -1121,7 +1342,30 @@
     let triggerShootingStar = () => false;
     let triggerOpenDossier = () => {};
     let forceCatNap = () => {};
+    let stopCatLaserForNap = () => {};
     let triggerCatTickerTakeover = () => {};
+    let triggerRemoteCatSignal = () => {};
+    let triggerCatSpeeding = () => {};
+    let triggerCatQuake = () => {};
+    let triggerCatIcecreamDrop = () => {};
+    let triggerCatZeroGravity = () => {};
+    let tryCatchFireflyAtRect = () => false;
+    let handleRemoteCatPortalIn = () => {};
+    let handleRemoteCatPortalReturn = () => {};
+    let hasMultiversePeers = () => false;
+    let applyRemoteLampSync = () => {};
+    let applyRemoteLampBlow = () => {};
+    let broadcastMultiverse = () => {};
+    // 北京时间（UTC+8）每年 1 月 3 日一整天判定为幻末生日
+    const isTealidoBirthday = () => {
+      const bj = new Date(Date.now() + 8 * 3600 * 1000);
+      return bj.getUTCMonth() === 0 && bj.getUTCDate() === 3;
+    };
+
+    // 全局无痕静音状态（Shift + M 或控制台 mute() 切换，持久化在本地）
+    const MUTE_STORE_KEY = 'tealido_muted_v1';
+    let isAudioMuted = false;
+    try { isAudioMuted = localStorage.getItem(MUTE_STORE_KEY) === '1'; } catch (_) {}
 
     // 共享纯前端 Web Audio 合成器（零外部音频文件，统一软限幅防破音，仅在用户主动交互后发声）
     let sharedAudioCtx = null;
@@ -1153,9 +1397,11 @@
     };
 
     const withAudio = (fn) => {
+      if (isAudioMuted) return;
       const ctx = getSharedAudioCtx();
       if (!ctx || !sharedAudioOut) return;
       const run = () => {
+        if (isAudioMuted) return;
         try { fn(ctx, sharedAudioOut); } catch (_) {}
       };
       if (ctx.state === 'suspended') {
@@ -1163,6 +1409,22 @@
       } else {
         run();
       }
+    };
+
+    const toggleAudioMute = () => {
+      isAudioMuted = !isAudioMuted;
+      try { localStorage.setItem(MUTE_STORE_KEY, isAudioMuted ? '1' : '0'); } catch (_) {}
+      unlockSecret('audio_mute');
+      const msg = isAudioMuted ? '已静音（小猫捂住了嘴喵）' : '恢复音效啦喵~';
+      document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
+      const tip = document.createElement('span');
+      tip.className = 'drop-bubble';
+      tip.textContent = msg;
+      tip.style.left = '50%';
+      tip.style.top = '96px';
+      document.body.appendChild(tip);
+      setTimeout(() => tip.remove(), 1420);
+      return isAudioMuted;
     };
 
     // 离线纯 DSP 预烘培音频缓冲工具：去直流偏置 + 首尾余弦淡入淡出 + 峰值归一化，彻底杜绝点击破音
@@ -1386,8 +1648,16 @@
     const eyebrowBadge = document.getElementById('eyebrowBadge');
     const DEFAULT_BADGE_TEXT = eyebrowBadge ? eyebrowBadge.textContent : 'T-01-03';
     let badgeResetTimer = null;
-    const bumpEyebrowBadge = (text) => {
+    let badgeGlitchTimers = [];
+    let isBadgeGlitching = false;
+    const clearBadgeGlitch = () => {
+      badgeGlitchTimers.forEach((id) => clearTimeout(id));
+      badgeGlitchTimers = [];
+      isBadgeGlitching = false;
+    };
+    const bumpEyebrowBadge = (text, duration = 1400) => {
       if (!eyebrowBadge) return;
+      clearBadgeGlitch();
       playBadgeBumpSound();
       eyebrowBadge.classList.remove('is-bumped');
       void eyebrowBadge.offsetWidth;
@@ -1397,8 +1667,66 @@
       badgeResetTimer = setTimeout(() => {
         eyebrowBadge.classList.remove('is-bumped');
         eyebrowBadge.textContent = DEFAULT_BADGE_TEXT;
-      }, 1400);
+      }, duration);
     };
+
+    // 紫色 T-01-03 编号牌点击互动：点 1 下闪显生日 01月03日；连点 5 下触发乱码拆铭牌！
+    if (eyebrowBadge) {
+      eyebrowBadge.style.userSelect = 'none';
+      const BADGE_TAP_LINES = ['01月03日', '编号#103', '野生幻末', '别抠啦！'];
+      let badgeClickStreak = 0;
+      let lastBadgeClickAt = 0;
+
+      const handleBadgeClick = () => {
+        if (isBadgeGlitching || isDossierOpen()) return;
+        const now = Date.now();
+        badgeClickStreak = (now - lastBadgeClickAt <= 1600) ? badgeClickStreak + 1 : 1;
+        lastBadgeClickAt = now;
+        unlockSecret('badge_click');
+
+        if (badgeClickStreak >= 5) {
+          badgeClickStreak = 0;
+          clearTimeout(badgeResetTimer);
+          clearBadgeGlitch();
+          isBadgeGlitching = true;
+          const steps = [
+            [0, 'ERR#103'],
+            [420, '苹果味！'],
+            [860, '别抠我铭牌TwT']
+          ];
+          steps.forEach(([delay, label], idx) => {
+            badgeGlitchTimers.push(setTimeout(() => {
+              playBadgeBumpSound();
+              eyebrowBadge.classList.remove('is-bumped');
+              void eyebrowBadge.offsetWidth;
+              eyebrowBadge.textContent = label;
+              eyebrowBadge.classList.add('is-bumped');
+              if (idx === steps.length - 1) {
+                triggerPortraitSpeech('喂！不要把我的 T-01-03 铭牌抠下来啊TwT', window.innerWidth * 0.5, 110);
+              }
+            }, delay));
+          });
+          badgeGlitchTimers.push(setTimeout(() => {
+            isBadgeGlitching = false;
+            badgeGlitchTimers = [];
+            eyebrowBadge.classList.remove('is-bumped');
+            eyebrowBadge.textContent = DEFAULT_BADGE_TEXT;
+          }, 2150));
+          return;
+        }
+
+        const line = BADGE_TAP_LINES[(badgeClickStreak - 1) % BADGE_TAP_LINES.length];
+        bumpEyebrowBadge(line, 1300);
+      };
+
+      eyebrowBadge.addEventListener('click', handleBadgeClick);
+      eyebrowBadge.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleBadgeClick();
+        }
+      });
+    }
 
     // 左上角小猫咪：点一下会抖抖耳朵、冒出“喵~”并轻柔叫一声。
     const catSlot = document.getElementById('catSlot');
@@ -1464,7 +1792,12 @@
           || catButton.classList.contains('is-purring')
           || catButton.classList.contains('is-meowing')
           || catButton.classList.contains('is-dragging')
-          || catButton.classList.contains('is-floating')) return;
+          || catButton.classList.contains('is-floating')
+          || catButton.classList.contains('is-portal-away')
+          || catButton.classList.contains('is-sulky')
+          || catButton.classList.contains('is-long-meowing')
+          || catButton.classList.contains('is-speeding')
+          || document.body.classList.contains('is-zero-gravity')) return;
         catButton.style.setProperty('--hop-rot', Math.random() < 0.5 ? '-3.5deg' : '3.5deg');
         catButton.classList.remove('is-idle-hopping');
         void catButton.offsetWidth;
@@ -1514,7 +1847,7 @@
       };
 
       const startCatNap = (forced = false) => {
-        if (document.hidden || isAnyDragging() || isDossierOpen()) {
+        if (document.hidden || (!forced && isAnyDragging()) || isDossierOpen()) {
           if (!forced) resetCatNap();
           return;
         }
@@ -1529,7 +1862,10 @@
         zzzTimer = setInterval(spawnCatZzz, 2700);
       };
 
-      forceCatNap = () => startCatNap(true);
+      forceCatNap = () => {
+        stopCatLaserForNap();
+        startCatNap(true);
+      };
 
       const wakeCatUp = () => {
         if (!isNapping) return;
@@ -1713,22 +2049,24 @@
       let catPurrTimer = null;
 
       const triggerCatPurr = (text = '呼噜噜…舒服喵UwU') => {
+        const wasSulky = isCatSulky;
+        if (wasSulky) clearCatSulky();
         catButton.classList.add('is-purring');
         clearTimeout(catPurrTimer);
         catPurrTimer = setTimeout(() => catButton.classList.remove('is-purring'), 1200);
-        showCatMeow(text, false);
+        showCatMeow(wasSulky && text === '呼噜噜…舒服喵UwU' ? '好吧原谅你了喵UwU' : text, false);
         playCatPurrSound();
         unlockSecret('cat_pet');
       };
 
       catButton.addEventListener('contextmenu', (e) => {
-        if (isCatDragging || isCatWalking || isDossierOpen()) return;
+        if (isCatDragging || isCatWalking || isCatLaserChasing || isCatAway || isCatVisiting || isCatIdleVisiting || isDossierOpen()) return;
         e.preventDefault();
         triggerCatPurr();
       });
 
       catButton.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse' || e.buttons !== 0 || isCatDragging || isCatWalking || isDossierOpen()) return;
+        if (e.pointerType !== 'mouse' || e.buttons !== 0 || isCatDragging || isCatWalking || isCatLaserChasing || isCatAway || isCatVisiting || isCatIdleVisiting || isDossierOpen()) return;
         const now = Date.now();
         if (now - catPetLastAt > 750) {
           catPetFlips = 0;
@@ -1764,7 +2102,38 @@
         catPetFlips = 0;
       });
 
-      triggerCatCuddle = () => showCatMeow('喵~');
+      triggerCatCuddle = () => showCatMeow(isTealidoBirthday() ? '幻末生日快乐喵～' : '喵~');
+      triggerRemoteCatSignal = () => {
+        if (isCatAway || isCatVisiting) return;
+        showCatMeow('收到平行宇宙的猫猫信号啦喵！', !document.hidden);
+      };
+      let catSpeedTimer = null;
+      triggerCatSpeeding = () => {
+        if (isCatDragging || isCatWalking || isCatLaserChasing || isCatAway || isCatVisiting || isCatThrowing) return;
+        consumeCatJustWoke();
+        catButton.classList.remove('is-speeding');
+        void catButton.offsetWidth;
+        catButton.classList.add('is-speeding');
+        clearTimeout(catSpeedTimer);
+        catSpeedTimer = setTimeout(() => catButton.classList.remove('is-speeding'), 1120);
+        showCatMeow('划慢点喵！幻末要被甩飞了喵！');
+      };
+      triggerCatQuake = () => {
+        if (isCatDragging || isCatWalking || isCatLaserChasing || isCatAway || isCatVisiting || isCatThrowing || isCatIdleVisiting) return;
+        consumeCatJustWoke();
+        showCatMeow('猫的平衡感要没了喵@_@');
+      };
+      triggerCatIcecreamDrop = () => {
+        consumeCatJustWoke();
+        showCatMeow('猫不能吃冰的喵…主人自己吃吧TwT');
+      };
+      triggerCatZeroGravity = (active) => {
+        if (!active || isCatAway || isCatVisiting) return;
+        stopCatIdleVisit();
+        clearCatSulky();
+        consumeCatJustWoke();
+        showCatMeow('飞起来了喵');
+      };
       triggerCatDizzyHop = () => {
         catButton.classList.remove('is-meowing');
         void catButton.offsetWidth;
@@ -1807,6 +2176,52 @@
       let catLastPawY = null;
       let catPawSide = 1;
       let isCatWalking = false;
+      let isCatLaserChasing = false;
+      let isCatAway = false;
+      let isCatVisiting = false;
+      let isCatThrowing = false;
+      let catThrowRaf = null;
+      let catVelSamples = [];
+      let catThrowStreak = 0;
+      let lastCatThrowAt = 0;
+      let isCatSulky = false;
+      let catSulkTimer = null;
+      let catShouldSulkOnDock = false;
+      let isCatIdleVisiting = false;
+      let catIdleVisitTimer = null;
+      let catIdleVisitRaf = null;
+      let catAwaySafetyTimer = null;
+
+      const clearCatSulky = () => {
+        isCatSulky = false;
+        clearTimeout(catSulkTimer);
+        catSulkTimer = null;
+        catButton.classList.remove('is-sulky');
+      };
+
+      const enterCatSulky = () => {
+        isCatSulky = true;
+        catButton.classList.add('is-sulky');
+        showCatMeow('不理你了喵(￣^￣)');
+        unlockSecret('cat_sulky');
+        clearTimeout(catSulkTimer);
+        catSulkTimer = setTimeout(() => clearCatSulky(), 7000);
+      };
+
+      const stopCatIdleVisit = () => {
+        if (!isCatIdleVisiting) return;
+        isCatIdleVisiting = false;
+        if (catIdleVisitRaf) {
+          cancelAnimationFrame(catIdleVisitRaf);
+          catIdleVisitRaf = null;
+        }
+      };
+      let catAwayNoteEl = null;
+      let catPortalZipTimer = null;
+      let lastCatPortalSide = null;
+      let lastCatPortalYRatio = 0.4;
+      let lastCatDragX = 0;
+      let lastCatDragY = 0;
 
       const spawnCatPawprint = (x, y, angleDeg = 0) => {
         if (document.hidden || isDossierOpen()) return;
@@ -1828,9 +2243,14 @@
       let catShakeFlips = 0;
       let catLastFlipAt = 0;
       let catDizzyCooldownUntil = 0;
+      let lastCatPointerType = '';
+
+      catButton.addEventListener('touchstart', () => {
+        lastCatPointerType = 'touch';
+      }, { passive: true });
 
       const prevIsAnyDragging = isAnyDragging;
-      isAnyDragging = () => prevIsAnyDragging() || isCatDragging;
+      isAnyDragging = () => prevIsAnyDragging() || isCatDragging || isCatLaserChasing;
 
       const undockCat = (x, y) => {
         clearTimeout(catDockTimer);
@@ -1853,18 +2273,235 @@
         catButton.style.transform = `translate3d(${slotRect.left.toFixed(1)}px, ${slotRect.top.toFixed(1)}px, 0) rotate(0deg)`;
         clearTimeout(catDockTimer);
         catDockTimer = setTimeout(() => {
-          if (isCatDragging || isCatWalking || catPointerId !== null) return;
+          if (isCatDragging || isCatWalking || isCatLaserChasing || isCatAway || isCatVisiting || isCatThrowing || isCatIdleVisiting || catPointerId !== null) return;
           catIsFloating = false;
           catButton.classList.remove('is-floating', 'is-dragging');
           catButton.style.transform = '';
           catSlot.appendChild(catButton);
+          if (catShouldSulkOnDock) {
+            catShouldSulkOnDock = false;
+            enterCatSulky();
+          }
         }, 540);
       };
 
-      catButton.addEventListener('pointerdown', (e) => {
-        if (e.pointerType !== 'mouse' || e.button !== 0 || isCatWalking) return;
-        e.preventDefault();
+      const stopCatThrow = () => {
+        if (!isCatThrowing) return;
+        isCatThrowing = false;
+        if (catThrowRaf) {
+          cancelAnimationFrame(catThrowRaf);
+          catThrowRaf = null;
+        }
+      };
+
+      const launchCatThrow = (startX, startY, vx, vy) => {
+        stopCatThrow();
+        stopCatIdleVisit();
+        clearCatSulky();
+        const nowThrow = Date.now();
+        catThrowStreak = (nowThrow - lastCatThrowAt <= 7500) ? catThrowStreak + 1 : 1;
+        lastCatThrowAt = nowThrow;
+        if (catThrowStreak >= 3) {
+          catThrowStreak = 0;
+          catShouldSulkOnDock = true;
+        }
+        isCatThrowing = true;
+        undockCat(startX, startY);
+        let x = startX;
+        let y = startY;
+        let cvx = Math.max(-2.4, Math.min(2.4, vx));
+        let cvy = Math.max(-2.4, Math.min(2.4, vy));
+        let rot = 0;
+        let spin = Math.max(-0.55, Math.min(0.55, cvx * 0.28));
+        let bounced = false;
+        let lastTs = performance.now();
+        const t0 = lastTs;
+        let lastPawX = x;
+        let lastPawY = y;
+
+        const stepThrow = (now) => {
+          if (!isCatThrowing) return;
+          const dt = Math.min(32, Math.max(4, now - lastTs));
+          lastTs = now;
+          const drag = Math.pow(0.972, dt / 16);
+          cvx *= drag;
+          cvy *= drag;
+          x += cvx * dt;
+          y += cvy * dt;
+          rot += spin * dt;
+
+          const maxX = Math.max(8, window.innerWidth - catWidth - 8);
+          const maxY = Math.max(8, window.innerHeight - catHeight - 8);
+          let hitWall = false;
+          if (x <= 8) { x = 8; cvx = Math.abs(cvx) * 0.68; spin *= -0.8; hitWall = true; }
+          else if (x >= maxX) { x = maxX; cvx = -Math.abs(cvx) * 0.68; spin *= -0.8; hitWall = true; }
+          if (y <= 8) { y = 8; cvy = Math.abs(cvy) * 0.68; hitWall = true; }
+          else if (y >= maxY) { y = maxY; cvy = -Math.abs(cvy) * 0.68; hitWall = true; }
+
+          if (hitWall && !bounced) {
+            bounced = true;
+            playBadgeBumpSound();
+            showCatMeow('猫被甩飞了喵！！');
+            unlockSecret('throw_bounce');
+          }
+
+          catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+          if (Math.hypot(x - lastPawX, y - lastPawY) >= 64) {
+            spawnCatPawprint(x + catWidth * 0.5, y + catHeight * 0.78, (Math.atan2(cvy, cvx) * 180) / Math.PI);
+            lastPawX = x;
+            lastPawY = y;
+          }
+
+          const elapsed = now - t0;
+          const speed = Math.hypot(cvx, cvy);
+          if (elapsed > 920 || (bounced && elapsed > 480 && speed < 0.24) || (!bounced && speed < 0.16)) {
+            isCatThrowing = false;
+            catThrowRaf = null;
+            dockCatSmooth();
+            return;
+          }
+          catThrowRaf = requestAnimationFrame(stepThrow);
+        };
+        catThrowRaf = requestAnimationFrame(stepThrow);
+      };
+
+      const recallPortalCat = (text = '串门回来啦喵！') => {
+        if (!isCatAway) return;
+        isCatAway = false;
+        clearTimeout(catAwaySafetyTimer);
+        clearTimeout(catPortalZipTimer);
+        if (catAwayNoteEl) {
+          catAwayNoteEl.remove();
+          catAwayNoteEl = null;
+        }
+        catIsFloating = false;
+        catButton.classList.remove('is-floating', 'is-dragging', 'is-portal-away');
+        catButton.style.transform = '';
+        if (catButton.parentNode !== catSlot) catSlot.appendChild(catButton);
+        showCatMeow(text, !document.hidden);
+      };
+
+      const sendCatThroughPortal = (side, yRatio, dropX, dropY) => {
+        if (isCatAway || isCatVisiting) return;
+        isCatAway = true;
         clearTimeout(catDockTimer);
+        clearTimeout(catAwaySafetyTimer);
+        clearTimeout(catPortalZipTimer);
+        unlockSecret('multiverse_cat_portal');
+        unlockSecret('multiverse_sync');
+
+        const exitX = side === 'right' ? window.innerWidth + 24 : -catWidth - 24;
+        catButton.classList.remove('is-dragging');
+        void catButton.offsetWidth;
+        catButton.style.transform = `translate3d(${exitX.toFixed(1)}px, ${dropY.toFixed(1)}px, 0) rotate(${side === 'right' ? 16 : -16}deg)`;
+        spawnCatPawprint(dropX + catWidth * 0.5, dropY + catHeight * 0.78, side === 'right' ? 0 : 180);
+        broadcastMultiverse('cat_portal_send', { side, yRatio });
+
+        catPortalZipTimer = setTimeout(() => {
+          if (!isCatAway) return;
+          catIsFloating = false;
+          catButton.classList.remove('is-floating', 'is-dragging');
+          catButton.classList.add('is-portal-away');
+          catButton.style.transform = '';
+          catSlot.appendChild(catButton);
+          if (catAwayNoteEl) catAwayNoteEl.remove();
+          catAwayNoteEl = document.createElement('button');
+          catAwayNoteEl.type = 'button';
+          catAwayNoteEl.className = 'cat-away-note';
+          catAwayNoteEl.textContent = '串门去了喵…';
+          catAwayNoteEl.title = '点一下喊回小猫';
+          catAwayNoteEl.addEventListener('click', () => recallPortalCat('被主人喊回来啦喵！'));
+          catSlot.appendChild(catAwayNoteEl);
+        }, 230);
+
+        catAwaySafetyTimer = setTimeout(() => {
+          recallPortalCat('串门回来啦喵！');
+        }, 7200);
+      };
+
+      handleRemoteCatPortalReturn = () => {
+        recallPortalCat('串门回来啦喵！');
+      };
+
+      handleRemoteCatPortalIn = (fromSide, yRatio) => {
+        unlockSecret('multiverse_cat_portal');
+        unlockSecret('multiverse_sync');
+        if (isCatAway) {
+          recallPortalCat('从隔壁平行宇宙钻过来啦喵！');
+          return;
+        }
+        if (isCatDragging || isCatWalking || isCatLaserChasing || isCatVisiting) {
+          showCatMeow('从隔壁平行宇宙钻过来啦喵！', !document.hidden);
+          return;
+        }
+        isCatVisiting = true;
+        consumeCatJustWoke();
+        const enterLeft = fromSide === 'right';
+        const cw = catWidth || 42;
+        const ch = catHeight || 42;
+        const targetY = Math.max(82, Math.min(window.innerHeight - ch - 36, Math.round((Number(yRatio) || 0.4) * window.innerHeight)));
+        const startX = enterLeft ? -cw - 14 : window.innerWidth + 14;
+        const restX = enterLeft
+          ? Math.min(window.innerWidth - cw - 24, Math.max(96, Math.round(window.innerWidth * 0.16)))
+          : Math.max(24, Math.min(window.innerWidth - cw - 96, Math.round(window.innerWidth * 0.84) - cw));
+        undockCat(startX, targetY);
+        const t0 = performance.now();
+        let greeted = false;
+        let lastPawX = startX;
+
+        const stepVisit = (now) => {
+          if (!isCatVisiting) return;
+          const t = (now - t0) / 1000;
+          if (t < 0.78) {
+            const k = t / 0.78;
+            const ease = 1 - Math.pow(1 - k, 3);
+            const x = startX + (restX - startX) * ease;
+            const hop = Math.abs(Math.sin(k * Math.PI * 3)) * 10;
+            const rot = (enterLeft ? 1 : -1) * Math.sin(k * Math.PI * 3) * 8;
+            catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${(targetY - hop).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+            if (Math.abs(x - lastPawX) >= 54) {
+              lastPawX = x;
+              spawnCatPawprint(x + cw * 0.5, targetY + ch * 0.84, enterLeft ? 0 : 180);
+            }
+          } else if (t < 3.05) {
+            if (!greeted) {
+              greeted = true;
+              showCatMeow('从隔壁平行宇宙钻过来啦喵！', !document.hidden);
+            }
+            const k = t - 0.78;
+            const hop = Math.abs(Math.sin(k * Math.PI * 2.2)) * 5;
+            const rot = Math.sin(k * Math.PI * 2.2) * 5;
+            catButton.style.transform = `translate3d(${restX.toFixed(1)}px, ${(targetY - hop).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+          } else if (t < 3.78) {
+            const k = (t - 3.05) / 0.73;
+            const ease = k * k;
+            const x = restX + (startX - restX) * ease;
+            const hop = Math.abs(Math.sin(k * Math.PI * 3)) * 9;
+            const rot = (enterLeft ? -1 : 1) * Math.sin(k * Math.PI * 3) * 9;
+            catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${(targetY - hop).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+            if (Math.abs(x - lastPawX) >= 54) {
+              lastPawX = x;
+              spawnCatPawprint(x + cw * 0.5, targetY + ch * 0.84, enterLeft ? 180 : 0);
+            }
+          } else {
+            isCatVisiting = false;
+            broadcastMultiverse('cat_portal_return');
+            dockCatSmooth();
+            return;
+          }
+          requestAnimationFrame(stepVisit);
+        };
+        requestAnimationFrame(stepVisit);
+      };
+
+      catButton.addEventListener('pointerdown', (e) => {
+        lastCatPointerType = e.pointerType || lastCatPointerType;
+        if (e.pointerType !== 'mouse' || e.button !== 0 || isCatWalking || isCatLaserChasing || isCatAway || isCatVisiting) return;
+        e.preventDefault();
+        stopCatThrow();
+        stopCatIdleVisit();
+        clearTimeout(catDockTimer);
+        catVelSamples = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
         catPointerId = e.pointerId;
         catStartX = e.clientX;
         catStartY = e.clientY;
@@ -1881,6 +2518,7 @@
         hitCatTickerActive = false;
         catLastPawX = null;
         catLastPawY = null;
+        lastCatPortalSide = null;
         catDragDirX = 0;
         catShakeFlips = 0;
         catLastFlipAt = Date.now();
@@ -1895,6 +2533,209 @@
         }
       });
 
+      const checkCatSceneInteractions = (cRect, nowMove, fromLaser = false) => {
+        let triggered = false;
+        const overlaps = (el) => {
+          if (!el) return false;
+          const r = el.getBoundingClientRect();
+          if (r.bottom <= 0 || r.top >= window.innerHeight) return false;
+          return !(cRect.right < r.left || cRect.left > r.right || cRect.bottom < r.top || cRect.top > r.bottom);
+        };
+
+        // 0) 小猫拍住 / 激光追扑截胡划过的暗夜流星（判定范围与点击涟漪同等 64×64）
+        const catCx = cRect.left + cRect.width * 0.5;
+        const catCy = cRect.top + cRect.height * 0.5;
+        document.querySelectorAll('.shooting-star').forEach((starEl) => {
+          if (typeof starEl._catchByCat !== 'function') return;
+          const sr = starEl.getBoundingClientRect();
+          const starCx = sr.left + sr.width * 0.5;
+          const starCy = sr.top + sr.height * 0.5;
+          const hitStar = Math.abs(catCx - starCx) <= cRect.width * 0.5 + 32
+            && Math.abs(catCy - starCy) <= cRect.height * 0.5 + 32;
+          if (hitStar) {
+            starEl._catchByCat();
+            showCatMeow(fromLaser ? '追红点顺便截胡一颗流星啦喵！快许愿UwU' : '帮主人抓住一颗流星啦喵！快许愿UwU');
+            if (fromLaser) unlockSecret('laser_interact');
+            triggered = true;
+          }
+        });
+
+        // 0.5) 捕捉关灯 0 档暗夜里怕生的小萤火虫
+        if (tryCatchFireflyAtRect(cRect)) {
+          showCatMeow('抓到一只会发光的小虫子啦喵！');
+          if (fromLaser) unlockSecret('laser_interact');
+          triggered = true;
+        }
+
+        // 1) 小猫找幻末贴贴（激光红点打到幻末图片上时，幻末口嫌体正直地盯住小红点！）
+        const portraitEl = document.getElementById('heroPortrait');
+        const hitPortrait = overlaps(portraitEl);
+        if (hitPortrait && !hitPortraitActive && nowMove > catPortraitCooldownUntil) {
+          hitPortraitActive = true;
+          catPortraitCooldownUntil = nowMove + 2200;
+          showCatMeow(isTealidoBirthday() ? '幻末生日快乐喵～' : '喵~');
+          if (fromLaser) {
+            if (nowMove > laserDotPortraitCooldownUntil) {
+              laserDotPortraitCooldownUntil = nowMove + 2200;
+              triggerPortraitSpeech('我……我…才不会去抓呢T_T(盯');
+            }
+            unlockSecret('laser_interact');
+          } else {
+            triggerPortraitCuddle();
+          }
+          unlockSecret('cat_cuddle');
+          triggered = true;
+        } else if (!hitPortrait) {
+          hitPortraitActive = false;
+        }
+
+        // 2) 撞 T-01-03 编号牌 -> 猫猫警告！
+        const hitBadge = overlaps(eyebrowBadge);
+        if (hitBadge && !hitCatBadgeActive && nowMove > catBadgeCooldownUntil) {
+          hitCatBadgeActive = true;
+          catBadgeCooldownUntil = nowMove + 1800;
+          bumpEyebrowBadge('猫猫警告！');
+          showCatMeow('喵！');
+          unlockSecret('cat_badge');
+          if (fromLaser) unlockSecret('laser_interact');
+          triggered = true;
+        } else if (!hitBadge) {
+          hitCatBadgeActive = false;
+        }
+
+        // 3) 一爪子拍亮像素灯泡
+        const lampBtnEl = document.getElementById('lampButton');
+        const hitLamp = overlaps(lampBtnEl);
+        if (hitLamp && !hitLampActive && nowMove > catLampCooldownUntil) {
+          hitLampActive = true;
+          catLampCooldownUntil = nowMove + 1200;
+          const wasBlown = isLampCurrentlyBlown();
+          lampBtnEl.click();
+          if (wasBlown || isLampCurrentlyBlown()) {
+            showCatMeow('好烫！爪子要被熏黑了喵TwT');
+            unlockSecret('cat_lamp_hot');
+          } else {
+            triggerCatPurr(fromLaser ? '呼噜噜…顺手帮主人开灯啦喵UwU' : '呼噜噜…暖呼呼的喵UwU');
+            unlockSecret('cat_lamp');
+          }
+          if (fromLaser) unlockSecret('laser_interact');
+          triggered = true;
+        } else if (!hitLamp) {
+          hitLampActive = false;
+        }
+
+        // 4) 钻进“没人的角落”卡片 -> 惊出 O.o
+        const cornerEl = document.getElementById('cornerCard');
+        const hitCorner = overlaps(cornerEl);
+        if (hitCorner && !hitCatCornerActive && nowMove > catCornerCooldownUntil) {
+          hitCatCornerActive = true;
+          catCornerCooldownUntil = nowMove + 2200;
+          triggerCornerPeek();
+          showCatMeow(fromLaser ? '红点跑到角落里了喵O.o' : '这里已经有人占坑了喵O.o');
+          unlockSecret('cat_corner');
+          unlockSecret('corner_eyes');
+          if (fromLaser) unlockSecret('laser_interact');
+          triggered = true;
+        } else if (!hitCorner) {
+          hitCatCornerActive = false;
+        }
+
+        // 5) 闻“饮食习惯”冰淇淋卡片
+        const dietEl = document.getElementById('dietCard');
+        const hitDiet = overlaps(dietEl);
+        if (hitDiet && !hitCatDietActive && nowMove > catDietCooldownUntil) {
+          hitCatDietActive = true;
+          catDietCooldownUntil = nowMove + 2200;
+          showCatMeow(fromLaser ? '红点在冰淇淋上！但猫不能吃冰的喵TwT' : '猫不能吃冰的喵…只能闻闻TwT');
+          unlockSecret('cat_diet');
+          if (fromLaser) unlockSecret('laser_interact');
+          triggered = true;
+        } else if (!hitDiet) {
+          hitCatDietActive = false;
+        }
+
+        // 6) 刨“幻末图鉴”里的 ？？？ / 数据异常 / 机密
+        const secretWeatherEl = document.getElementById('secretWeather');
+        const secretTailEl = document.getElementById('secretTail');
+        const secretFlavorEl = document.getElementById('secretFlavor');
+        const hitSecretTag = overlaps(secretWeatherEl) || overlaps(secretTailEl) || overlaps(secretFlavorEl);
+        if (hitSecretTag && !hitCatSecretActive && nowMove > catSecretCooldownUntil) {
+          hitCatSecretActive = true;
+          catSecretCooldownUntil = nowMove + 2400;
+          revealAllSecretTags();
+          showCatMeow(fromLaser ? '追红点顺便刨出图鉴机密啦喵！' : '帮主人刨出来啦喵！');
+          unlockSecret('cat_dig');
+          unlockSecret('weather_hover');
+          unlockSecret('tail_hover');
+          unlockSecret('flavor_hover');
+          if (fromLaser) unlockSecret('laser_interact');
+          triggered = true;
+        } else if (!hitSecretTag) {
+          hitCatSecretActive = false;
+        }
+
+        // 6.5) 拖小猫到页脚版权处 -> 打开异常收集档案（仅拖拽模式触发）
+        if (!fromLaser) {
+          const copyrightTarget = document.getElementById('copyrightText');
+          const hitCopyright = overlaps(copyrightTarget);
+          if (hitCopyright && !hitCatCopyrightActive && nowMove > catCopyrightCooldownUntil) {
+            hitCatCopyrightActive = true;
+            catCopyrightCooldownUntil = nowMove + 2200;
+            showCatMeow('帮主人翻开档案啦喵！');
+            endCatDrag();
+            triggerOpenDossier();
+            return 'opened_dossier';
+          } else if (!hitCopyright) {
+            hitCatCopyrightActive = false;
+          }
+        }
+
+        // 6.8) 底部“幻末资讯”条 -> 猫猫主播强行插播新闻！
+        const tickerTarget = document.querySelector('.ticker');
+        const hitTicker = overlaps(tickerTarget);
+        if (hitTicker && !hitCatTickerActive && nowMove > catTickerCooldownUntil) {
+          hitCatTickerActive = true;
+          catTickerCooldownUntil = nowMove + 2400;
+          triggerCatTickerTakeover();
+          showCatMeow(fromLaser ? '追着红点接管新闻台啦喵！' : '新闻台现在归我管了喵！');
+          unlockSecret('cat_anchor');
+          if (fromLaser) unlockSecret('laser_interact');
+          triggered = true;
+        } else if (!hitTicker) {
+          hitCatTickerActive = false;
+        }
+        return triggered;
+      };
+
+      let catDragEdgeScrollRaf = null;
+      let catDragClientY = 0;
+      const stopCatDragEdgeScroll = () => {
+        if (catDragEdgeScrollRaf) {
+          cancelAnimationFrame(catDragEdgeScrollRaf);
+          catDragEdgeScrollRaf = null;
+        }
+      };
+      const stepCatDragEdgeScroll = () => {
+        if (!isCatDragging) {
+          catDragEdgeScrollRaf = null;
+          return;
+        }
+        const h = window.innerHeight;
+        const zone = Math.max(96, h * 0.16);
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - h);
+        let speed = 0;
+        if (catDragClientY < zone && window.scrollY > 0) {
+          speed = -(4 + Math.min(1, (zone - catDragClientY) / zone) * 14);
+        } else if (catDragClientY > h - zone && window.scrollY < maxScroll) {
+          speed = 4 + Math.min(1, (catDragClientY - (h - zone)) / zone) * 14;
+        }
+        if (speed !== 0) {
+          window.scrollBy({ top: speed, left: 0, behavior: 'instant' });
+          checkCatSceneInteractions(catButton.getBoundingClientRect(), Date.now(), false);
+        }
+        catDragEdgeScrollRaf = requestAnimationFrame(stepCatDragEdgeScroll);
+      };
+
       window.addEventListener('pointermove', (e) => {
         if (catPointerId === null || e.pointerId !== catPointerId) return;
         const dx = e.clientX - catStartX;
@@ -1903,8 +2744,15 @@
           isCatDragging = true;
           suppressCatClick = true;
           undockCat(catOriginX, catOriginY);
+          catDragClientY = e.clientY;
+          if (!catDragEdgeScrollRaf) catDragEdgeScrollRaf = requestAnimationFrame(stepCatDragEdgeScroll);
         }
         if (!isCatDragging) return;
+        catDragClientY = e.clientY;
+
+        const perfNow = performance.now();
+        catVelSamples.push({ x: e.clientX, y: e.clientY, t: perfNow });
+        while (catVelSamples.length > 2 && perfNow - catVelSamples[0].t > 90) catVelSamples.shift();
 
         const rawX = catOriginX + dx;
         const rawY = catOriginY + dy;
@@ -1912,6 +2760,16 @@
         const maxY = Math.max(8, window.innerHeight - catHeight - 8);
         const clampedX = Math.max(8, Math.min(maxX, rawX));
         const clampedY = Math.max(8, Math.min(maxY, rawY));
+        lastCatDragX = clampedX;
+        lastCatDragY = clampedY;
+        lastCatPortalYRatio = Math.max(0.14, Math.min(0.82, clampedY / Math.max(1, window.innerHeight)));
+        if (rawX < -6 || e.clientX <= 12) {
+          lastCatPortalSide = 'left';
+        } else if (rawX > maxX + 6 || e.clientX >= window.innerWidth - 12) {
+          lastCatPortalSide = 'right';
+        } else {
+          lastCatPortalSide = null;
+        }
         const stepX = e.clientX - catPrevX;
         catPrevX = e.clientX;
         const tilt = Math.max(-18, Math.min(18, stepX * 0.45));
@@ -1933,141 +2791,7 @@
             catLastPawY = pawCy;
           }
         }
-        const overlaps = (el) => {
-          if (!el) return false;
-          const r = el.getBoundingClientRect();
-          if (r.bottom <= 0 || r.top >= window.innerHeight) return false;
-          return !(cRect.right < r.left || cRect.left > r.right || cRect.bottom < r.top || cRect.top > r.bottom);
-        };
-
-        // 0) 拎着小猫一爪子拍住划过的暗夜流星（判定范围扩大到与点击涟漪同等的 64×64 范围）
-        const catCx = cRect.left + cRect.width * 0.5;
-        const catCy = cRect.top + cRect.height * 0.5;
-        document.querySelectorAll('.shooting-star').forEach((starEl) => {
-          if (typeof starEl._catchByCat !== 'function') return;
-          const sr = starEl.getBoundingClientRect();
-          const starCx = sr.left + sr.width * 0.5;
-          const starCy = sr.top + sr.height * 0.5;
-          const hitStar = Math.abs(catCx - starCx) <= cRect.width * 0.5 + 32
-            && Math.abs(catCy - starCy) <= cRect.height * 0.5 + 32;
-          if (hitStar) {
-            starEl._catchByCat();
-            showCatMeow('帮主人抓住一颗流星啦喵！快许愿UwU');
-          }
-        });
-
-        // 1) 拖小猫找幻末贴贴
-        const portraitEl = document.getElementById('heroPortrait');
-        const hitPortrait = overlaps(portraitEl);
-        if (hitPortrait && !hitPortraitActive && nowMove > catPortraitCooldownUntil) {
-          hitPortraitActive = true;
-          catPortraitCooldownUntil = nowMove + 2000;
-          showCatMeow('喵~');
-          triggerPortraitCuddle();
-          unlockSecret('cat_cuddle');
-        } else if (!hitPortrait) {
-          hitPortraitActive = false;
-        }
-
-        // 2) 拖小猫撞 T-01-03 编号牌 -> 猫猫警告！
-        const hitBadge = overlaps(eyebrowBadge);
-        if (hitBadge && !hitCatBadgeActive && nowMove > catBadgeCooldownUntil) {
-          hitCatBadgeActive = true;
-          catBadgeCooldownUntil = nowMove + 1800;
-          bumpEyebrowBadge('猫猫警告！');
-          showCatMeow('喵！');
-          unlockSecret('cat_badge');
-        } else if (!hitBadge) {
-          hitCatBadgeActive = false;
-        }
-
-        // 3) 拖小猫一爪子拍亮像素灯泡：正常灯泡会眯眼呼噜呼噜，烧焦黑屏的灯泡不会呼噜还会烫爪子！
-        const lampBtnEl = document.getElementById('lampButton');
-        const hitLamp = overlaps(lampBtnEl);
-        if (hitLamp && !hitLampActive && nowMove > catLampCooldownUntil) {
-          hitLampActive = true;
-          catLampCooldownUntil = nowMove + 1200;
-          const wasBlown = isLampCurrentlyBlown();
-          lampBtnEl.click();
-          if (wasBlown || isLampCurrentlyBlown()) {
-            showCatMeow('好烫！爪子要被熏黑了喵TwT');
-            unlockSecret('cat_lamp_hot');
-          } else {
-            triggerCatPurr('呼噜噜…暖呼呼的喵UwU');
-            unlockSecret('cat_lamp');
-          }
-        } else if (!hitLamp) {
-          hitLampActive = false;
-        }
-
-        // 4) 拖小猫钻进“没人的角落”卡片 -> 惊出 O.o
-        const cornerEl = document.getElementById('cornerCard');
-        const hitCorner = overlaps(cornerEl);
-        if (hitCorner && !hitCatCornerActive && nowMove > catCornerCooldownUntil) {
-          hitCatCornerActive = true;
-          catCornerCooldownUntil = nowMove + 2200;
-          triggerCornerPeek();
-          showCatMeow('这里已经有人占坑了喵O.o');
-          unlockSecret('cat_corner');
-          unlockSecret('corner_eyes');
-        } else if (!hitCorner) {
-          hitCatCornerActive = false;
-        }
-
-        // 5) 拖小猫去闻“饮食习惯”冰淇淋卡片
-        const dietEl = document.getElementById('dietCard');
-        const hitDiet = overlaps(dietEl);
-        if (hitDiet && !hitCatDietActive && nowMove > catDietCooldownUntil) {
-          hitCatDietActive = true;
-          catDietCooldownUntil = nowMove + 2200;
-          showCatMeow('猫不能吃冰的喵…只能闻闻TwT');
-          unlockSecret('cat_diet');
-        } else if (!hitDiet) {
-          hitCatDietActive = false;
-        }
-
-        // 6) 拖小猫去刨“幻末图鉴”里的数据异常 / 机密
-        const secretTailEl = document.getElementById('secretTail');
-        const secretFlavorEl = document.getElementById('secretFlavor');
-        const hitSecretTag = overlaps(secretTailEl) || overlaps(secretFlavorEl);
-        if (hitSecretTag && !hitCatSecretActive && nowMove > catSecretCooldownUntil) {
-          hitCatSecretActive = true;
-          catSecretCooldownUntil = nowMove + 2400;
-          revealAllSecretTags();
-          showCatMeow('帮主人刨出来啦喵！');
-          unlockSecret('cat_dig');
-          unlockSecret('tail_hover');
-          unlockSecret('flavor_hover');
-        } else if (!hitSecretTag) {
-          hitCatSecretActive = false;
-        }
-
-        // 6.5) 拖小猫到页脚版权处 -> 自动触发连续点 5 次彩蛋（打开异常收集档案）
-        const copyrightTarget = document.getElementById('copyrightText');
-        const hitCopyright = overlaps(copyrightTarget);
-        if (hitCopyright && !hitCatCopyrightActive && nowMove > catCopyrightCooldownUntil) {
-          hitCatCopyrightActive = true;
-          catCopyrightCooldownUntil = nowMove + 2200;
-          showCatMeow('帮主人翻开档案啦喵！');
-          endCatDrag();
-          triggerOpenDossier();
-          return;
-        } else if (!hitCopyright) {
-          hitCatCopyrightActive = false;
-        }
-
-        // 6.8) 拖小猫到底部“幻末资讯”条上 -> 猫猫主播强行插播新闻！
-        const tickerTarget = document.querySelector('.ticker');
-        const hitTicker = overlaps(tickerTarget);
-        if (hitTicker && !hitCatTickerActive && nowMove > catTickerCooldownUntil) {
-          hitCatTickerActive = true;
-          catTickerCooldownUntil = nowMove + 2400;
-          triggerCatTickerTakeover();
-          showCatMeow('新闻台现在归我管了喵！');
-          unlockSecret('cat_anchor');
-        } else if (!hitTicker) {
-          hitCatTickerActive = false;
-        }
+        if (checkCatSceneInteractions(cRect, nowMove, false) === 'opened_dossier') return;
 
         // 7) 往浏览器边缘外面猛拽小猫 -> 爪子勾住边框了喵！
         const hitCatEdge = rawX < -4
@@ -2082,6 +2806,7 @@
           catEdgeCooldownUntil = nowMove + 2200;
           showCatMeow('爪子勾住边框了喵！');
           unlockSecret('cat_edge');
+          broadcastMultiverse('cat_edge_signal');
         }
 
         // 8) 拎着小猫疯狂左右猛甩 -> 猫要转晕了喵@_@
@@ -2113,8 +2838,35 @@
       const endCatDrag = (e) => {
         if (catPointerId === null || (e && e.pointerId !== undefined && e.pointerId !== catPointerId)) return;
         catPointerId = null;
+        stopCatDragEdgeScroll();
         const wasDragging = isCatDragging;
+        const portalSide = lastCatPortalSide;
+        const portalYRatio = lastCatPortalYRatio;
+        lastCatPortalSide = null;
         isCatDragging = false;
+        if (wasDragging && portalSide && hasMultiversePeers() && !isCatAway && !isCatVisiting) {
+          sendCatThroughPortal(portalSide, portalYRatio, lastCatDragX, lastCatDragY);
+          setTimeout(() => { suppressCatClick = false; }, 60);
+          return;
+        }
+        if (wasDragging && catVelSamples.length >= 2) {
+          const nowP = performance.now();
+          const fresh = catVelSamples.filter((s) => nowP - s.t <= 110);
+          if (fresh.length >= 2) {
+            const first = fresh[0];
+            const last = fresh[fresh.length - 1];
+            const dt = Math.max(10, last.t - first.t);
+            const vx = (last.x - first.x) / dt;
+            const vy = (last.y - first.y) / dt;
+            if (Math.hypot(vx, vy) >= 0.72) {
+              catVelSamples = [];
+              launchCatThrow(lastCatDragX, lastCatDragY, vx, vy);
+              setTimeout(() => { suppressCatClick = false; }, 60);
+              return;
+            }
+          }
+        }
+        catVelSamples = [];
         if (wasDragging || catIsFloating) {
           dockCatSmooth();
           if (wasDragging) setTimeout(() => { suppressCatClick = false; }, 60);
@@ -2126,7 +2878,11 @@
       window.addEventListener('blur', () => endCatDrag());
 
       catButton.addEventListener('click', () => {
-        if (suppressCatClick || isCatWalking) return;
+        if (suppressCatClick || isCatWalking || isCatLaserChasing || isCatAway || isCatVisiting || isCatIdleVisiting) return;
+        if (isCatSulky) {
+          showCatMeow('还在生气喵，摸摸才原谅你');
+          return;
+        }
         const nowMs = Date.now();
         pokeStreak = (nowMs - lastPokeAt <= 1500) ? pokeStreak + 1 : 1;
         lastPokeAt = nowMs;
@@ -2138,7 +2894,9 @@
         const grumpy = pokeStreak >= GRUMPY_AFTER;
         if (grumpy) {
           unlockSecret('cat_grumpy');
-          showCatMeow('别戳了喵！');
+          const isMobileCatTap = lastCatPointerType === 'touch'
+            || (lastCatPointerType !== 'mouse' && window.matchMedia('(pointer: coarse)').matches);
+          showCatMeow(isMobileCatTap ? 'PC端Google幻末可以体验完整版喵～' : '别戳了喵！');
         } else {
           const text = meowWords[meowCount % meowWords.length];
           meowCount += 1;
@@ -2146,27 +2904,354 @@
         }
       });
 
-      // 键盘快捷键 M：一键远程吸猫
+      // 键盘快捷键 M：一键远程吸猫；Shift + M：一键无痕静音 / 恢复全部音效；G：零重力悬浮开关；按住除 M、G 外的任意字母键立刻变身激光小红点逗猫！
+      let globalMouseX = Math.round(window.innerWidth * 0.56);
+      let globalMouseY = Math.round(window.innerHeight * 0.44);
+      const heldLaserKeys = new Set();
+      const isLaserLetterKey = (k) => /^[a-z]$/.test(k) && k !== 'm' && k !== 'g';
+      let laserDotEl = null;
+      let laserRaf = null;
+      let laserCatX = 0;
+      let laserCatY = 0;
+      let laserLastPawX = 0;
+      let laserLastPawY = 0;
+      let laserHopPhase = 0;
+      let laserCatchCooldownUntil = 0;
+      let laserReadyForCatch = true;
+      let laserDotOnPortraitActive = false;
+      let laserDotPortraitCooldownUntil = 0;
+
+      window.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        globalMouseX = e.clientX;
+        globalMouseY = e.clientY;
+        if (laserDotEl) {
+          laserDotEl.style.left = `${globalMouseX}px`;
+          laserDotEl.style.top = `${globalMouseY}px`;
+        }
+      }, { passive: true });
+
+      const stopCatLaserChase = () => {
+        heldLaserKeys.clear();
+        document.body.classList.remove('is-laser-active');
+        if (!isCatLaserChasing) return;
+        isCatLaserChasing = false;
+        if (laserRaf) {
+          cancelAnimationFrame(laserRaf);
+          laserRaf = null;
+        }
+        if (laserDotEl) {
+          laserDotEl.remove();
+          laserDotEl = null;
+        }
+        dockCatSmooth();
+      };
+      stopCatLaserForNap = stopCatLaserChase;
+
+      const startCatLaserChase = () => {
+        if (isCatLaserChasing || isCatDragging || isCatWalking || isCatAway || isCatVisiting || isDossierOpen()) return;
+        stopCatIdleVisit();
+        clearCatSulky();
+        isCatLaserChasing = true;
+        document.body.classList.add('is-laser-active');
+        consumeCatJustWoke();
+        unlockSecret('laser_cat');
+        const curRect = catButton.getBoundingClientRect();
+        catWidth = curRect.width || 42;
+        catHeight = curRect.height || 42;
+        laserCatX = curRect.left;
+        laserCatY = curRect.top;
+        laserLastPawX = laserCatX;
+        laserLastPawY = laserCatY;
+        laserHopPhase = 0;
+        laserReadyForCatch = true;
+        laserDotOnPortraitActive = false;
+
+        if (laserDotEl) laserDotEl.remove();
+        laserDotEl = document.createElement('span');
+        laserDotEl.className = 'laser-dot';
+        laserDotEl.style.left = `${globalMouseX}px`;
+        laserDotEl.style.top = `${globalMouseY}px`;
+        document.body.appendChild(laserDotEl);
+        undockCat(laserCatX, laserCatY);
+
+        const stepLaser = () => {
+          if (!isCatLaserChasing) return;
+          const maxX = Math.max(8, window.innerWidth - catWidth - 8);
+          const maxY = Math.max(8, window.innerHeight - catHeight - 8);
+          const targetX = Math.max(8, Math.min(maxX, globalMouseX - catWidth * 0.5));
+          const targetY = Math.max(8, Math.min(maxY, globalMouseY - catHeight * 0.5));
+          const dx = targetX - laserCatX;
+          const dy = targetY - laserCatY;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist > 46) laserReadyForCatch = true;
+
+          if (dist > 14) {
+            const speed = Math.min(dist, Math.max(5.6, dist * 0.17));
+            laserCatX += (dx / dist) * speed;
+            laserCatY += (dy / dist) * speed;
+            laserHopPhase += 0.36;
+            const hop = Math.abs(Math.sin(laserHopPhase)) * 9;
+            const rot = Math.max(-14, Math.min(14, dx * 0.08));
+            catButton.style.transform = `translate3d(${laserCatX.toFixed(1)}px, ${(laserCatY - hop).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+            if (Math.hypot(laserCatX - laserLastPawX, laserCatY - laserLastPawY) >= 58) {
+              const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+              spawnCatPawprint(laserCatX + catWidth * 0.5, laserCatY + catHeight * 0.82, ang);
+              laserLastPawX = laserCatX;
+              laserLastPawY = laserCatY;
+            }
+          } else {
+            laserCatX = targetX;
+            laserCatY = targetY;
+            catButton.style.transform = `translate3d(${laserCatX.toFixed(1)}px, ${laserCatY.toFixed(1)}px, 0) rotate(0deg)`;
+          }
+
+          const nowMs = Date.now();
+          const portraitElForDot = document.getElementById('heroPortrait');
+          if (portraitElForDot) {
+            const pr = portraitElForDot.getBoundingClientRect();
+            const dotOnPortrait = pr.bottom > 0 && pr.top < window.innerHeight
+              && globalMouseX >= pr.left && globalMouseX <= pr.right
+              && globalMouseY >= pr.top && globalMouseY <= pr.bottom;
+            if (dotOnPortrait && !laserDotOnPortraitActive && nowMs > laserDotPortraitCooldownUntil) {
+              laserDotOnPortraitActive = true;
+              laserDotPortraitCooldownUntil = nowMs + 2200;
+              triggerPortraitSpeech('我……我…才不会去抓呢T_T(盯');
+              unlockSecret('laser_interact');
+            } else if (!dotOnPortrait) {
+              laserDotOnPortraitActive = false;
+            }
+          }
+          const sceneHit = checkCatSceneInteractions(catButton.getBoundingClientRect(), nowMs, true);
+          if (sceneHit) {
+            laserCatchCooldownUntil = nowMs + 1500;
+            laserReadyForCatch = false;
+          } else if (dist <= 14 && laserReadyForCatch && nowMs > laserCatchCooldownUntil) {
+            laserReadyForCatch = false;
+            laserCatchCooldownUntil = nowMs + 1900;
+            showCatMeow('抓到红点了喵！');
+          }
+          laserRaf = requestAnimationFrame(stepLaser);
+        };
+        laserRaf = requestAnimationFrame(stepLaser);
+      };
+
+      let isLongMeowing = false;
+      let longMeowStartTimer = null;
+      let longMeowStepTimer = null;
+      let longMeowBubble = null;
+      let longMeowTildes = 0;
+      let longMeowExhausted = false;
+
+      const stopLongMeow = () => {
+        clearTimeout(longMeowStartTimer);
+        clearInterval(longMeowStepTimer);
+        longMeowStartTimer = null;
+        longMeowStepTimer = null;
+        catButton.classList.remove('is-long-meowing');
+        if (isLongMeowing && !longMeowExhausted && longMeowBubble) {
+          const lingering = longMeowBubble;
+          lingering.style.transition = 'opacity .5s ease, transform .5s ease';
+          lingering.style.opacity = '0';
+          lingering.style.transform = 'translate(0, -10px) scale(.96)';
+          setTimeout(() => lingering.remove(), 520);
+        }
+        longMeowBubble = null;
+        isLongMeowing = false;
+        longMeowExhausted = false;
+      };
+
+      const startLongMeow = () => {
+        if (isCatAway || isCatVisiting || isCatSulky || isDossierOpen()) return;
+        isLongMeowing = true;
+        longMeowExhausted = false;
+        longMeowTildes = 1;
+        unlockSecret('cat_long_meow');
+        catButton.classList.add('is-long-meowing');
+        catButton.querySelectorAll('.cat-meow-bubble').forEach((el) => el.remove());
+        const bubble = document.createElement('span');
+        bubble.className = 'cat-meow-bubble is-long-meow';
+        bubble.textContent = '喵～';
+        const catRect = catButton.getBoundingClientRect();
+        if (catRect.bottom > window.innerHeight - 64) bubble.style.top = '-28px';
+        if (catRect.left > window.innerWidth - 220) {
+          bubble.style.left = 'auto';
+          bubble.style.right = '6px';
+        }
+        catButton.appendChild(bubble);
+        longMeowBubble = bubble;
+
+        longMeowStepTimer = setInterval(() => {
+          if (!isLongMeowing || !longMeowBubble) {
+            clearInterval(longMeowStepTimer);
+            return;
+          }
+          longMeowTildes += 1;
+          if (longMeowTildes >= 15) {
+            longMeowExhausted = true;
+            clearInterval(longMeowStepTimer);
+            longMeowStepTimer = null;
+            catButton.classList.remove('is-long-meowing');
+            longMeowBubble = null;
+            showCatMeow('没气了喵……歇会儿TwT', false);
+            return;
+          }
+          longMeowBubble.textContent = `喵${'～'.repeat(longMeowTildes)}`;
+        }, 145);
+      };
+
       window.addEventListener('keydown', (e) => {
         if (isDossierOpen()) return;
-        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-        if (e.key.toLowerCase() === 'm') {
+        const keyLower = e.key.toLowerCase();
+        if (isLaserLetterKey(keyLower)) {
+          if (e.repeat) return;
+          heldLaserKeys.add(keyLower);
+          if (!isCatLaserChasing) startCatLaserChase();
+          return;
+        }
+        if (e.key === 'Escape' && isCatLaserChasing) {
+          stopCatLaserChase();
+          return;
+        }
+        if (e.repeat) return;
+        if (keyLower === 'm') {
+          if (e.shiftKey) {
+            toggleAudioMute();
+            return;
+          }
+          if (isCatAway || isCatVisiting || isCatIdleVisiting) return;
+          if (isCatSulky) {
+            showCatMeow('还在生气喵，摸摸才原谅你');
+            return;
+          }
           if (consumeCatJustWoke()) {
             showCatMeow('呼…别吵猫睡觉喵…');
-          } else {
-            const text = meowWords[meowCount % meowWords.length];
-            meowCount += 1;
-            showCatMeow(text);
+            return;
           }
+          const text = meowWords[meowCount % meowWords.length];
+          meowCount += 1;
+          showCatMeow(text);
           unlockSecret('cat_poke');
           unlockSecret('cat_hotkey');
+          clearTimeout(longMeowStartTimer);
+          longMeowStartTimer = setTimeout(startLongMeow, 360);
         }
       });
 
+      window.addEventListener('keyup', (e) => {
+        const keyLower = e.key.toLowerCase();
+        if (keyLower === 'm') {
+          stopLongMeow();
+          return;
+        }
+        if (isLaserLetterKey(keyLower)) {
+          heldLaserKeys.delete(keyLower);
+          if (heldLaserKeys.size === 0 && isCatLaserChasing) {
+            stopCatLaserChase();
+          }
+        }
+      });
+      window.addEventListener('blur', () => {
+        stopCatLaserChase();
+        stopLongMeow();
+      });
+
+      // 首屏发呆生态小剧场：停在首屏安静约 30 秒时，顶栏小猫会自己偷偷溜下去找幻末贴贴再溜回顶栏！
+      const tryStartCatIdleVisit = () => {
+        if (document.hidden || isDossierOpen() || isAnyDragging() || isCatWalking || isCatLaserChasing
+          || isCatAway || isCatVisiting || isCatThrowing || isCatSulky || isCatIdleVisiting || isLongMeowing) return;
+        if (window.scrollY > window.innerHeight * 0.45) return;
+        const portraitEl = document.getElementById('heroPortrait');
+        if (!portraitEl) return;
+        const pRect = portraitEl.getBoundingClientRect();
+        if (pRect.width < 40 || pRect.bottom < 80 || pRect.top > window.innerHeight - 80) return;
+
+        isCatIdleVisiting = true;
+        consumeCatJustWoke();
+        const slotRect = catSlot.getBoundingClientRect();
+        const startX = slotRect.left;
+        const startY = slotRect.top;
+        const cw = slotRect.width || 42;
+        const ch = slotRect.height || 42;
+        const targetX = Math.max(24, Math.min(window.innerWidth - cw - 24, pRect.left + pRect.width * 0.22));
+        const targetY = Math.max(82, Math.min(window.innerHeight - ch - 28, pRect.top + pRect.height * 0.56));
+        undockCat(startX, startY);
+        const t0 = performance.now();
+        let cuddled = false;
+        let lastPawX = startX;
+        let lastPawY = startY;
+
+        const stepIdleVisit = (now) => {
+          if (!isCatIdleVisiting) return;
+          const t = (now - t0) / 1000;
+          if (t < 1.25) {
+            const k = t / 1.25;
+            const ease = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+            const x = startX + (targetX - startX) * ease;
+            const y = startY + (targetY - startY) * ease - Math.abs(Math.sin(k * Math.PI * 5)) * 11;
+            const rot = Math.sin(k * Math.PI * 5) * 7;
+            catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+            if (Math.hypot(x - lastPawX, y - lastPawY) >= 62) {
+              spawnCatPawprint(x + cw * 0.5, y + ch * 0.84, (Math.atan2(targetY - startY, targetX - startX) * 180) / Math.PI);
+              lastPawX = x;
+              lastPawY = y;
+            }
+          } else if (t < 2.55) {
+            if (!cuddled) {
+              cuddled = true;
+              showCatMeow(isTealidoBirthday() ? '幻末生日快乐喵～' : '喵~', false);
+              triggerPortraitSpeech('嗯？小猫怎么自己跑过来了UwU');
+              unlockSecret('cat_idle_visit');
+              unlockSecret('cat_cuddle');
+            }
+            const k = t - 1.25;
+            const hop = Math.abs(Math.sin(k * Math.PI * 2.4)) * 6;
+            const rot = Math.sin(k * Math.PI * 2.4) * 5;
+            catButton.style.transform = `translate3d(${targetX.toFixed(1)}px, ${(targetY - hop).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+          } else if (t < 3.85) {
+            const curSlot = catSlot.getBoundingClientRect();
+            const k = (t - 2.55) / 1.3;
+            const ease = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+            const x = targetX + (curSlot.left - targetX) * ease;
+            const y = targetY + (curSlot.top - targetY) * ease - Math.abs(Math.sin(k * Math.PI * 5)) * 10;
+            const rot = Math.sin(k * Math.PI * 5) * -7;
+            catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+            if (Math.hypot(x - lastPawX, y - lastPawY) >= 62) {
+              spawnCatPawprint(x + cw * 0.5, y + ch * 0.84, (Math.atan2(curSlot.top - targetY, curSlot.left - targetX) * 180) / Math.PI);
+              lastPawX = x;
+              lastPawY = y;
+            }
+          } else {
+            isCatIdleVisiting = false;
+            catIdleVisitRaf = null;
+            dockCatSmooth();
+            return;
+          }
+          catIdleVisitRaf = requestAnimationFrame(stepIdleVisit);
+        };
+        catIdleVisitRaf = requestAnimationFrame(stepIdleVisit);
+      };
+
+      const resetCatIdleVisitTimer = () => {
+        clearTimeout(catIdleVisitTimer);
+        if (document.hidden) return;
+        catIdleVisitTimer = setTimeout(tryStartCatIdleVisit, 30000);
+      };
+      ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((evt) => {
+        window.addEventListener(evt, resetCatIdleVisitTimer, { passive: true });
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) clearTimeout(catIdleVisitTimer);
+        else resetCatIdleVisitTimer();
+      });
+      resetCatIdleVisitTimer();
+
       // F12 walk() 放小猫巡逻动画：脱离顶栏悬浮到全局顶层 → 沿底部一蹦一蹦散步 → 中途叫一声 → 走完弹回原位
       startCatWalk = () => {
-        if (isCatWalking || isCatDragging) return false;
+        if (isCatWalking || isCatDragging || isCatLaserChasing || isCatAway || isCatVisiting || isCatIdleVisiting) return false;
         isCatWalking = true;
         const slotRect = catSlot.getBoundingClientRect();
         const startX = slotRect.left;
@@ -2313,9 +3398,101 @@
       const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
       let holdTimer1 = null;
       let holdTimer2 = null;
+      let isPortraitThrowing = false;
+      let portraitThrowRaf = null;
+      let portraitVelSamples = [];
+      let lastPortraitClampedX = 0;
+      let lastPortraitClampedY = 0;
+      let throwWallBounds = { minDx: -260, maxDx: 120, minDy: -180, maxDy: 150 };
+      let portraitThrowStreak = 0;
+      let lastPortraitThrowAt = 0;
+      let portraitSulkTimer = null;
+
+      const showPortraitSulk = (text) => {
+        portraitBox.querySelectorAll('.portrait-sulk').forEach((el) => el.remove());
+        const sulk = document.createElement('span');
+        sulk.className = 'portrait-sulk';
+        sulk.textContent = text;
+        portraitBox.appendChild(sulk);
+        clearTimeout(portraitSulkTimer);
+        portraitSulkTimer = setTimeout(() => sulk.remove(), 4650);
+      };
+
+      const stopPortraitThrow = () => {
+        if (!isPortraitThrowing) return;
+        isPortraitThrowing = false;
+        if (portraitThrowRaf) {
+          cancelAnimationFrame(portraitThrowRaf);
+          portraitThrowRaf = null;
+        }
+      };
+
+      const launchPortraitThrow = (initX, initY, vx, vy) => {
+        stopPortraitThrow();
+        const nowThrow = Date.now();
+        portraitThrowStreak = (nowThrow - lastPortraitThrowAt <= 7000) ? portraitThrowStreak + 1 : 1;
+        lastPortraitThrowAt = nowThrow;
+        if (portraitThrowStreak >= 3) {
+          portraitThrowStreak = 0;
+          unlockSecret('portrait_throw_3');
+          setTimeout(() => showPortraitSulk('这一点也不好玩QwQ'), 260);
+        }
+        isPortraitThrowing = true;
+        portraitStage.classList.add('is-dragging');
+        let x = initX;
+        let y = initY;
+        let pvx = Math.max(-2.3, Math.min(2.3, vx));
+        let pvy = Math.max(-2.3, Math.min(2.3, vy));
+        let rot = clamp(x * 0.025, -14, 14);
+        let spin = clamp(pvx * 0.24, -0.45, 0.45);
+        let bounced = false;
+        let lastTs = performance.now();
+        const t0 = lastTs;
+
+        const stepThrow = (now) => {
+          if (!isPortraitThrowing) return;
+          const dt = Math.min(32, Math.max(4, now - lastTs));
+          lastTs = now;
+          const drag = Math.pow(0.966, dt / 16);
+          pvx *= drag;
+          pvy *= drag;
+          x += pvx * dt;
+          y += pvy * dt;
+          rot += spin * dt;
+
+          let hitWall = false;
+          if (x <= throwWallBounds.minDx) { x = throwWallBounds.minDx; pvx = Math.abs(pvx) * 0.65; spin *= -0.75; hitWall = true; }
+          else if (x >= throwWallBounds.maxDx) { x = throwWallBounds.maxDx; pvx = -Math.abs(pvx) * 0.65; spin *= -0.75; hitWall = true; }
+          if (y <= throwWallBounds.minDy) { y = throwWallBounds.minDy; pvy = Math.abs(pvy) * 0.65; hitWall = true; }
+          else if (y >= throwWallBounds.maxDy) { y = throwWallBounds.maxDy; pvy = -Math.abs(pvy) * 0.65; hitWall = true; }
+
+          if (hitWall && !bounced) {
+            bounced = true;
+            playBadgeBumpSound();
+            showPortraitBubble('哇啊啊啊撞墙了TwT');
+            unlockSecret('throw_bounce');
+          }
+
+          portraitStage.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+          const elapsed = now - t0;
+          const speed = Math.hypot(pvx, pvy);
+          if (elapsed > 860 || (bounced && elapsed > 440 && speed < 0.22) || (!bounced && speed < 0.16)) {
+            isPortraitThrowing = false;
+            portraitThrowRaf = null;
+            portraitStage.classList.remove('is-dragging');
+            portraitStage.style.transform = '';
+            if (bounced) {
+              setTimeout(() => playPortraitAnim('is-dizzy', 540), 340);
+            }
+            return;
+          }
+          portraitThrowRaf = requestAnimationFrame(stepThrow);
+        };
+        portraitThrowRaf = requestAnimationFrame(stepThrow);
+      };
 
       const prevIsDraggingCheck = isAnyDragging;
-      isAnyDragging = () => prevIsDraggingCheck() || isDragging;
+      isAnyDragging = () => prevIsDraggingCheck() || isDragging || isPortraitThrowing;
 
       triggerPortraitCuddle = () => {
         playPortraitAnim('is-poked', 380);
@@ -2349,11 +3526,15 @@
         lastPointerType = e.pointerType || lastPointerType;
         if (e.pointerType !== 'mouse' || e.button !== 0) return;
         e.preventDefault();
+        stopPortraitThrow();
         pointerId = e.pointerId;
         startX = e.clientX;
         startY = e.clientY;
         prevX = e.clientX;
         isDragging = false;
+        portraitVelSamples = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
+        lastPortraitClampedX = 0;
+        lastPortraitClampedY = 0;
         dragDirX = 0;
         shakeFlips = 0;
         lastFlipAt = Date.now();
@@ -2367,6 +3548,13 @@
           maxDx: Math.max(120, window.innerWidth - boxRect.right - 12),
           minDy: Math.min(-180, -(boxRect.top - 8)),
           maxDy: Math.max(150, window.innerHeight - boxRect.bottom - 12)
+        };
+        const pInitRect = heroPortrait.getBoundingClientRect();
+        throwWallBounds = {
+          minDx: Math.min(-40, -(pInitRect.left - 8)),
+          maxDx: Math.max(40, window.innerWidth - pInitRect.right - 8),
+          minDy: Math.min(-40, -(pInitRect.top - 8)),
+          maxDy: Math.max(40, window.innerHeight - pInitRect.bottom - 8)
         };
         try { heroPortrait.setPointerCapture(pointerId); } catch (_) {}
       });
@@ -2397,14 +3585,33 @@
         }
         if (!isDragging) return;
 
+        const perfNow = performance.now();
+        portraitVelSamples.push({ x: e.clientX, y: e.clientY, t: perfNow });
+        while (portraitVelSamples.length > 2 && perfNow - portraitVelSamples[0].t > 90) portraitVelSamples.shift();
+
         const clampedX = clamp(dx, dragBounds.minDx, dragBounds.maxDx);
         const clampedY = clamp(dy, dragBounds.minDy, dragBounds.maxDy);
+        lastPortraitClampedX = clampedX;
+        lastPortraitClampedY = clampedY;
         const stepX = e.clientX - prevX;
         const tilt = clamp(clampedX * 0.028 + stepX * 0.22, -14, 14);
         portraitStage.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0) rotate(${tilt.toFixed(1)}deg)`;
 
         const nowMove = Date.now();
         const pRect = heroPortrait.getBoundingClientRect();
+
+        // 碰撞检测 0：拎着幻末立绘接住划过夜空的像素流星（与小猫抓流星对称，判定范围扩展 32px）
+        document.querySelectorAll('.shooting-star').forEach((starEl) => {
+          if (typeof starEl._catchByPortrait !== 'function') return;
+          const sr = starEl.getBoundingClientRect();
+          const starCx = sr.left + sr.width * 0.5;
+          const starCy = sr.top + sr.height * 0.5;
+          const hitStar = starCx >= pRect.left - 32 && starCx <= pRect.right + 32
+            && starCy >= pRect.top - 32 && starCy <= pRect.bottom + 32;
+          if (hitStar && starEl._catchByPortrait()) {
+            showPortraitBubble('抓到流星啦！许愿每天都有吃不完的冰淇淋UwU');
+          }
+        });
 
         // 碰撞检测 1：拖着幻末找左上角小猫贴贴
         if (catButton) {
@@ -2505,11 +3712,31 @@
         heroButtons.forEach((btn) => btn.classList.remove('is-squished'));
         if (isDragging) {
           isDragging = false;
-          portraitStage.classList.remove('is-dragging');
-          portraitStage.style.transform = '';
-          if (gotDizzyDuringDrag) {
-            gotDizzyDuringDrag = false;
-            setTimeout(() => playPortraitAnim('is-dizzy', 540), 360);
+          let launchedThrow = false;
+          if (portraitVelSamples.length >= 2) {
+            const nowP = performance.now();
+            const fresh = portraitVelSamples.filter((s) => nowP - s.t <= 110);
+            if (fresh.length >= 2) {
+              const first = fresh[0];
+              const last = fresh[fresh.length - 1];
+              const dt = Math.max(10, last.t - first.t);
+              const vx = (last.x - first.x) / dt;
+              const vy = (last.y - first.y) / dt;
+              if (Math.hypot(vx, vy) >= 0.72) {
+                launchedThrow = true;
+                gotDizzyDuringDrag = false;
+                launchPortraitThrow(lastPortraitClampedX, lastPortraitClampedY, vx, vy);
+              }
+            }
+          }
+          portraitVelSamples = [];
+          if (!launchedThrow) {
+            portraitStage.classList.remove('is-dragging');
+            portraitStage.style.transform = '';
+            if (gotDizzyDuringDrag) {
+              gotDizzyDuringDrag = false;
+              setTimeout(() => playPortraitAnim('is-dizzy', 540), 360);
+            }
           }
           setTimeout(() => { suppressClick = false; }, 60);
         }
@@ -2623,13 +3850,270 @@
         unlockSecret('portrait_save');
       });
 
-      // 拖文件进网页本地投喂彩蛋（纯前端仅看文件名，不上传也不读取文件内容）
+      // 拖文件进网页本地投喂彩蛋（纯前端仅看文件名，不上传也不读取文件内容）+ 划选网页文字「冰淇淋」直接拖给幻末或小猫（拖动时页面随鼠标自动平滑移动，中途松手保留 4 秒可继续接力拖动）
       const hasDraggedFiles = (e) => Boolean(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
-      window.addEventListener('dragover', (e) => {
-        if (hasDraggedFiles(e)) e.preventDefault();
+      const hasDraggedText = (e) => Boolean(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('text/plain'));
+      let isDraggingIcecreamText = false;
+      let draggedIcecreamText = '';
+      let textDragMouseX = 0;
+      let textDragMouseY = 0;
+      let textDragOverCat = false;
+      let textDragScrollRaf = null;
+      let activeIcecreamChipDragging = false;
+      const prevIsDraggingForChip = isAnyDragging;
+      isAnyDragging = () => prevIsDraggingForChip() || activeIcecreamChipDragging || isDraggingIcecreamText;
+
+      const stopTextDragScroll = () => {
+        if (textDragScrollRaf) {
+          cancelAnimationFrame(textDragScrollRaf);
+          textDragScrollRaf = null;
+        }
+      };
+
+      const stepTextDragScroll = () => {
+        if (!isDraggingIcecreamText && !activeIcecreamChipDragging) {
+          textDragScrollRaf = null;
+          return;
+        }
+        const h = window.innerHeight;
+        const zone = Math.max(145, h * 0.24);
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - h);
+        let speed = 0;
+        if (!textDragOverCat && textDragMouseY < zone && window.scrollY > 0) {
+          const ratio = Math.min(1, (zone - textDragMouseY) / zone);
+          speed = -(4.5 + ratio * 16.5);
+        } else if (textDragMouseY > h - zone && window.scrollY < maxScroll) {
+          const ratio = Math.min(1, (textDragMouseY - (h - zone)) / zone);
+          speed = 4.5 + ratio * 16.5;
+        }
+        if (speed !== 0) {
+          window.scrollBy({ top: speed, left: 0, behavior: 'instant' });
+        }
+        textDragScrollRaf = requestAnimationFrame(stepTextDragScroll);
+      };
+
+      const resetTextDragState = () => {
+        isDraggingIcecreamText = false;
+        draggedIcecreamText = '';
+        textDragOverCat = false;
+        if (!activeIcecreamChipDragging) stopTextDragScroll();
+      };
+
+      const isPointOnElement = (x, y, el, pad = 20, target = null) => {
+        if (!el) return false;
+        if (target && el.contains(target)) return true;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > window.innerHeight) return false;
+        return x >= r.left - pad && x <= r.right + pad
+          && y >= r.top - pad && y <= r.bottom + pad;
+      };
+
+      const isDropOnElement = (e, el, pad = 20) => isPointOnElement(e.clientX, e.clientY, el, pad, e.target);
+
+      const feedIcecreamToCat = () => {
+        unlockSecret('text_drag_icecream');
+        try { window.getSelection()?.removeAllRanges(); } catch (_) {}
+        triggerCatIcecreamDrop();
+      };
+
+      const feedIcecreamToPortrait = (fx, fy) => {
+        unlockSecret('text_drag_icecream');
+        try { window.getSelection()?.removeAllRanges(); } catch (_) {}
+        playPortraitAnim('is-poked', 380);
+        showPortraitBubble('啊呜！直接从网页上抠冰淇淋喂我，好耶UwU');
+        const colors = ['#ffffff', '#ffd4ec', '#e8b8ff', '#fff4b8'];
+        for (let i = 0; i < 8; i++) {
+          const s = document.createElement('span');
+          s.className = 'wish-spark';
+          const angle = (Math.PI * 2 * i) / 8;
+          const dist = 22 + Math.random() * 26;
+          s.style.left = `${fx}px`;
+          s.style.top = `${fy}px`;
+          s.style.background = colors[i % colors.length];
+          s.style.setProperty('--sx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+          s.style.setProperty('--sy', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+          document.body.appendChild(s);
+          setTimeout(() => s.remove(), 660);
+        }
+      };
+
+      // 中途松手留下一枚可继续接力拖动的「冰淇淋」，悬停 4 秒后缓缓融化消失
+      const spawnDroppedIcecream = (initX, initY) => {
+        const chip = document.createElement('span');
+        chip.className = 'dropped-icecream';
+        chip.textContent = '冰淇淋';
+        let cx = clamp(initX || window.innerWidth * 0.5, 46, window.innerWidth - 46);
+        let cy = clamp(initY || window.innerHeight * 0.5, 82, window.innerHeight - 36);
+        chip.style.left = `${cx.toFixed(1)}px`;
+        chip.style.top = `${cy.toFixed(1)}px`;
+        document.body.appendChild(chip);
+
+        let meltStartTimer = null;
+        let meltRemoveTimer = null;
+        let chipPointerId = null;
+
+        const clearMeltTimers = () => {
+          clearTimeout(meltStartTimer);
+          clearTimeout(meltRemoveTimer);
+          meltStartTimer = null;
+          meltRemoveTimer = null;
+          chip.classList.remove('is-melting');
+        };
+
+        const armMeltTimers = () => {
+          clearMeltTimers();
+          meltStartTimer = setTimeout(() => {
+            if (chipPointerId !== null) return;
+            chip.classList.add('is-melting');
+          }, 3650);
+          meltRemoveTimer = setTimeout(() => {
+            if (chipPointerId !== null) return;
+            cleanupChip();
+          }, 4000);
+        };
+
+        const onMove = (ev) => {
+          if (chipPointerId === null || ev.pointerId !== chipPointerId) return;
+          cx = clamp(ev.clientX, 36, window.innerWidth - 36);
+          cy = clamp(ev.clientY, 24, window.innerHeight - 24);
+          chip.style.left = `${cx.toFixed(1)}px`;
+          chip.style.top = `${cy.toFixed(1)}px`;
+          textDragMouseX = ev.clientX;
+          textDragMouseY = ev.clientY;
+          textDragOverCat = isPointOnElement(ev.clientX, ev.clientY, catButton, 10)
+            || isPointOnElement(ev.clientX, ev.clientY, catSlot, 10);
+        };
+
+        const onUp = (ev) => {
+          if (chipPointerId === null || (ev && ev.pointerId !== undefined && ev.pointerId !== chipPointerId)) return;
+          chipPointerId = null;
+          activeIcecreamChipDragging = false;
+          textDragOverCat = false;
+          chip.classList.remove('is-dragging');
+          if (!isDraggingIcecreamText) stopTextDragScroll();
+
+          const dropX = (ev && typeof ev.clientX === 'number') ? ev.clientX : cx;
+          const dropY = (ev && typeof ev.clientY === 'number') ? ev.clientY : cy;
+          const hitCat = isPointOnElement(dropX, dropY, catButton, 22) || isPointOnElement(dropX, dropY, catSlot, 22);
+          const hitPortrait = !hitCat && (isPointOnElement(dropX, dropY, heroPortrait, 20) || isPointOnElement(dropX, dropY, portraitBox, 12));
+          if (hitCat) {
+            cleanupChip();
+            feedIcecreamToCat();
+          } else if (hitPortrait) {
+            cleanupChip();
+            feedIcecreamToPortrait(dropX, dropY);
+          } else {
+            armMeltTimers();
+          }
+        };
+
+        const cleanupChip = () => {
+          clearMeltTimers();
+          if (chipPointerId !== null) {
+            chipPointerId = null;
+            activeIcecreamChipDragging = false;
+            textDragOverCat = false;
+            if (!isDraggingIcecreamText) stopTextDragScroll();
+          }
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          chip.remove();
+        };
+
+        chip.addEventListener('pointerdown', (ev) => {
+          if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          clearMeltTimers();
+          chipPointerId = ev.pointerId;
+          activeIcecreamChipDragging = true;
+          chip.classList.add('is-dragging');
+          textDragMouseX = ev.clientX;
+          textDragMouseY = ev.clientY;
+          if (!textDragScrollRaf) textDragScrollRaf = requestAnimationFrame(stepTextDragScroll);
+        });
+
+        window.addEventListener('pointermove', onMove, { passive: true });
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+        armMeltTimers();
+      };
+
+      document.addEventListener('dragstart', (e) => {
+        const selText = (window.getSelection()?.toString() || '').trim();
+        let dtText = '';
+        try { dtText = (e.dataTransfer && e.dataTransfer.getData('text/plain') || '').trim(); } catch (_) {}
+        const text = dtText || selText;
+        if (text && /冰淇淋/.test(text)) {
+          isDraggingIcecreamText = true;
+          draggedIcecreamText = text;
+          textDragMouseX = e.clientX || window.innerWidth * 0.5;
+          textDragMouseY = e.clientY || window.innerHeight * 0.5;
+          try {
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = 'copyMove';
+              if (!dtText) e.dataTransfer.setData('text/plain', text);
+            }
+          } catch (_) {}
+          if (!textDragScrollRaf) textDragScrollRaf = requestAnimationFrame(stepTextDragScroll);
+        }
       });
+
+      document.addEventListener('dragend', () => {
+        if (isDraggingIcecreamText && textDragMouseX > 0 && textDragMouseY > 0) {
+          const sx = textDragMouseX;
+          const sy = textDragMouseY;
+          resetTextDragState();
+          spawnDroppedIcecream(sx, sy);
+          return;
+        }
+        resetTextDragState();
+      });
+      window.addEventListener('blur', resetTextDragState);
+
+      window.addEventListener('dragover', (e) => {
+        if (hasDraggedFiles(e)) {
+          e.preventDefault();
+          return;
+        }
+        if (isDraggingIcecreamText || hasDraggedText(e)) {
+          textDragMouseX = e.clientX;
+          textDragMouseY = e.clientY;
+          textDragOverCat = isDropOnElement(e, catButton, 10) || isDropOnElement(e, catSlot, 10);
+          if (isDraggingIcecreamText) {
+            e.preventDefault();
+            try { if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; } catch (_) {}
+            if (!textDragScrollRaf) textDragScrollRaf = requestAnimationFrame(stepTextDragScroll);
+          } else if (isDropOnElement(e, heroPortrait, 20) || isDropOnElement(e, portraitBox, 12)
+            || isDropOnElement(e, catButton, 20) || isDropOnElement(e, catSlot, 20)) {
+            e.preventDefault();
+          }
+        }
+      });
+
       window.addEventListener('drop', (e) => {
-        if (!hasDraggedFiles(e)) return;
+        if (!hasDraggedFiles(e)) {
+          let dtText = '';
+          try { dtText = (e.dataTransfer && e.dataTransfer.getData('text/plain') || '').trim(); } catch (_) {}
+          const text = dtText || draggedIcecreamText;
+          resetTextDragState();
+          if (!text || !/冰淇淋/.test(text)) return;
+
+          e.preventDefault();
+          const hitCat = isDropOnElement(e, catButton, 22) || isDropOnElement(e, catSlot, 22);
+          const hitPortrait = !hitCat && (isDropOnElement(e, heroPortrait, 20) || isDropOnElement(e, portraitBox, 12));
+          if (hitCat) {
+            feedIcecreamToCat();
+          } else if (hitPortrait) {
+            feedIcecreamToPortrait(e.clientX, e.clientY);
+          } else {
+            try { window.getSelection()?.removeAllRanges(); } catch (_) {}
+            spawnDroppedIcecream(e.clientX, e.clientY);
+          }
+          return;
+        }
+        resetTextDragState();
         e.preventDefault();
         unlockSecret('file_drop');
         const file = e.dataTransfer.files && e.dataTransfer.files[0];
@@ -2755,21 +4239,49 @@
       }, { passive: true });
     }
 
-    // 副标题末尾 O.o 点一下换表情（O.o → o.O → UwU → >_< → O.o）
+    // 副标题末尾 O.o 点一下换表情（O.o → o.O → UwU → >_< → O.o）；连点满 10 下触发颜文字掀桌再默默摆好！
     const heroFace = document.getElementById('heroFace');
     if (heroFace) {
       const faces = ['O.o', 'o.O', 'UwU', '>_<'];
       let faceIdx = 0;
       let faceFlashTimer = null;
-      const cycleHeroFace = () => {
-        faceIdx = (faceIdx + 1) % faces.length;
+      let faceStreak = 0;
+      let lastFaceClickAt = 0;
+      let isFlippingTable = false;
+
+      const flashFaceText = (text) => {
         heroFace.classList.remove('is-flashing');
         void heroFace.offsetWidth;
-        heroFace.textContent = faces[faceIdx];
+        heroFace.textContent = text;
         heroFace.classList.add('is-flashing');
         clearTimeout(faceFlashTimer);
         faceFlashTimer = setTimeout(() => heroFace.classList.remove('is-flashing'), 230);
+      };
+
+      const cycleHeroFace = () => {
+        if (isFlippingTable) return;
+        const now = Date.now();
+        faceStreak = (now - lastFaceClickAt <= 1800) ? faceStreak + 1 : 1;
+        lastFaceClickAt = now;
         unlockSecret('hero_face');
+        if (faceStreak >= 10) {
+          faceStreak = 0;
+          isFlippingTable = true;
+          unlockSecret('face_flip');
+          flashFaceText('(╯°□°）╯︵ ┻━┻');
+          triggerPortraitSpeech('别一直捏我脸啦！');
+          setTimeout(() => {
+            flashFaceText('┬─┬ ノ( ^_^ノ)');
+            setTimeout(() => {
+              isFlippingTable = false;
+              faceIdx = 0;
+              flashFaceText(faces[0]);
+            }, 1500);
+          }, 1800);
+          return;
+        }
+        faceIdx = (faceIdx + 1) % faces.length;
+        flashFaceText(faces[faceIdx]);
       };
       heroFace.addEventListener('click', cycleHeroFace);
       heroFace.addEventListener('keydown', (e) => {
@@ -2823,16 +4335,118 @@
       });
     }
 
-    // 左键单击空白背景：在光标位置绽开一圈克制的紫白像素小涟漪；连续轻点 5 下直接惊动星空划过一颗像素流星（点在文字、按钮或卡片上不触发）
+    // 左键单击空白背景：在光标位置绽开一圈克制的紫白像素小涟漪；连续轻点 5 下直接惊动星空划过一颗像素流星；长按空白夜空蓄力 ~0.9 秒松手即可从指尖亲手放飞流星
     (() => {
       let skyClickStreak = 0;
       let lastSkyClickAt = 0;
       let skyMeteorCooldownUntil = 0;
+      let chargePointerId = null;
+      let chargeStartX = 0;
+      let chargeStartY = 0;
+      let chargeCurX = 0;
+      let chargeCurY = 0;
+      let chargeShowTimer = null;
+      let chargeReadyTimer = null;
+      let chargeRingEl = null;
+      let isSkyCharged = false;
+      let suppressNextSkyClick = false;
+      const SKY_IGNORE_SELECTOR = 'header, a, button, img, svg, .card, .lamp-panel, .ticker, .eyebrow, h1, h2, p, span, .dossier-backdrop, .shooting-star, .dropped-icecream';
+
+      const clearSkyCharge = () => {
+        chargePointerId = null;
+        isSkyCharged = false;
+        clearTimeout(chargeShowTimer);
+        clearTimeout(chargeReadyTimer);
+        chargeShowTimer = null;
+        chargeReadyTimer = null;
+        if (chargeRingEl) {
+          chargeRingEl.remove();
+          chargeRingEl = null;
+        }
+      };
+
+      document.addEventListener('pointerdown', (e) => {
+        if ((e.pointerType === 'mouse' && e.button !== 0) || !e.isPrimary) return;
+        if (isDossierOpen() || isAnyDragging()) return;
+        if (e.target.closest(SKY_IGNORE_SELECTOR)) return;
+        clearSkyCharge();
+        chargePointerId = e.pointerId;
+        chargeStartX = e.clientX;
+        chargeStartY = e.clientY;
+        chargeCurX = e.clientX;
+        chargeCurY = e.clientY;
+
+        chargeShowTimer = setTimeout(() => {
+          if (chargePointerId === null || isDossierOpen() || isAnyDragging()) return;
+          const sel = window.getSelection();
+          if (sel && !sel.isCollapsed) {
+            clearSkyCharge();
+            return;
+          }
+          chargeRingEl = document.createElement('span');
+          chargeRingEl.className = 'sky-charge-ring';
+          chargeRingEl.style.left = `${chargeCurX}px`;
+          chargeRingEl.style.top = `${chargeCurY}px`;
+          document.body.appendChild(chargeRingEl);
+        }, 220);
+
+        chargeReadyTimer = setTimeout(() => {
+          if (chargePointerId === null) return;
+          isSkyCharged = true;
+          if (!chargeRingEl) {
+            chargeRingEl = document.createElement('span');
+            chargeRingEl.className = 'sky-charge-ring';
+            chargeRingEl.style.left = `${chargeCurX}px`;
+            chargeRingEl.style.top = `${chargeCurY}px`;
+            document.body.appendChild(chargeRingEl);
+          }
+          chargeRingEl.classList.add('is-ready');
+        }, 900);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (chargePointerId === null || e.pointerId !== chargePointerId) return;
+        chargeCurX = e.clientX;
+        chargeCurY = e.clientY;
+        if (!isSkyCharged && Math.hypot(chargeCurX - chargeStartX, chargeCurY - chargeStartY) > 24) {
+          clearSkyCharge();
+          return;
+        }
+        if (chargeRingEl) {
+          chargeRingEl.style.left = `${chargeCurX}px`;
+          chargeRingEl.style.top = `${chargeCurY}px`;
+        }
+      }, { passive: true });
+
+      const finishSkyCharge = (e) => {
+        if (chargePointerId === null || (e && e.pointerId !== undefined && e.pointerId !== chargePointerId)) return;
+        const fired = isSkyCharged;
+        const fx = (e && typeof e.clientX === 'number') ? e.clientX : chargeCurX;
+        const fy = (e && typeof e.clientY === 'number') ? e.clientY : chargeCurY;
+        clearSkyCharge();
+        if (fired) {
+          suppressNextSkyClick = true;
+          setTimeout(() => { suppressNextSkyClick = false; }, 120);
+          if (triggerShootingStar({ x: fx, y: fy })) {
+            unlockSecret('charge_meteor');
+          }
+        }
+      };
+
+      window.addEventListener('pointerup', finishSkyCharge);
+      window.addEventListener('pointercancel', clearSkyCharge);
+      window.addEventListener('scroll', clearSkyCharge, { passive: true });
+      window.addEventListener('blur', clearSkyCharge);
+
       document.addEventListener('click', (e) => {
+        if (suppressNextSkyClick) {
+          suppressNextSkyClick = false;
+          return;
+        }
         if (e.button !== 0 || isDossierOpen() || isAnyDragging()) return;
         const sel = window.getSelection();
         if (sel && !sel.isCollapsed) return;
-        if (e.target.closest('header, a, button, img, svg, .card, .lamp-panel, .ticker, .eyebrow, h1, h2, p, span, .dossier-backdrop, .shooting-star')) return;
+        if (e.target.closest(SKY_IGNORE_SELECTOR)) return;
         unlockSecret('bg_ripple');
         const ripple = document.createElement('span');
         ripple.className = 'pixel-ripple';
@@ -2851,7 +4465,7 @@
         }
       });
     })();
-    const isBirthdayToday = bjNow.getUTCMonth() === 0 && bjNow.getUTCDate() === 3;
+    const isBirthdayToday = isTealidoBirthday();
     if (isBirthdayToday) {
       if (heroPortrait) {
         heroPortrait.addEventListener('error', () => {
@@ -3060,6 +4674,7 @@
       };
 
       const markTagSecret = () => {
+        if (tag.id === 'secretWeather') unlockSecret('weather_hover');
         if (tag.id === 'secretTail') unlockSecret('tail_hover');
         if (tag.id === 'secretFlavor') unlockSecret('flavor_hover');
       };
@@ -3226,6 +4841,61 @@
       });
     };
 
+    const triggerLampBlow = (restoreLevel, fromRemote = false) => {
+      isLampBlown = true;
+      if (!fromRemote) {
+        unlockSecret('lamp_overheat');
+        playLampBlowSound();
+        broadcastMultiverse('lamp_blow', { restoreLevel });
+      }
+      lamp.classList.add('is-blown');
+      lamp.classList.remove('is-overheated');
+      void lamp.offsetWidth;
+      lamp.classList.add('is-overheated');
+      lamp.dataset.level = '0';
+      document.body.dataset.lampLevel = '0';
+      resetSunPortraitFlag();
+      setFaviconGlowing(false);
+      clearTimeout(lampOverheatAnimTimer);
+      lampOverheatAnimTimer = setTimeout(() => lamp.classList.remove('is-overheated'), 380);
+      spawnLampSmoke();
+      lampMessage.textContent = '早就说过会坏了的吧(￣へ￣)';
+      clearTimeout(lampOverheatRestoreTimer);
+      lampOverheatRestoreTimer = setTimeout(() => {
+        isLampBlown = false;
+        lamp.classList.remove('is-blown');
+        lampIndex = restoreLevel;
+        lamp.dataset.level = String(lampIndex);
+        document.body.dataset.lampLevel = String(lampIndex);
+        if (lampIndex === lampMessages.length - 1) setFaviconGlowing(true);
+        lampMessage.textContent = getLampMessageForState();
+      }, 5000);
+    };
+
+    applyRemoteLampBlow = (restoreLevel) => {
+      const safeLevel = Math.max(0, Math.min(lampMessages.length - 1, Number(restoreLevel) || 0));
+      triggerLampBlow(safeLevel, true);
+    };
+
+    applyRemoteLampSync = (level, loop) => {
+      const safeLevel = Math.max(0, Math.min(lampMessages.length - 1, Number(level) || 0));
+      const safeLoop = Math.max(0, Number(loop) || 0);
+      isLampBlown = false;
+      clearTimeout(lampOverheatRestoreTimer);
+      lamp.classList.remove('is-blown');
+      lampIndex = safeLevel;
+      lampLoop = Math.max(lampLoop, safeLoop);
+      lamp.dataset.level = String(lampIndex);
+      document.body.dataset.lampLevel = String(lampIndex);
+      if (lampIndex === lampMessages.length - 1) {
+        setFaviconGlowing(true);
+      } else {
+        resetSunPortraitFlag();
+        if (lampIndex === 0) setFaviconGlowing(false);
+      }
+      lampMessage.textContent = getLampMessageForState();
+    };
+
     lampButton.addEventListener('click', () => {
       // 烧断冒烟冷却期内（5 秒）灯泡保持纯黑点不亮，只轻微抖一下
       if (isLampBlown) {
@@ -3243,32 +4913,7 @@
 
       if (lampRapidStreak >= 12) {
         lampRapidStreak = 0;
-        isLampBlown = true;
-        const restoreLevel = lampIndex;
-        unlockSecret('lamp_overheat');
-        playLampBlowSound();
-        lamp.classList.add('is-blown');
-        lamp.classList.remove('is-overheated');
-        void lamp.offsetWidth;
-        lamp.classList.add('is-overheated');
-        lamp.dataset.level = '0';
-        document.body.dataset.lampLevel = '0';
-        resetSunPortraitFlag();
-        setFaviconGlowing(false);
-        clearTimeout(lampOverheatAnimTimer);
-        lampOverheatAnimTimer = setTimeout(() => lamp.classList.remove('is-overheated'), 380);
-        spawnLampSmoke();
-        lampMessage.textContent = '早就说过会坏了的吧(￣へ￣)';
-        clearTimeout(lampOverheatRestoreTimer);
-        lampOverheatRestoreTimer = setTimeout(() => {
-          isLampBlown = false;
-          lamp.classList.remove('is-blown');
-          lampIndex = restoreLevel;
-          lamp.dataset.level = String(lampIndex);
-          document.body.dataset.lampLevel = String(lampIndex);
-          if (lampIndex === lampMessages.length - 1) setFaviconGlowing(true);
-          lampMessage.textContent = getLampMessageForState();
-        }, 5000);
+        triggerLampBlow(lampIndex, false);
         return;
       }
 
@@ -3277,6 +4922,7 @@
       lamp.dataset.level = String(lampIndex);
       document.body.dataset.lampLevel = String(lampIndex);
       playLampSound();
+      broadcastMultiverse('lamp_sync', { level: lampIndex, loop: lampLoop });
 
       if (lampIndex === lampMessages.length - 1) {
         setFaviconGlowing(true);
@@ -3345,12 +4991,12 @@
       resetIdle();
     })();
 
-    // 全选 / 划词替换彩蛋：选中“由于幻末极为神秘，图鉴暂未更新。”时整句原地替换成“被你用全选翻出来啦O.o”，取消选中后恢复原句。
+    // 全选 / 划词替换彩蛋：选中“由于幻末极为神秘，图鉴暂未更新。”时整句原地替换成“才……才不可能会被人发现的呢(￣^￣)ゞ”，取消选中后恢复原句。
     (() => {
       const introLine = document.getElementById('introLine');
       if (!introLine) return;
       const DEFAULT_INTRO = '由于幻末极为神秘，图鉴暂未更新。';
-      const SECRET_INTRO = '被你用全选翻出来啦O.o';
+      const SECRET_INTRO = '才……才不可能会被人发现的呢(￣^￣)ゞ';
       let isReplaced = false;
       let isPointerDown = false;
       let syncingSelection = false;
@@ -3541,7 +5187,7 @@
       'color:#e699ff;font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:700;'
     );
     console.log(
-      '%c# 【效果】此处并未藏匿任何冰淇淋，请继续观测页面\n# 提示：输入 feed() 投喂 / observe() 观测 / party() 放礼花 / walk() 放猫散步 / meteor() 召唤流星 / archive() 收集档案 / secrets() 进度',
+      '%c# 【效果】此处并未藏匿任何冰淇淋，请继续观测页面\n# 提示：输入 feed() 投喂 / observe() 观测 / party() 放礼花 / walk() 放猫散步 / meteor() 召唤流星 / mute() 静音 / archive() 档案 / secrets() 进度',
       'color:#a78bbd;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.6;'
     );
 
@@ -3640,6 +5286,13 @@
       }
       logAbnormality('T-01-03 巡逻', '★ 小猫跳下顶栏开始沿着屏幕底部巡逻领地啦！');
       return '🐾';
+    };
+
+    window.mute = () => {
+      unlockSecret('console_cmd');
+      const muted = toggleAudioMute();
+      logAbnormality('T-01-03 音效', muted ? '已静音（小猫捂住了嘴喵）' : '音效已恢复喵~');
+      return muted ? '🔇 已静音' : '🔊 已恢复';
     };
 
     window.secrets = () => {
@@ -3803,7 +5456,7 @@
         }
       };
 
-      const spawnShootingStar = () => {
+      const spawnShootingStar = (opts = null) => {
         if (document.hidden || isDossierOpen()) return false;
         const star = document.createElement('button');
         star.type = 'button';
@@ -3813,10 +5466,28 @@
         core.className = 'shooting-star-core';
         star.appendChild(core);
 
-        const startX = Math.max(40, Math.random() * Math.max(120, window.innerWidth * 0.55));
-        const startY = 82 + Math.random() * Math.min(220, window.innerHeight * 0.34);
-        const dx = Math.min(window.innerWidth - startX - 30, 320 + Math.random() * 240);
-        const dy = 110 + Math.random() * 140;
+        const hasOrigin = Boolean(opts && typeof opts.x === 'number' && typeof opts.y === 'number');
+        const startX = hasOrigin
+          ? Math.max(24, Math.min(window.innerWidth - 24, opts.x))
+          : Math.max(40, Math.random() * Math.max(120, window.innerWidth * 0.55));
+        const startY = hasOrigin
+          ? Math.max(76, Math.min(window.innerHeight - 36, opts.y))
+          : 82 + Math.random() * Math.min(220, window.innerHeight * 0.34);
+
+        let dx;
+        let dy;
+        if (hasOrigin) {
+          const flyLeft = startX > window.innerWidth * 0.58;
+          const distX = 260 + Math.random() * 200;
+          dx = flyLeft ? -Math.min(startX - 24, distX) : Math.min(window.innerWidth - startX - 24, distX);
+          if (Math.abs(dx) < 140) dx = flyLeft ? -180 : 180;
+          const flyUp = startY > window.innerHeight * 0.62;
+          const distY = 100 + Math.random() * 110;
+          dy = flyUp ? -distY : distY;
+        } else {
+          dx = Math.min(window.innerWidth - startX - 30, 320 + Math.random() * 240);
+          dy = 110 + Math.random() * 140;
+        }
         const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
         const durSec = (1.9 + Math.random() * 0.65).toFixed(2);
 
@@ -3842,6 +5513,21 @@
           burstWishSparks(cx, cy);
           unlockSecret('shooting_star');
           unlockSecret('cat_catch_star');
+        };
+
+        star._catchByPortrait = () => {
+          if (caught) return false;
+          caught = true;
+          clearTimeout(lifeTimer);
+          const sr = star.getBoundingClientRect();
+          const cx = sr.left + sr.width * 0.5 || startX;
+          const cy = sr.top + sr.height * 0.5 || startY;
+          star.remove();
+          playStarWishSound();
+          burstWishSparks(cx, cy);
+          unlockSecret('shooting_star');
+          unlockSecret('portrait_catch_star');
+          return true;
         };
 
         star._catchByClick = (clickX, clickY) => {
@@ -4244,10 +5930,52 @@
       } catch (_) {}
     })();
 
-    // 10) 键盘盲打隐藏暗号（无需输入框）：敲 sleep 立刻哄小猫睡觉 / 敲 103 触发编号牌异常响应
+    // 10) 键盘盲打隐藏暗号（无需输入框）：敲 sleep / 103 / icecream / apple / rainworld 触发设定专属反馈
     (() => {
       let typedBuffer = '';
       let lastTypedAt = 0;
+
+      const launchIcecreamSnow = () => {
+        const colors = ['#ffffff', '#ffd4ec', '#e8b8ff', '#fff4b8', '#c8f7ff'];
+        for (let i = 0; i < 24; i++) {
+          const flake = document.createElement('span');
+          flake.className = 'icecream-flake';
+          flake.style.left = `${(4 + Math.random() * 92).toFixed(1)}vw`;
+          flake.style.background = colors[i % colors.length];
+          flake.style.setProperty('--flake-dx', `${((Math.random() - 0.5) * 90).toFixed(0)}px`);
+          flake.style.setProperty('--flake-rot', `${(180 + Math.random() * 260).toFixed(0)}deg`);
+          const dur = (1.7 + Math.random() * 0.95).toFixed(2);
+          flake.style.setProperty('--flake-dur', `${dur}s`);
+          flake.style.animationDelay = `${(Math.random() * 0.45).toFixed(2)}s`;
+          document.body.appendChild(flake);
+          setTimeout(() => flake.remove(), Math.ceil((parseFloat(dur) + 0.55) * 1000));
+        }
+      };
+
+      const burstAppleSparks = () => {
+        const rect = heroPortrait ? heroPortrait.getBoundingClientRect() : null;
+        const cx = (rect && rect.bottom > 0 && rect.top < window.innerHeight)
+          ? (rect.left + rect.width * 0.5)
+          : window.innerWidth * 0.5;
+        const cy = (rect && rect.bottom > 0 && rect.top < window.innerHeight)
+          ? (rect.top + rect.height * 0.36)
+          : 130;
+        const colors = ['#ff5a7a', '#ff9db2', '#ffffff', '#c7ff8c'];
+        for (let i = 0; i < 8; i++) {
+          const s = document.createElement('span');
+          s.className = 'wish-spark';
+          const angle = (Math.PI * 2 * i) / 8;
+          const dist = 24 + Math.random() * 26;
+          s.style.left = `${cx}px`;
+          s.style.top = `${cy}px`;
+          s.style.background = colors[i % colors.length];
+          s.style.setProperty('--sx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+          s.style.setProperty('--sy', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+          document.body.appendChild(s);
+          setTimeout(() => s.remove(), 660);
+        }
+      };
+
       window.addEventListener('keydown', (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || isDossierOpen()) return;
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
@@ -4255,7 +5983,7 @@
         const now = Date.now();
         if (now - lastTypedAt > 2000) typedBuffer = '';
         lastTypedAt = now;
-        typedBuffer = (typedBuffer + e.key.toLowerCase()).slice(-12);
+        typedBuffer = (typedBuffer + e.key.toLowerCase()).slice(-14);
 
         if (typedBuffer.endsWith('sleep')) {
           typedBuffer = '';
@@ -4266,6 +5994,724 @@
           unlockSecret('secret_code');
           bumpEyebrowBadge('异常响应中…');
           triggerPortraitSpeech('谁在报我编号O.o', window.innerWidth * 0.5, 110);
+        } else if (typedBuffer.endsWith('icecream')) {
+          typedBuffer = '';
+          unlockSecret('secret_code');
+          launchIcecreamSnow();
+          triggerPortraitSpeech('天上下冰淇淋啦！！快张嘴UwU', window.innerWidth * 0.5, 110);
+          insertBreakingTicker('lore', '气象播报：天空突然下起了像素冰淇淋雪，野生幻末已张嘴接住UwU');
+        } else if (typedBuffer.endsWith('apple')) {
+          typedBuffer = '';
+          unlockSecret('secret_code');
+          burstAppleSparks();
+          triggerPortraitSpeech('别闻啦，真的是苹果味的O.o', window.innerWidth * 0.5, 110);
+        } else if (typedBuffer.endsWith('rainworld')) {
+          typedBuffer = '';
+          unlockSecret('secret_code');
+          triggerPortraitSpeech('检测到蛞蝓猫同好！雨季要来了快回避难所O.o', window.innerWidth * 0.5, 110);
+          insertBreakingTicker('lore', '雨世界频段：检测到蛞蝓猫同好！雨季要来了快回避难所O.o');
+        }
+      });
+    })();
+
+    // 11) 双开标签页“真假幻末”时空分裂 + 平行宇宙实时同步（灯泡亮灭/烧断同步、跨标签猫猫信号回应）
+    (() => {
+      const CHANNEL_NAME = 'tealido_multiverse_v1';
+      const STORAGE_KEY = 'tealido_multiverse_ping_v1';
+      const tabId = `t_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const peers = new Map();
+      let lastReportedTotal = 1;
+      let bc = null;
+
+      const postSignal = (type, extra = null) => {
+        const payload = Object.assign({ type, id: tabId, ts: Date.now() }, extra || {});
+        if (bc) {
+          try { bc.postMessage(payload); } catch (_) {}
+        } else {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
+        }
+      };
+
+      hasMultiversePeers = () => peers.size > 0;
+      broadcastMultiverse = (type, extra) => {
+        postSignal(type, extra);
+        if (peers.size > 0) unlockSecret('multiverse_sync');
+      };
+
+      const syncMultiverseState = () => {
+        const now = Date.now();
+        for (const [id, seenAt] of peers.entries()) {
+          if (now - seenAt > 6500) peers.delete(id);
+        }
+        const total = 1 + peers.size;
+        if (total === lastReportedTotal) return;
+        const prev = lastReportedTotal;
+        lastReportedTotal = total;
+        if (total >= 2) {
+          unlockSecret('multiverse_tabs');
+          insertBreakingTicker('multiverse', `时空警报：检测到同时存在 ${total} 只野生幻末，收容¥@#%突破上限#¥%&*#@#`);
+          if (prev < 2) {
+            bumpEyebrowBadge('幻末警告！');
+          }
+        } else if (prev >= 2) {
+          insertBreakingTicker('multiverse', '时空恢复：多余的野生幻末已溜回角落，目前仅剩 1 只O.o');
+        }
+      };
+
+      const handleSignal = (msg) => {
+        if (!msg || typeof msg !== 'object' || !msg.id || msg.id === tabId) return;
+        if (msg.type === 'bye') {
+          peers.delete(msg.id);
+          syncMultiverseState();
+          return;
+        }
+        peers.set(msg.id, Date.now());
+        if (msg.type === 'hello') {
+          postSignal('ack');
+        } else if (msg.type === 'lamp_sync') {
+          unlockSecret('multiverse_sync');
+          applyRemoteLampSync(msg.level, msg.loop);
+        } else if (msg.type === 'lamp_blow') {
+          unlockSecret('multiverse_sync');
+          applyRemoteLampBlow(msg.restoreLevel);
+        } else if (msg.type === 'cat_edge_signal') {
+          unlockSecret('multiverse_sync');
+          triggerRemoteCatSignal();
+        } else if (msg.type === 'cat_portal_send') {
+          handleRemoteCatPortalIn(msg.side, msg.yRatio);
+        } else if (msg.type === 'cat_portal_return') {
+          handleRemoteCatPortalReturn();
+        }
+        syncMultiverseState();
+      };
+
+      if (typeof BroadcastChannel !== 'undefined') {
+        try {
+          bc = new BroadcastChannel(CHANNEL_NAME);
+          bc.addEventListener('message', (e) => handleSignal(e.data));
+        } catch (_) {
+          bc = null;
+        }
+      }
+      if (!bc) {
+        window.addEventListener('storage', (e) => {
+          if (e.key !== STORAGE_KEY || !e.newValue) return;
+          try { handleSignal(JSON.parse(e.newValue)); } catch (_) {}
+        });
+      }
+
+      postSignal('hello');
+      const hbTimer = setInterval(() => {
+        postSignal('heartbeat');
+        syncMultiverseState();
+      }, 2500);
+
+      const leaveMultiverse = () => {
+        clearInterval(hbTimer);
+        postSignal('bye');
+        if (bc) {
+          try { bc.close(); } catch (_) {}
+        }
+      };
+      window.addEventListener('pagehide', leaveMultiverse);
+      window.addEventListener('beforeunload', leaveMultiverse);
+    })();
+
+    // 12) Ctrl+V / Cmd+V 直接粘贴投喂幻末（纯本地浏览器读取剪贴板，绝不上传）
+    (() => {
+      let lastPasteAt = 0;
+      window.addEventListener('paste', (e) => {
+        if (isDossierOpen()) return;
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        const now = Date.now();
+        if (now - lastPasteAt < 800) return;
+        const cd = e.clipboardData;
+        if (!cd) return;
+        const text = (cd.getData('text') || '').trim();
+        const hasFiles = Boolean(cd.files && cd.files.length > 0);
+        if (!text && !hasFiles) return;
+        lastPasteAt = now;
+        unlockSecret('paste_feed');
+
+        let msg = '';
+        if (!text && hasFiles) {
+          msg = '居然直接往网页里贴图片，能吃吗O.o';
+        } else if (/(葱|蒜|串味)/.test(text)) {
+          msg = '呕！不要往我网页里粘贴串味的东西TwT';
+        } else if (/(冰淇淋|雪糕|冰激凌|苹果|冰|ice|cream|apple)/i.test(text)) {
+          msg = '居然用 Ctrl+V 塞给我吃的！算你识相UwU';
+        } else if (/(幻末|tealido|103)/i.test(text)) {
+          msg = '你在复制粘贴我的黑历史吗O.o';
+        } else {
+          const clean = text.replace(/\s+/g, ' ');
+          const snippet = clean.length > 8 ? `${clean.slice(0, 8)}…` : clean;
+          msg = `这里又没有输入框，你想把「${snippet}」贴哪儿呀O.o`;
+        }
+        triggerPortraitSpeech(msg, window.innerWidth * 0.5, 108);
+      });
+    })();
+
+    // 13) 经典方向键秘籍 ↑ ↑ ↓ ↓ ← → ← →：立绘双几何框优雅加速旋转 4 秒 + 像素星花 + OVERDRIVE
+    (() => {
+      const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight'];
+      let seq = [];
+      let lastKeyAt = 0;
+      let overdriveCooldownUntil = 0;
+      let overdriveTimer = null;
+
+      window.addEventListener('keydown', (e) => {
+        if (isDossierOpen() || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (!e.key.startsWith('Arrow')) {
+          seq = [];
+          return;
+        }
+        const now = Date.now();
+        if (now - lastKeyAt > 3000) seq = [];
+        lastKeyAt = now;
+        seq.push(e.key);
+        if (seq.length > KONAMI.length) seq.shift();
+        if (seq.length === KONAMI.length && KONAMI.every((k, i) => seq[i] === k)) {
+          seq = [];
+          if (now < overdriveCooldownUntil) return;
+          overdriveCooldownUntil = now + 4500;
+          unlockSecret('konami_code');
+          bumpEyebrowBadge('OVERDRIVE');
+          launchPartyPixels(36);
+          if (portraitBox) {
+            portraitBox.classList.add('is-overdrive');
+            clearTimeout(overdriveTimer);
+            overdriveTimer = setTimeout(() => portraitBox.classList.remove('is-overdrive'), 4200);
+          }
+          triggerPortraitSpeech('秘籍生效！野生幻末进入究极神秘形态O.o', window.innerWidth * 0.5, 108);
+        }
+      });
+    })();
+
+    // 14) 浏览器全屏模式切换抓包（支持 Fullscreen API 及 F11/窗口全屏）
+    (() => {
+      const detectFullscreen = () => Boolean(
+        document.fullscreenElement
+        || document.webkitFullscreenElement
+        || (window.screen && window.innerHeight >= window.screen.height - 6 && window.innerWidth >= window.screen.width - 6)
+      );
+      let wasFs = detectFullscreen();
+      let lastFsNotifyAt = 0;
+
+      const checkFullscreenChange = () => {
+        const nowFs = detectFullscreen();
+        if (nowFs === wasFs) return;
+        wasFs = nowFs;
+        const now = Date.now();
+        if (now - lastFsNotifyAt < 900) return;
+        lastFsNotifyAt = now;
+        unlockSecret('fullscreen_catch');
+        const msg = nowFs
+          ? '哇！领地突然变好大，这下角落更宽敞了O.o'
+          : '又缩回小窗口里了TwT';
+        triggerPortraitSpeech(msg, window.innerWidth * 0.5, 108);
+      };
+
+      document.addEventListener('fullscreenchange', checkFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', checkFullscreenChange);
+      window.addEventListener('resize', checkFullscreenChange, { passive: true });
+    })();
+
+    // 15) 狂刷滚轮「电梯超速晕车」：极速上下猛甩页面时，顶栏小猫死死扒住栏杆歪头抗议 + 资讯条超速警报
+    (() => {
+      let lastScrollY = window.scrollY;
+      let scrollEvents = [];
+      let wheelEvents = [];
+      let speedingCooldownUntil = 0;
+
+      const triggerSpeeding = () => {
+        const now = Date.now();
+        if (now < speedingCooldownUntil || isDossierOpen() || isAnyDragging()) return;
+        speedingCooldownUntil = now + 12000;
+        scrollEvents = [];
+        wheelEvents = [];
+        unlockSecret('scroll_speeding');
+        triggerCatSpeeding();
+        insertBreakingTicker('speeding', '超速警告：检测到页面上下飙车，幻末的冰淇淋差点飞出窗口O.o');
+      };
+
+      const checkWindowSpeed = (list, distThresh, flipDistThresh) => {
+        const now = Date.now();
+        while (list.length && now - list[0].t > 900) list.shift();
+        let sum = 0;
+        let flips = 0;
+        let prevDir = 0;
+        for (const item of list) {
+          sum += item.d;
+          if (prevDir !== 0 && item.dir !== prevDir) flips += 1;
+          prevDir = item.dir;
+        }
+        return sum >= distThresh || (flips >= 2 && sum >= flipDistThresh);
+      };
+
+      window.addEventListener('scroll', () => {
+        const dy = window.scrollY - lastScrollY;
+        lastScrollY = window.scrollY;
+        if (Math.abs(dy) < 12) return;
+        scrollEvents.push({ t: Date.now(), d: Math.abs(dy), dir: dy > 0 ? 1 : -1 });
+        if (checkWindowSpeed(scrollEvents, 2600, 1650)) triggerSpeeding();
+      }, { passive: true });
+
+      window.addEventListener('wheel', (e) => {
+        if (isDossierOpen() || Math.abs(e.deltaY) < 16) return;
+        wheelEvents.push({ t: Date.now(), d: Math.min(260, Math.abs(e.deltaY)), dir: e.deltaY > 0 ? 1 : -1 });
+        if (checkWindowSpeed(wheelEvents, 3400, 2200)) triggerSpeeding();
+      }, { passive: true });
+    })();
+
+    // 16) 设备低电量 / 插电静默感知（零弹窗授权；不支持 Battery API 的浏览器自动静默忽略）
+    (() => {
+      if (!navigator || typeof navigator.getBattery !== 'function') return;
+      try {
+        navigator.getBattery().then((battery) => {
+          if (!battery) return;
+          let lastCharging = Boolean(battery.charging);
+          let warnedLow = false;
+
+          const checkBatteryLow = () => {
+            if (!battery.charging && typeof battery.level === 'number' && battery.level <= 0.2) {
+              if (!warnedLow) {
+                warnedLow = true;
+                unlockSecret('battery_watch');
+                insertBreakingTicker('battery', '电量警报：快没电了，快去充电别把野生幻末也关进小黑屋TwT', true);
+              }
+            } else if (battery.charging || battery.level > 0.25) {
+              warnedLow = false;
+            }
+          };
+
+          checkBatteryLow();
+          battery.addEventListener('levelchange', checkBatteryLow);
+          battery.addEventListener('chargingchange', () => {
+            const nowCharging = Boolean(battery.charging);
+            if (!lastCharging && nowCharging) {
+              unlockSecret('battery_watch');
+              insertBreakingTicker('battery', '充电成功！幻末顺便蹭了一口电，尾巴又精神起来了UwU');
+            }
+            lastCharging = nowCharging;
+            checkBatteryLow();
+          });
+        }).catch(() => {});
+      } catch (_) {}
+    })();
+
+    // 17) 手机横屏抓包（仅在移动/触控端从竖屏切为横屏时静默吐槽）
+    (() => {
+      const isMobileViewport = () => window.matchMedia('(pointer: coarse)').matches
+        || (navigator.maxTouchPoints > 0 && Math.min(window.screen.width, window.screen.height) <= 1024);
+      const isPortraitNow = () => window.innerHeight > window.innerWidth;
+      let wasPortrait = isPortraitNow();
+      let lastOrientAt = 0;
+
+      const checkLandscapeFlip = (fromOrientEvent = false) => {
+        const nowPortrait = isPortraitNow();
+        const turnedLandscape = wasPortrait && !nowPortrait && window.innerWidth > window.innerHeight;
+        wasPortrait = nowPortrait;
+        if (!turnedLandscape) return;
+        if (!fromOrientEvent && !isMobileViewport()) return;
+        const now = Date.now();
+        if (now - lastOrientAt < 5000 || isDossierOpen()) return;
+        lastOrientAt = now;
+        unlockSecret('mobile_landscape');
+        const msg = '咦，世界怎么横过来了？幻末差点滑出屏幕O.o';
+        insertBreakingTicker('orient', msg);
+        triggerPortraitSpeech(msg, window.innerWidth * 0.5, 108);
+      };
+
+      window.addEventListener('orientationchange', () => setTimeout(() => checkLandscapeFlip(true), 120));
+      if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
+        window.screen.orientation.addEventListener('change', () => setTimeout(() => checkLandscapeFlip(true), 120));
+      }
+      window.addEventListener('resize', () => checkLandscapeFlip(false), { passive: true });
+    })();
+
+    // 18) 晃动整个浏览器窗口「角落地震」（桌面端监听窗口屏幕坐标 screenX/screenY 急转）
+    (() => {
+      let prevSX = window.screenX;
+      let prevSY = window.screenY;
+      let prevDirX = 0;
+      let prevDirY = 0;
+      let quakeFlips = 0;
+      let lastFlipAt = 0;
+      let quakeCooldownUntil = 0;
+      let quakeClassTimer = null;
+
+      const triggerCornerQuake = () => {
+        const now = Date.now();
+        if (now < quakeCooldownUntil || isDossierOpen()) return;
+        quakeCooldownUntil = now + 8000;
+        quakeFlips = 0;
+        prevDirX = 0;
+        prevDirY = 0;
+        unlockSecret('window_quake');
+        document.body.classList.remove('is-quaking');
+        void document.body.offsetWidth;
+        document.body.classList.add('is-quaking');
+        clearTimeout(quakeClassTimer);
+        quakeClassTimer = setTimeout(() => document.body.classList.remove('is-quaking'), 1020);
+        triggerPortraitSpeech('地震啦！！别晃浏览器窗口，角落要塌了TwT', window.innerWidth * 0.5, 110);
+        triggerCatQuake();
+        insertBreakingTicker('quake', '地震速报：检测到整个浏览器窗口剧烈晃动，角落墙皮掉了两块像素O.o');
+      };
+
+      setInterval(() => {
+        if (document.hidden || isDossierOpen()) {
+          prevSX = window.screenX;
+          prevSY = window.screenY;
+          return;
+        }
+        const sx = window.screenX;
+        const sy = window.screenY;
+        const dx = sx - prevSX;
+        const dy = sy - prevSY;
+        prevSX = sx;
+        prevSY = sy;
+        if (Math.abs(dx) > 900 || Math.abs(dy) > 900) return;
+
+        const now = Date.now();
+        if (now - lastFlipAt > 750) {
+          quakeFlips = 0;
+          prevDirX = 0;
+          prevDirY = 0;
+        }
+        if (Math.abs(dx) >= 18) {
+          const dirX = dx > 0 ? 1 : -1;
+          if (prevDirX !== 0 && dirX !== prevDirX) {
+            quakeFlips += 1;
+            lastFlipAt = now;
+          } else if (prevDirX === 0) {
+            lastFlipAt = now;
+          }
+          prevDirX = dirX;
+        }
+        if (Math.abs(dy) >= 18) {
+          const dirY = dy > 0 ? 1 : -1;
+          if (prevDirY !== 0 && dirY !== prevDirY) {
+            quakeFlips += 1;
+            lastFlipAt = now;
+          } else if (prevDirY === 0) {
+            lastFlipAt = now;
+          }
+          prevDirY = dirY;
+        }
+        if (quakeFlips >= 3) triggerCornerQuake();
+      }, 110);
+    })();
+
+    // 19) 关灯 0 档「怕生的小萤火虫」：仅在纯黑 0 档暗夜里悄悄浮出 3 颗微光萤火虫，光标靠近会害羞躲开，一开灯立刻散去
+    (() => {
+      const MAX_FLIES = 3;
+      const flies = [];
+      let flyRaf = null;
+      let spawnTimer = null;
+      let pointerX = -999;
+      let pointerY = -999;
+      let pointerActiveAt = 0;
+
+      const isLampDark = () => (document.body.dataset.lampLevel || '0') === '0';
+
+      const clearFireflies = () => {
+        clearTimeout(spawnTimer);
+        spawnTimer = null;
+        if (flyRaf) {
+          cancelAnimationFrame(flyRaf);
+          flyRaf = null;
+        }
+        while (flies.length) {
+          const f = flies.pop();
+          f.el.classList.remove('is-visible');
+          setTimeout(() => f.el.remove(), 460);
+        }
+      };
+
+      const spawnOneFirefly = () => {
+        if (!isLampDark() || document.hidden || isDossierOpen() || flies.length >= MAX_FLIES) return;
+        const el = document.createElement('span');
+        el.className = 'dark-firefly';
+        document.body.appendChild(el);
+        const w = Math.max(320, window.innerWidth);
+        const h = Math.max(320, window.innerHeight);
+        const fly = {
+          el,
+          x: 60 + Math.random() * (w - 120),
+          y: 92 + Math.random() * (h - 170),
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.35,
+          phase: Math.random() * Math.PI * 2,
+          shyUntil: 0
+        };
+        el.style.transform = `translate3d(${fly.x.toFixed(1)}px, ${fly.y.toFixed(1)}px, 0)`;
+        flies.push(fly);
+        requestAnimationFrame(() => el.classList.add('is-visible'));
+      };
+
+      const burstFireflySparks = (x, y) => {
+        const colors = ['#ffffff', '#fff4b8', '#f0b8ff', '#d100ff'];
+        for (let i = 0; i < 8; i++) {
+          const s = document.createElement('span');
+          s.className = 'wish-spark';
+          const angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.35;
+          const dist = 16 + Math.random() * 24;
+          s.style.left = `${x}px`;
+          s.style.top = `${y}px`;
+          s.style.background = colors[i % colors.length];
+          s.style.setProperty('--sx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+          s.style.setProperty('--sy', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+          document.body.appendChild(s);
+          setTimeout(() => s.remove(), 620);
+        }
+      };
+
+      tryCatchFireflyAtRect = (catRect) => {
+        if (!flies.length || !catRect) return false;
+        const cx = catRect.left + catRect.width * 0.5;
+        const cy = catRect.top + catRect.height * 0.5;
+        const rx = catRect.width * 0.5 + 18;
+        const ry = catRect.height * 0.5 + 18;
+        for (let i = flies.length - 1; i >= 0; i--) {
+          const f = flies[i];
+          if (Math.abs(cx - f.x) <= rx && Math.abs(cy - f.y) <= ry) {
+            flies.splice(i, 1);
+            f.el.remove();
+            burstFireflySparks(f.x, f.y);
+            unlockSecret('cat_catch_firefly');
+            unlockSecret('dark_fireflies');
+            setTimeout(() => {
+              if (!isLampDark() || document.hidden || isDossierOpen()) return;
+              spawnOneFirefly();
+              if (!flyRaf && flies.length) flyRaf = requestAnimationFrame(stepFireflies);
+            }, 4500);
+            return true;
+          }
+        }
+        return false;
+      };
+
+      const stepFireflies = (now) => {
+        if (!isLampDark() || document.hidden || !flies.length) {
+          flyRaf = null;
+          return;
+        }
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const hasFreshPointer = (Date.now() - pointerActiveAt) < 1800;
+        const fleeRadius = isAnyDragging() ? 74 : 118;
+        const fleeForce = isAnyDragging() ? 0.22 : 0.48;
+
+        for (const f of flies) {
+          f.phase += 0.022;
+          f.vx += Math.cos(f.phase) * 0.014;
+          f.vy += Math.sin(f.phase * 1.27) * 0.012;
+
+          if (hasFreshPointer) {
+            const dx = f.x - pointerX;
+            const dy = f.y - pointerY;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 1 && dist < fleeRadius) {
+              const push = ((fleeRadius - dist) / fleeRadius) * fleeForce;
+              f.vx += (dx / dist) * push;
+              f.vy += (dy / dist) * push;
+              f.shyUntil = now + 520;
+              unlockSecret('dark_fireflies');
+            }
+          }
+
+          f.vx *= 0.962;
+          f.vy *= 0.962;
+          const speed = Math.hypot(f.vx, f.vy);
+          if (speed > 4.2) {
+            f.vx = (f.vx / speed) * 4.2;
+            f.vy = (f.vy / speed) * 4.2;
+          }
+
+          f.x += f.vx;
+          f.y += f.vy;
+
+          if (f.x < 28) { f.x = 28; f.vx = Math.abs(f.vx) + 0.25; }
+          else if (f.x > w - 28) { f.x = w - 28; f.vx = -Math.abs(f.vx) - 0.25; }
+          if (f.y < 84) { f.y = 84; f.vy = Math.abs(f.vy) + 0.25; }
+          else if (f.y > h - 64) { f.y = h - 64; f.vy = -Math.abs(f.vy) - 0.25; }
+
+          const isShy = now < f.shyUntil;
+          f.el.classList.toggle('is-shy', isShy);
+          const pulse = isShy ? 1.25 : (0.85 + 0.25 * Math.sin(f.phase * 1.8));
+          f.el.style.transform = `translate3d(${f.x.toFixed(1)}px, ${f.y.toFixed(1)}px, 0) scale(${pulse.toFixed(2)})`;
+        }
+        flyRaf = requestAnimationFrame(stepFireflies);
+      };
+
+      const scheduleDarkFireflies = (delay = 4200) => {
+        clearTimeout(spawnTimer);
+        if (!isLampDark() || document.hidden) return;
+        spawnTimer = setTimeout(() => {
+          if (!isLampDark() || document.hidden) return;
+          for (let i = 0; i < MAX_FLIES; i++) {
+            setTimeout(() => {
+              spawnOneFirefly();
+              if (!flyRaf && flies.length) flyRaf = requestAnimationFrame(stepFireflies);
+            }, i * 650);
+          }
+        }, delay);
+      };
+
+      window.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        pointerX = e.clientX;
+        pointerY = e.clientY;
+        pointerActiveAt = Date.now();
+      }, { passive: true });
+
+      const lampObserver = new MutationObserver(() => {
+        if (isLampDark()) {
+          if (!flies.length) scheduleDarkFireflies(3400);
+        } else {
+          clearFireflies();
+        }
+      });
+      lampObserver.observe(document.body, { attributes: true, attributeFilter: ['data-lamp-level'] });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) clearFireflies();
+        else if (isLampDark()) scheduleDarkFireflies(3800);
+      });
+
+      if (isLampDark()) scheduleDarkFireflies(4200);
+    })();
+
+    // 20) 按 G 键切换零重力悬浮状态：所有文字、幻末、小猫、卡片与控件慢速柔和漂浮，再按 G 平滑恢复原位
+    (() => {
+      let isZeroGravity = false;
+      let gravWeight = 0;
+      let gravRaf = null;
+      let gravLastTs = 0;
+      let gravTime = 0;
+      let gravItems = [];
+
+      const collectGravityTargets = () => {
+        const specs = [
+          ['#brandLink', 'compact'],
+          ['.links a', 'compact'],
+          ['#catButton .cat-svg', 'cat'],
+          ['#eyebrowBadge', 'normal'],
+          ['#heroTitle', 'large'],
+          ['.hero-copy', 'normal'],
+          ['.hero-actions .button', 'normal'],
+          ['#portraitStage', 'portrait'],
+          ['#profile .section-title', 'large'],
+          ['.profile-facts', 'normal'],
+          ['#introLine', 'normal'],
+          ['#habits .section-title', 'large'],
+          ['#habits .card', 'large'],
+          ['#habits .card-number', 'sub'],
+          ['#habits .card p', 'sub'],
+          ['#lamp .lamp-panel', 'large'],
+          ['#lampButton', 'sub'],
+          ['#lampMessage', 'sub'],
+          ['#tickerLabel', 'compact'],
+          ['.ticker-window', 'compact'],
+          ['#copyrightText', 'compact'],
+          ['#footerSlogan', 'compact']
+        ];
+        const seen = new Set();
+        const list = [];
+        specs.forEach(([selector, kind]) => {
+          document.querySelectorAll(selector).forEach((el) => {
+            if (!el || seen.has(el)) return;
+            seen.add(el);
+            const isSub = kind === 'sub' || kind === 'compact';
+            const isCat = kind === 'cat';
+            const ax = isSub ? (6 + Math.random() * 8) : (14 + Math.random() * 14);
+            const ay = isSub ? (5 + Math.random() * 7) : (12 + Math.random() * 14);
+            const lift = isCat ? -10 : (isSub ? -(3 + Math.random() * 5) : -(8 + Math.random() * 10));
+            const ar = isCat ? (6 + Math.random() * 4) : (isSub ? (1.4 + Math.random() * 2.0) : (2.6 + Math.random() * 3.8));
+            list.push({
+              el,
+              kind,
+              ax,
+              ay,
+              lift,
+              ar,
+              fx: 0.20 + Math.random() * 0.18,
+              fy: 0.18 + Math.random() * 0.18,
+              fr: 0.16 + Math.random() * 0.16,
+              px: Math.random() * Math.PI * 2,
+              py: Math.random() * Math.PI * 2,
+              pr: Math.random() * Math.PI * 2
+            });
+          });
+        });
+        return list;
+      };
+
+      const clearGravityTransforms = () => {
+        gravItems.forEach((item) => {
+          if (item.kind === 'portrait' && portraitStage && portraitStage.classList.contains('is-dragging')) return;
+          item.el.style.transform = '';
+          item.el.style.willChange = '';
+        });
+        document.body.classList.remove('is-zero-gravity');
+      };
+
+      const stepZeroGravity = (now) => {
+        const dt = Math.min(0.05, Math.max(0.004, (now - gravLastTs) / 1000));
+        gravLastTs = now;
+        gravTime += dt;
+
+        if (isZeroGravity) {
+          gravWeight = Math.min(1, gravWeight + dt / 1.15);
+        } else {
+          gravWeight = Math.max(0, gravWeight - dt / 0.85);
+        }
+
+        const ease = gravWeight * gravWeight * (3 - 2 * gravWeight);
+        for (const item of gravItems) {
+          if (item.kind === 'portrait' && portraitStage && portraitStage.classList.contains('is-dragging')) continue;
+          if (item.kind === 'cat' && catButton && (catButton.classList.contains('is-floating') || catButton.classList.contains('is-sulky'))) continue;
+          const x = Math.sin(gravTime * item.fx + item.px) * item.ax * ease;
+          const y = (item.lift + Math.cos(gravTime * item.fy + item.py) * item.ay) * ease;
+          const rot = Math.sin(gravTime * item.fr + item.pr) * item.ar * ease;
+          item.el.style.willChange = 'transform';
+          item.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+        }
+
+        if (!isZeroGravity && gravWeight <= 0.001) {
+          clearGravityTransforms();
+          gravRaf = null;
+          return;
+        }
+        gravRaf = requestAnimationFrame(stepZeroGravity);
+      };
+
+      const toggleZeroGravity = () => {
+        if (!isZeroGravity) {
+          if (!gravItems.length) gravItems = collectGravityTargets();
+          isZeroGravity = true;
+          document.body.classList.add('is-zero-gravity');
+          unlockSecret('zero_gravity');
+          triggerCatZeroGravity(true);
+          triggerPortraitSpeech('头好晕@w@', window.innerWidth * 0.5, 110);
+          if (!gravRaf) {
+            gravLastTs = performance.now();
+            gravRaf = requestAnimationFrame(stepZeroGravity);
+          }
+        } else {
+          isZeroGravity = false;
+          if (!gravRaf) {
+            clearGravityTransforms();
+          }
+        }
+      };
+
+      window.addEventListener('keydown', (e) => {
+        if (isDossierOpen() || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.key.toLowerCase() === 'g') {
+          toggleZeroGravity();
         }
       });
     })();
