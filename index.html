@@ -13,7 +13,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link id="siteFavicon" rel="icon" type="image/png" href="assets/favicon.png" />
   <meta name="description" content="Tealido幻末：异常报告#103：该域名已被不明生物单方面宣布占领O.o" />
   <meta name="keywords" content="Tealido, 幻末, 一只幻末, Tealido幻末, 一只野生的幻末" />
   <meta name="google-site-verification" content="h_dfPwPyRQ5TXyLkgpBdhDA0U9S4u-fpW-q91pnFVY" />
@@ -125,9 +125,28 @@
     }
     body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: radial-gradient(circle at 85% 5%, #621783 0, transparent 27%), radial-gradient(circle at 7% 75%, #28134d 0, transparent 32%), linear-gradient(135deg, #08070c, #1b1025 56%, #0a080e); }
     body::after { content: ""; position: fixed; inset: 0; z-index: -1; opacity: .18; pointer-events: none; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 46px 46px; }
+    .lamp-ambient {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .65s ease;
+      background-image:
+        radial-gradient(#ffe878 1.25px, transparent 1.25px),
+        radial-gradient(circle at 50% 88%, rgba(255, 218, 72, .24) 0%, rgba(255, 196, 48, .10) 34%, transparent 70%),
+        radial-gradient(circle at 84% 12%, rgba(255, 232, 120, .16) 0%, transparent 44%),
+        radial-gradient(circle at 14% 28%, rgba(255, 212, 74, .11) 0%, transparent 46%);
+      background-size: 46px 46px, 100% 100%, 100% 100%, 100% 100%;
+    }
+    body[data-lamp-level="1"] .lamp-ambient { opacity: .18; }
+    body[data-lamp-level="2"] .lamp-ambient { opacity: .38; }
+    body[data-lamp-level="3"] .lamp-ambient { opacity: .64; }
+    body[data-lamp-level="4"] .lamp-ambient { opacity: .96; }
     a { color: inherit; text-decoration: none; }
     .wrap { width: min(1080px, calc(100% - 40px)); margin: auto; }
     header { position: sticky; top: 0; z-index: 5; background: rgba(8, 7, 12, .82); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(234, 195, 255, .2); }
+    header.has-dragging-cat { z-index: 25; }
     nav { height: 70px; display: flex; align-items: center; justify-content: space-between; }
     .brand-group { position: relative; display: flex; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; font-size: 19px; font-weight: 900; letter-spacing: .04em; color: var(--white); }
@@ -143,7 +162,10 @@
       cursor: pointer;
       touch-action: manipulation;
       flex: 0 0 auto;
+      transition: transform .5s cubic-bezier(.22, 1.32, .36, 1);
+      will-change: transform;
     }
+    .cat-button.is-dragging { z-index: 40; transition: none; cursor: grabbing; }
     .cat-button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
     .cat-svg {
       width: 36px;
@@ -151,9 +173,12 @@
       display: block;
       overflow: visible;
       pointer-events: none;
-      filter: drop-shadow(2px 2px 0 var(--purple-edge));
-      transition: transform .16s ease;
+      filter: drop-shadow(2px 2px 0 var(--purple-edge)) drop-shadow(0 0 0 rgba(255, 230, 105, 0));
+      transition: transform .16s ease, filter .65s ease;
     }
+    body[data-lamp-level="2"] .cat-svg { filter: drop-shadow(2px 2px 0 var(--purple-edge)) drop-shadow(0 0 5px rgba(255, 224, 90, .25)); }
+    body[data-lamp-level="3"] .cat-svg { filter: drop-shadow(2px 2px 0 var(--purple-edge)) drop-shadow(0 0 9px rgba(255, 232, 112, .46)); }
+    body[data-lamp-level="4"] .cat-svg { filter: drop-shadow(2px 2px 0 var(--purple-edge)) drop-shadow(0 0 14px rgba(255, 242, 140, .78)); }
     .cat-button:hover .cat-svg { transform: scale(1.07); }
     .cat-button.is-meowing .cat-svg { animation: catHop .34s ease; }
     .cat-eye { transform-box: fill-box; transform-origin: center; }
@@ -192,13 +217,20 @@
     /* 纯白字芯 + 紧贴黑边 + 紫红霓虹外环，彻底避免内描边黑点 */
     .headline { color: #fff; font-weight: 900; text-shadow: var(--stroke-headline); }
     .hero { min-height: calc(100vh - 70px); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 46px; padding: 76px 0 92px; }
-    .eyebrow { display: inline-block; background: var(--purple); color: #fff; padding: 3px 12px; font-family: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", var(--font-main); font-size: 15px; font-weight: 900; letter-spacing: .16em; font-variant-numeric: tabular-nums; border: 2px solid var(--black); box-shadow: 4px 4px 0 var(--black); text-shadow: -1px -1px 0 var(--black), 1px -1px 0 var(--black), -1px 1px 0 var(--black), 1px 1px 0 var(--black); }
+    .eyebrow { display: inline-block; background: var(--purple); color: #fff; padding: 3px 12px; font-family: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", var(--font-main); font-size: 15px; font-weight: 900; letter-spacing: .16em; font-variant-numeric: tabular-nums; border: 2px solid var(--black); box-shadow: 4px 4px 0 var(--black); text-shadow: -1px -1px 0 var(--black), 1px -1px 0 var(--black), -1px 1px 0 var(--black), 1px 1px 0 var(--black); transition: background-color .18s ease; }
+    .eyebrow.is-bumped { background: #ff1e7a; animation: badgeBump .36s ease; }
+    @keyframes badgeBump {
+      0%, 100% { transform: translate(0, 0) rotate(0); }
+      25% { transform: translate(-6px, -2px) rotate(-5deg); }
+      55% { transform: translate(4px, 1px) rotate(3deg); }
+      80% { transform: translate(-2px, 0) rotate(-1.5deg); }
+    }
     h1 { max-width: 620px; margin: 20px 0 24px; font-size: clamp(42px, 6.2vw, 74px); line-height: 1.15; letter-spacing: .01em; word-break: keep-all; }
     .hero-copy { color: var(--white); font-size: 20px; max-width: 560px; margin: 0; letter-spacing: .02em; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
     .button { display: inline-block; padding: 10px 18px; border: 2px solid #fff; color: #fff; font-weight: 900; font-size: 14px; box-shadow: 4px 4px 0 var(--black); transition: .18s ease; text-shadow: var(--stroke-compact); }
     .button.primary { background: var(--purple); border-color: var(--black); text-shadow: -1px -1px 0 var(--black), 1px -1px 0 var(--black), -1px 1px 0 var(--black), 1px 1px 0 var(--black); }
-    .button:hover { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--black); }
+    .button:hover, .button.is-squished { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--black); }
     .portrait { position: relative; min-height: 500px; display: grid; place-items: center; }
     .portrait::before, .portrait::after { content: ""; position: absolute; border: 2px solid var(--purple); transform: rotate(-14deg); }
     .portrait::before { width: 320px; height: 310px; background: rgba(92, 23, 131, .22); }
@@ -221,7 +253,11 @@
       70% { transform: rotate(-3deg) translateX(-4px); }
       88% { transform: rotate(1.5deg) translateX(2px); }
     }
-    .portrait img { position: relative; z-index: 1; width: min(440px, 82vw); height: 500px; object-fit: contain; object-position: center bottom; filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)); animation: float 5s ease-in-out infinite; user-select: none; -webkit-user-drag: none; }
+    .portrait img { position: relative; z-index: 1; width: min(440px, 82vw); height: 500px; object-fit: contain; object-position: center bottom; filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 0 rgba(255, 228, 102, 0)); transition: filter .65s ease; animation: float 5s ease-in-out infinite; user-select: none; -webkit-user-drag: none; touch-action: manipulation; }
+    body[data-lamp-level="1"] .portrait img { filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 6px rgba(255, 214, 72, .15)); }
+    body[data-lamp-level="2"] .portrait img { filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 12px rgba(255, 224, 90, .28)); }
+    body[data-lamp-level="3"] .portrait img { filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 19px rgba(255, 234, 114, .44)); }
+    body[data-lamp-level="4"] .portrait img { filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 28px rgba(255, 244, 146, .66)); }
     @keyframes float { 50% { transform: translateY(-10px) rotate(1deg); } }
     .portrait-bubble {
       position: absolute;
@@ -243,6 +279,62 @@
       78% { opacity: 1; transform: translateY(-8px) scale(1); }
       100% { opacity: 0; transform: translateY(-16px) scale(.97); }
     }
+    .drop-bubble {
+      position: fixed;
+      z-index: 30;
+      pointer-events: none;
+      white-space: nowrap;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: .03em;
+      color: #fff;
+      text-shadow: var(--stroke-body);
+      animation: dropBubble 1.4s ease-out forwards;
+    }
+    @keyframes dropBubble {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(.9); }
+      16% { opacity: 1; transform: translate(-50%, -8px) scale(1.04); }
+      78% { opacity: 1; transform: translate(-50%, -18px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -26px) scale(.97); }
+    }
+    .pixel-ripple {
+      position: fixed;
+      z-index: 2;
+      pointer-events: none;
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--purple);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .75), 3px 3px 0 rgba(0, 0, 0, .55);
+      transform: translate(-50%, -50%) scale(1);
+      animation: pixelRipple .52s ease-out forwards;
+    }
+    .pixel-ripple::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(255, 255, 255, .85);
+    }
+    @keyframes pixelRipple {
+      0% { opacity: .95; transform: translate(-50%, -50%) scale(.75); }
+      65% { opacity: .6; transform: translate(-50%, -50%) scale(3.6); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(4.6); }
+    }
+    .party-pixel {
+      position: fixed;
+      z-index: 50;
+      pointer-events: none;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, .65);
+      animation: partyFall var(--dur, 2s) cubic-bezier(.16, .68, .28, 1) forwards;
+    }
+    @keyframes partyFall {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(.6); }
+      10% { opacity: 1; transform: translate3d(calc(var(--dx) * .25), calc(var(--dy) * .25), 0) rotate(90deg) scale(1); }
+      80% { opacity: 1; }
+      100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot, 420deg)) scale(.85); }
+    }
+    .hero-face { display: inline; user-select: none; }
+    .hero-face.is-flashing { animation: secretFlash .22s ease-out; }
+    .hero-face:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     section { padding: 82px 0; scroll-margin-top: 76px; }
     .section-title { margin: 0 0 24px; font-size: 42px; letter-spacing: .01em; }
     .profile-facts { color: #fff; max-width: 760px; margin: 0 0 14px; font-size: 20px; line-height: 1.75; letter-spacing: .02em; }
@@ -269,11 +361,31 @@
       100% { opacity: 1; }
     }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
-    .card { min-height: 175px; padding: 22px; background: var(--panel); border: 1px solid rgba(234, 195, 255, .2); box-shadow: 6px 6px 0 rgba(0, 0, 0, .42); }
+    .card { position: relative; min-height: 175px; padding: 22px; background: var(--panel); border: 1px solid rgba(234, 195, 255, .2); box-shadow: 6px 6px 0 rgba(0, 0, 0, .42), 0 0 0 rgba(255, 224, 96, 0); transition: border-color .65s ease, box-shadow .65s ease; }
+    body[data-lamp-level="3"] .card { border-color: rgba(255, 228, 130, .28); box-shadow: 6px 6px 0 rgba(0, 0, 0, .42), 0 0 16px rgba(255, 218, 76, .10); }
+    body[data-lamp-level="4"] .card { border-color: rgba(255, 236, 148, .44); box-shadow: 6px 6px 0 rgba(0, 0, 0, .42), 0 0 24px rgba(255, 228, 96, .20); }
+    .corner-eyes {
+      position: absolute;
+      right: 16px;
+      bottom: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      color: rgba(242, 214, 255, .82);
+      opacity: 0;
+      transform: translateY(4px);
+      pointer-events: none;
+      user-select: none;
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .card.is-peeking .corner-eyes { opacity: .82; transform: translateY(0); }
     .card-number { color: var(--purple); font-size: 13px; font-weight: 900; letter-spacing: .04em; text-shadow: -1px -1px 0 var(--black), 1px -1px 0 var(--black), -1px 1px 0 var(--black), 1px 1px 0 var(--black); }
     .card h3 { margin: 11px 0 7px; font-size: 24px; }
     .card p { margin: 8px 0 0; color: var(--white); font-size: 17px; letter-spacing: .02em; }
-    .lamp-panel { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 16px; padding: 12px 18px; background: linear-gradient(135deg, #551678, #241035); border: 2px solid var(--black); box-shadow: 5px 5px 0 var(--purple); }
+    .lamp-panel { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 16px; padding: 12px 18px; background: linear-gradient(135deg, #551678, #241035); border: 2px solid var(--black); box-shadow: 5px 5px 0 var(--purple), 0 0 0 rgba(255, 220, 72, 0); transition: box-shadow .65s ease; }
+    body[data-lamp-level="2"] .lamp-panel { box-shadow: 5px 5px 0 var(--purple), 0 0 14px rgba(255, 214, 62, .14); }
+    body[data-lamp-level="3"] .lamp-panel { box-shadow: 5px 5px 0 var(--purple), 0 0 24px rgba(255, 224, 82, .26); }
+    body[data-lamp-level="4"] .lamp-panel { box-shadow: 5px 5px 0 var(--purple), 0 0 38px rgba(255, 236, 118, .44); }
     .lamp-button { width: 92px; height: 92px; display: grid; place-items: center; cursor: pointer; border: 0; background: transparent; padding: 0; touch-action: manipulation; }
     .lamp-button:focus-visible { outline: 3px solid #fff; outline-offset: 8px; }
     .pixel-lamp { width: 82px; height: 82px; image-rendering: pixelated; overflow: visible; transition: filter .6s ease, transform .18s ease; }
@@ -356,6 +468,207 @@
     .ticker-item { height: 66px; display: flex; align-items: center; padding-left: calc(1em + 10px); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .03em; white-space: normal; }
     footer { padding: 30px 0 50px; color: var(--muted); font-size: 13px; text-shadow: var(--stroke-compact); }
     .footer-row { display: flex; justify-content: space-between; gap: 16px; }
+    .print-secret { display: none; }
+    .dossier-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(6, 4, 12, .78);
+      backdrop-filter: blur(8px);
+    }
+    .dossier-backdrop[hidden] { display: none; }
+    .dossier-modal {
+      width: min(640px, 100%);
+      max-height: min(84vh, 740px);
+      display: flex;
+      flex-direction: column;
+      background: #130b1f;
+      color: #f4ebff;
+      border: 2px solid var(--purple);
+      box-shadow: 8px 8px 0 var(--black), 0 0 36px rgba(209, 0, 255, .28);
+      text-shadow: none;
+      animation: dossierIn .2s ease-out;
+    }
+    @keyframes dossierIn {
+      from { opacity: 0; transform: translateY(10px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .dossier-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, #2d0d47, #160c24);
+      border-bottom: 2px solid rgba(209, 0, 255, .45);
+    }
+    .dossier-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .dossier-id {
+      flex: 0 0 auto;
+      padding: 2px 8px;
+      background: var(--purple);
+      color: #fff;
+      font-family: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", var(--font-main);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      border: 1.5px solid var(--black);
+      box-shadow: 2px 2px 0 var(--black);
+    }
+    .dossier-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: .04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dossier-close {
+      flex: 0 0 auto;
+      width: 32px;
+      height: 32px;
+      border: 1.5px solid rgba(240, 210, 255, .45);
+      background: rgba(12, 8, 20, .85);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 2px 2px 0 var(--black);
+      transition: .14s ease;
+    }
+    .dossier-close:hover { background: var(--purple); border-color: var(--black); }
+    .dossier-panel {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .dossier-progress-wrap {
+      padding: 14px 18px 12px;
+      border-bottom: 1px solid rgba(234, 195, 255, .14);
+    }
+    .dossier-progress-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: #e4cffb;
+      margin-bottom: 8px;
+    }
+    .dossier-progress-count {
+      font-family: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", var(--font-main);
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .dossier-bar {
+      height: 10px;
+      background: rgba(255, 255, 255, .08);
+      border: 1.5px solid var(--black);
+      box-shadow: inset 0 0 0 1px rgba(234, 195, 255, .16);
+      overflow: hidden;
+    }
+    .dossier-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #9a2eff, #d100ff, #ffe156);
+      transition: width .35s ease;
+    }
+    .dossier-complete-banner {
+      margin-top: 10px;
+      padding: 7px 11px;
+      background: rgba(255, 225, 56, .14);
+      border: 1px solid rgba(255, 225, 56, .55);
+      color: #fff3a1;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .dossier-complete-banner[hidden] { display: none; }
+    .dossier-list {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 12px 18px;
+      display: grid;
+      gap: 8px;
+    }
+    .dossier-item {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 9px 12px;
+      background: rgba(255, 255, 255, .03);
+      border: 1px solid rgba(234, 195, 255, .12);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .dossier-item.is-unlocked {
+      background: rgba(209, 0, 255, .11);
+      border-color: rgba(209, 0, 255, .45);
+    }
+    .dossier-mark {
+      font-family: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", var(--font-main);
+      font-weight: 900;
+      font-size: 13px;
+      color: #8f77ab;
+    }
+    .dossier-item.is-unlocked .dossier-mark { color: #ffeb70; }
+    .dossier-item-title { font-weight: 800; color: #b9a4d2; }
+    .dossier-item.is-unlocked .dossier-item-title { color: #fff; }
+    .dossier-item-hint { font-size: 12px; color: #9c84b8; margin-top: 2px; font-weight: 600; }
+    .dossier-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 18px;
+      background: rgba(9, 6, 15, .94);
+      border-top: 1px solid rgba(234, 195, 255, .16);
+      font-size: 12px;
+      color: #aa92c7;
+    }
+    .dossier-reset {
+      padding: 5px 11px;
+      border: 1px solid rgba(255, 130, 175, .45);
+      background: transparent;
+      color: #ffb0cb;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dossier-reset:hover { background: rgba(255, 50, 120, .2); color: #fff; }
+    @media print {
+      .lamp-ambient, .dossier-backdrop { display: none !important; }
+      .print-secret {
+        display: block;
+        margin: 18px 0 0;
+        padding: 12px 16px;
+        border: 2px dashed #6b00b8;
+        background: #fff;
+        color: #111;
+        font-family: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", var(--font-main);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: .03em;
+        text-shadow: none;
+        break-inside: avoid;
+      }
+    }
     @media (max-width: 900px) {
       .hero { grid-template-columns: 1fr; padding: 55px 0 70px; gap: 36px; }
       .portrait { order: -1; min-height: 380px; }
@@ -407,10 +720,15 @@
       .ticker-item { height: 98px; font-size: 15px; }
       .footer-row { display: block; }
       .footer-row span { display: block; margin-top: 8px; }
+      .drop-bubble { max-width: calc(100vw - 28px); white-space: normal; text-align: center; }
+      .dossier-head { padding: 12px 14px; }
+      .dossier-progress-wrap, .dossier-list { padding-left: 14px; padding-right: 14px; }
+      .dossier-foot { flex-direction: column; align-items: flex-start; padding: 10px 14px; }
     }
   </style>
 </head>
 <body>
+  <div class="lamp-ambient" aria-hidden="true"></div>
   <header><div class="wrap"><nav>
     <div class="brand-group" id="brandGroup">
       <button type="button" id="catButton" class="cat-button" aria-label="点一下小猫咪">
@@ -462,18 +780,18 @@
   <main id="top">
     <div class="wrap hero">
       <div>
-        <div class="eyebrow">T-01-03</div>
+        <div class="eyebrow" id="eyebrowBadge">T-01-03</div>
         <h1 class="headline">Tealido幻末</h1>
-        <p class="hero-copy">异常报告#103：该域名已被不明生物单方面宣布占领O.o</p>
+        <p class="hero-copy">异常报告#103：该域名已被不明生物单方面宣布占领<span id="heroFace" class="hero-face" role="button" tabindex="0" aria-label="点一下换表情">O.o</span></p>
         <div class="hero-actions"><a class="button primary" href="#profile">幻末图鉴</a><a class="button" href="#habits">生活习性</a></div>
       </div>
       <div class="portrait" id="portraitBox" aria-label="Tealido幻末像素图"><div class="portrait-stage" id="portraitStage"><img id="heroPortrait" src="assets/tealido-normal.png" alt="Tealido幻末像素头像" /></div></div>
     </div>
     <section id="profile"><div class="wrap"><h2 class="headline section-title">幻末图鉴</h2><p class="profile-facts">喜欢的天气：？？？<br />尾巴长度：<button type="button" id="secretTail" class="secret-tag" data-secret="似乎会受到外界观测的影响(0_x)" aria-live="polite">数据异常</button><br />喜欢的冰淇淋口味：<button type="button" id="secretFlavor" class="secret-tag" data-secret="反正不是冰箱里的串味冰淇淋" aria-live="polite">机密</button></p><p id="introLine" class="intro-line">由于幻末极为神秘，图鉴暂未更新。</p></div></section>
     <section id="habits"><div class="wrap"><h2 class="headline section-title">幻末的生活习性</h2><div class="grid">
-      <article class="card"><div class="card-number">栖息地</div><p>常出没于没人的角落</p></article>
+      <article class="card" id="cornerCard"><div class="card-number">栖息地</div><p>常出没于没人的角落</p><span class="corner-eyes" aria-hidden="true">O.o</span></article>
       <article class="card"><div class="card-number">出没时间</div><p>多于夜晚进行活动（肯定不是因为睡不着TwT</p></article>
-      <article class="card"><div class="card-number">饮食习惯</div><p>最喜欢的食物是…冰淇淋！</p></article>
+      <article class="card" id="dietCard"><div class="card-number">饮食习惯</div><p>最喜欢的食物是…冰淇淋！</p></article>
     </div></div></section>
     <section id="lamp"><div class="wrap"><div class="lamp-panel"><button class="lamp-button" id="lampButton" type="button" aria-label="点击让小灯泡变亮"><svg id="pixelLamp" class="pixel-lamp" data-level="0" viewBox="0 0 16 16" role="img" aria-label="可点击的像素灯泡"><g shape-rendering="crispEdges">
       <!-- 保持原始 16x16 无描边像素造型，按顶/上/中/下分区控制亮度层次 -->
@@ -491,7 +809,7 @@
   </main>
   <div class="ticker" aria-label="循环播放的底部文本">
     <div class="wrap ticker-inner">
-      <div class="ticker-label">幻末资讯</div>
+      <div class="ticker-label" id="tickerLabel">幻末资讯</div>
       <div class="ticker-window"><div id="tickerTrack" class="ticker-track">
         <div class="ticker-item">一只野生的幻末出没中</div>
         <div class="ticker-item">幻末，本质上是宇宙中最神秘的高智慧产物，但是吃起来是苹果味的！</div>
@@ -507,8 +825,112 @@
       </div></div>
     </div>
   </div>
-  <footer><div class="wrap footer-row"><span id="copyrightText">© 2026 Tealido幻末</span><span id="footerSlogan" class="footer-slogan" aria-live="polite">幻末酱赛高！</span></div></footer>
+  <footer><div class="wrap"><div class="footer-row"><span id="copyrightText">© 2026 Tealido幻末</span><span id="footerSlogan" class="footer-slogan" aria-live="polite">幻末酱赛高！</span></div><p class="print-secret" id="printSecret">[T-01-03 纸质副本] 警告：请勿把幻末打印出来折纸飞机，也不要塞进冰箱O.o</p></div></footer>
+  <div class="dossier-backdrop" id="dossierBackdrop" hidden role="dialog" aria-modal="true" aria-labelledby="dossierTitle">
+    <div class="dossier-modal">
+      <div class="dossier-head">
+        <div class="dossier-brand">
+          <span class="dossier-id">T-01-03</span>
+          <h2 class="dossier-title" id="dossierTitle">异常收集档案</h2>
+        </div>
+        <button type="button" class="dossier-close" id="dossierClose" aria-label="关闭窗口">✕</button>
+      </div>
+      <div class="dossier-panel" id="dossierPanelArchive">
+        <div class="dossier-progress-wrap">
+          <div class="dossier-progress-row">
+            <span>隐藏异常发现进度</span>
+            <span class="dossier-progress-count" id="dossierCount">0 / 39</span>
+          </div>
+          <div class="dossier-bar"><div class="dossier-bar-fill" id="dossierBarFill"></div></div>
+          <div class="dossier-complete-banner" id="dossierCompleteBanner" hidden>★ 全收集达成：你已经比幻末本人还了解这个网站了O.o</div>
+        </div>
+        <div class="dossier-list" id="dossierList"></div>
+        <div class="dossier-foot">
+          <span>进度仅存本地浏览器 · 控制台也可输入 archive() 打开</span>
+          <button type="button" class="dossier-reset" id="dossierReset">重置记录</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <script>
+    // 隐藏彩蛋收集记录（仅供 F12 控制台 secrets() 查看，页面表面零痕迹）
+    const SECRET_CATALOG = [
+      ['cat_poke', '戳一戳小猫', '左上角那只小猫好像不只是普通图标'],
+      ['cat_grumpy', '连戳小猫 10 下', '连续一直戳左上角小猫会发生什么？'],
+      ['portrait_poke', '戳一戳幻末立绘', '点一下首页右侧的幻末试试'],
+      ['portrait_dizzy', '把幻末晃晕', '鼠标左键按住幻末立绘，然后快速左右晃动'],
+      ['portrait_edge', '试图拽出网页', '按住幻末立绘一直往浏览器窗口边缘外面拽'],
+      ['badge_bump', '撞飞编号牌', '拖着幻末往紫色编号牌 T-01-03 上撞过去'],
+      ['cat_badge', '小猫拍歪编号牌', '拖着左上角小猫去撞紫色编号牌 T-01-03'],
+      ['cat_cuddle', '幻末和小猫贴贴', '把幻末拖到左上角小猫那里，或者把小猫拖到幻末身上'],
+      ['cat_lamp', '小猫拍亮小灯泡', '滑到灯泡处，把顶栏小猫拖下来拍一下像素灯泡'],
+      ['cat_corner', '小猫闯进没人的角落', '滑到生活习性处，把顶栏小猫拖进“没人的角落”卡片'],
+      ['cat_diet', '小猫偷闻冰淇淋卡片', '滑到生活习性处，把顶栏小猫拖到“饮食习惯”卡片上'],
+      ['cat_dig', '小猫刨出图鉴机密', '滑到幻末图鉴处，把顶栏小猫拖到“数据异常”或“机密”上'],
+      ['cat_edge', '小猫扒住网页边框', '按住左上角小猫一直往浏览器窗口边缘外面拽'],
+      ['cat_dizzy', '把小猫晃晕', '鼠标左键拎起左上角小猫，快速左右猛甩'],
+      ['cat_hotkey', '键盘一键吸猫', '在网页任意处直接按一下键盘字母 M'],
+      ['cat_walk', '召唤小猫出来巡逻', '在 F12 控制台试试输入 walk()'],
+      ['portrait_hold', '悬空拎太久抗议', '左键按住幻末立绘拖离原位，悬空拎着 4 秒以上不松手'],
+      ['button_squish', '用幻末踩扁按钮', '拖着幻末立绘扫过首屏那两个按钮'],
+      ['stay_3min', '陪伴发呆满三分钟', '在页面里陪幻末安静待满 3 分钟'],
+      ['portrait_save', '右键另存为抓包', '对着幻末立绘点一下鼠标右键'],
+      ['file_drop', '拖文件投喂', '从桌面随便拖一个文件进网页里松手'],
+      ['tail_hover', '观测尾巴长度', '把鼠标轻轻滑过图鉴里的“数据异常”'],
+      ['flavor_hover', '偷看机密口味', '把鼠标轻轻滑过图鉴里的“机密”'],
+      ['select_all', '全选翻出隐藏句', '试试按 Ctrl+A / Cmd+A 全选整个页面'],
+      ['copy_tax', '复制文字交版权费', '选中网页里的任意文字按 Ctrl+C / Cmd+C 复制'],
+      ['print_secret', '打印预览纸质副本', '试试按 Ctrl+P / Cmd+P 打开浏览器打印预览'],
+      ['lamp_loop', '把太阳点到第二轮', '把小灯泡反复点亮一整轮后再点一轮'],
+      ['ticker_bonus', '刷满一圈幻末资讯', '紫色“幻末资讯”标签其实可以点，试试点满一圈'],
+      ['url_hash', '网址后缀暗门', '在网址末尾手动加上 #icecream、#103 或任意 #xxx'],
+      ['double_esc', '连按两下 Esc', '快速连按两下键盘左上角的 Esc'],
+      ['bg_ripple', '双击星空点阵', '在网页空白的暗色背景上双击一下'],
+      ['footer_tricks', '页脚第四面墙吐槽', '滚到底继续滚 / 挤压窗口 / 缩放 / Ctrl+S / Ctrl+F'],
+      ['console_cmd', '控制台隐藏指令', '在 F12 控制台试试输入 feed() 或 observe()'],
+      ['console_party', '控制台像素礼花', '在 F12 控制台试试输入 party()'],
+      ['corner_eyes', '没人的角落里的视线', '把鼠标停在“常出没于没人的角落”卡片上静静等 2 秒'],
+      ['hero_face', '副标题颜文字变脸', '点一下副标题末尾那个 O.o'],
+      ['top_bump', '顶部撞天花板', '已经在页面最顶部时，试着继续往上猛滚轮 3 下'],
+      ['tab_peek', '切走标签页偷窥', '切去别的标签页再切回来，或者静止发呆 30 秒'],
+      ['dossier_open', '翻开异常收集档案', '连续点左下角版权信息 5 下，或在控制台输入 archive()']
+    ];
+    const SECRET_STORE_KEY = 'tealido_secrets_v1';
+    const unlockedSecrets = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(SECRET_STORE_KEY) || '[]');
+      if (Array.isArray(saved)) saved.forEach((id) => unlockedSecrets.add(id));
+    } catch (_) {}
+    const unlockSecret = (id) => {
+      if (unlockedSecrets.has(id)) return;
+      unlockedSecrets.add(id);
+      try { localStorage.setItem(SECRET_STORE_KEY, JSON.stringify(Array.from(unlockedSecrets))); } catch (_) {}
+      onSecretsUpdated();
+    };
+    let onSecretsUpdated = () => {};
+    let isDossierOpen = () => false;
+    let triggerCatCuddle = () => {};
+    let triggerPortraitCuddle = () => {};
+    let triggerCornerPeek = () => {};
+    let revealAllSecretTags = () => {};
+    let startCatWalk = () => false;
+
+    const eyebrowBadge = document.getElementById('eyebrowBadge');
+    const DEFAULT_BADGE_TEXT = eyebrowBadge ? eyebrowBadge.textContent : 'T-01-03';
+    let badgeResetTimer = null;
+    const bumpEyebrowBadge = (text) => {
+      if (!eyebrowBadge) return;
+      eyebrowBadge.classList.remove('is-bumped');
+      void eyebrowBadge.offsetWidth;
+      eyebrowBadge.textContent = text;
+      eyebrowBadge.classList.add('is-bumped');
+      clearTimeout(badgeResetTimer);
+      badgeResetTimer = setTimeout(() => {
+        eyebrowBadge.classList.remove('is-bumped');
+        eyebrowBadge.textContent = DEFAULT_BADGE_TEXT;
+      }, 1400);
+    };
+
     // 左上角小猫咪：点一下会抖抖耳朵、冒出“喵~”并轻柔叫一声。
     const catButton = document.getElementById('catButton');
     const brandGroup = document.getElementById('brandGroup');
@@ -656,32 +1078,341 @@
       let lastPokeAt = 0;
       const GRUMPY_AFTER = 10;
 
-      catButton.addEventListener('click', () => {
-        const nowMs = Date.now();
-        pokeStreak = (nowMs - lastPokeAt <= 1500) ? pokeStreak + 1 : 1;
-        lastPokeAt = nowMs;
-        const grumpy = pokeStreak >= GRUMPY_AFTER;
-
+      const showCatMeow = (text) => {
         catButton.classList.remove('is-meowing');
         void catButton.offsetWidth;
         catButton.classList.add('is-meowing');
         clearTimeout(catAnimTimer);
         catAnimTimer = setTimeout(() => catButton.classList.remove('is-meowing'), 360);
 
-        brandGroup.querySelectorAll('.cat-meow-bubble').forEach((el) => el.remove());
+        catButton.querySelectorAll('.cat-meow-bubble').forEach((el) => el.remove());
         const bubble = document.createElement('span');
         bubble.className = 'cat-meow-bubble';
-        if (grumpy) {
-          bubble.textContent = '别戳了喵！';
-        } else {
-          bubble.textContent = meowWords[meowCount % meowWords.length];
-          meowCount += 1;
+        bubble.textContent = text;
+        const catRect = catButton.getBoundingClientRect();
+        if (catRect.bottom > window.innerHeight - 64) {
+          bubble.style.top = '-28px';
         }
-        brandGroup.appendChild(bubble);
+        if (catRect.left > window.innerWidth - 220) {
+          bubble.style.left = 'auto';
+          bubble.style.right = '6px';
+        }
+        catButton.appendChild(bubble);
         setTimeout(() => bubble.remove(), 1180);
 
         playMeow();
+      };
+
+      triggerCatCuddle = () => showCatMeow('喵~');
+
+      // 左上角小猫支持左键长按拖动：可以一路拖到幻末像素立绘身上贴贴，松手弹性回顶栏
+      const siteHeader = document.querySelector('header');
+      let catPointerId = null;
+      let catStartX = 0;
+      let catStartY = 0;
+      let catPrevX = 0;
+      let isCatDragging = false;
+      let suppressCatClick = false;
+      let catDragBounds = { minDx: -60, maxDx: 900, minDy: -10, maxDy: 600 };
+      let hitPortraitActive = false;
+      let catPortraitCooldownUntil = 0;
+      let hitLampActive = false;
+      let catLampCooldownUntil = 0;
+      let hitCatBadgeActive = false;
+      let catBadgeCooldownUntil = 0;
+      let hitCatCornerActive = false;
+      let catCornerCooldownUntil = 0;
+      let hitCatDietActive = false;
+      let catDietCooldownUntil = 0;
+      let hitCatSecretActive = false;
+      let catSecretCooldownUntil = 0;
+      let catEdgeCooldownUntil = 0;
+      let isCatWalking = false;
+      let catShakePrevX = 0;
+      let catDragDirX = 0;
+      let catShakeFlips = 0;
+      let catLastFlipAt = 0;
+      let catDizzyCooldownUntil = 0;
+
+      catButton.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0 || isCatWalking) return;
+        e.preventDefault();
+        catPointerId = e.pointerId;
+        catStartX = e.clientX;
+        catStartY = e.clientY;
+        catPrevX = e.clientX;
+        catShakePrevX = e.clientX;
+        isCatDragging = false;
+        hitPortraitActive = false;
+        hitLampActive = false;
+        hitCatBadgeActive = false;
+        hitCatCornerActive = false;
+        hitCatDietActive = false;
+        hitCatSecretActive = false;
+        catDragDirX = 0;
+        catShakeFlips = 0;
+        catLastFlipAt = Date.now();
+        const rect = catButton.getBoundingClientRect();
+        catDragBounds = {
+          minDx: -(rect.left - 8),
+          maxDx: window.innerWidth - rect.right - 8,
+          minDy: -(rect.top - 8),
+          maxDy: window.innerHeight - rect.bottom - 8
+        };
+        try { catButton.setPointerCapture(catPointerId); } catch (_) {}
       });
+
+      catButton.addEventListener('pointermove', (e) => {
+        if (catPointerId === null || e.pointerId !== catPointerId) return;
+        const dx = e.clientX - catStartX;
+        const dy = e.clientY - catStartY;
+        if (!isCatDragging && Math.hypot(dx, dy) >= 6) {
+          isCatDragging = true;
+          suppressCatClick = true;
+          catButton.classList.add('is-dragging');
+          if (siteHeader) siteHeader.classList.add('has-dragging-cat');
+        }
+        if (!isCatDragging) return;
+
+        const clampedX = Math.max(catDragBounds.minDx, Math.min(catDragBounds.maxDx, dx));
+        const clampedY = Math.max(catDragBounds.minDy, Math.min(catDragBounds.maxDy, dy));
+        const stepX = e.clientX - catPrevX;
+        catPrevX = e.clientX;
+        const tilt = Math.max(-18, Math.min(18, stepX * 0.45));
+        catButton.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0) rotate(${tilt.toFixed(1)}deg)`;
+
+        const cRect = catButton.getBoundingClientRect();
+        const nowMove = Date.now();
+        const overlaps = (el) => {
+          if (!el) return false;
+          const r = el.getBoundingClientRect();
+          if (r.bottom <= 0 || r.top >= window.innerHeight) return false;
+          return !(cRect.right < r.left || cRect.left > r.right || cRect.bottom < r.top || cRect.top > r.bottom);
+        };
+
+        // 1) 拖小猫找幻末贴贴
+        const portraitEl = document.getElementById('heroPortrait');
+        const hitPortrait = overlaps(portraitEl);
+        if (hitPortrait && !hitPortraitActive && nowMove > catPortraitCooldownUntil) {
+          hitPortraitActive = true;
+          catPortraitCooldownUntil = nowMove + 2000;
+          showCatMeow('喵~');
+          triggerPortraitCuddle();
+          unlockSecret('cat_cuddle');
+        } else if (!hitPortrait) {
+          hitPortraitActive = false;
+        }
+
+        // 2) 拖小猫撞 T-01-03 编号牌 -> 猫猫警告！
+        const hitBadge = overlaps(eyebrowBadge);
+        if (hitBadge && !hitCatBadgeActive && nowMove > catBadgeCooldownUntil) {
+          hitCatBadgeActive = true;
+          catBadgeCooldownUntil = nowMove + 1800;
+          bumpEyebrowBadge('猫猫警告！');
+          showCatMeow('喵！');
+          unlockSecret('cat_badge');
+        } else if (!hitBadge) {
+          hitCatBadgeActive = false;
+        }
+
+        // 3) 拖小猫一爪子拍亮像素灯泡
+        const lampBtnEl = document.getElementById('lampButton');
+        const hitLamp = overlaps(lampBtnEl);
+        if (hitLamp && !hitLampActive && nowMove > catLampCooldownUntil) {
+          hitLampActive = true;
+          catLampCooldownUntil = nowMove + 900;
+          lampBtnEl.click();
+          showCatMeow('喵~');
+          unlockSecret('cat_lamp');
+        } else if (!hitLamp) {
+          hitLampActive = false;
+        }
+
+        // 4) 拖小猫钻进“没人的角落”卡片 -> 惊出 O.o
+        const cornerEl = document.getElementById('cornerCard');
+        const hitCorner = overlaps(cornerEl);
+        if (hitCorner && !hitCatCornerActive && nowMove > catCornerCooldownUntil) {
+          hitCatCornerActive = true;
+          catCornerCooldownUntil = nowMove + 2200;
+          triggerCornerPeek();
+          showCatMeow('这里已经有人占坑了喵O.o');
+          unlockSecret('cat_corner');
+          unlockSecret('corner_eyes');
+        } else if (!hitCorner) {
+          hitCatCornerActive = false;
+        }
+
+        // 5) 拖小猫去闻“饮食习惯”冰淇淋卡片
+        const dietEl = document.getElementById('dietCard');
+        const hitDiet = overlaps(dietEl);
+        if (hitDiet && !hitCatDietActive && nowMove > catDietCooldownUntil) {
+          hitCatDietActive = true;
+          catDietCooldownUntil = nowMove + 2200;
+          showCatMeow('猫不能吃冰的喵…只能闻闻TwT');
+          unlockSecret('cat_diet');
+        } else if (!hitDiet) {
+          hitCatDietActive = false;
+        }
+
+        // 6) 拖小猫去刨“幻末图鉴”里的数据异常 / 机密
+        const secretTailEl = document.getElementById('secretTail');
+        const secretFlavorEl = document.getElementById('secretFlavor');
+        const hitSecretTag = overlaps(secretTailEl) || overlaps(secretFlavorEl);
+        if (hitSecretTag && !hitCatSecretActive && nowMove > catSecretCooldownUntil) {
+          hitCatSecretActive = true;
+          catSecretCooldownUntil = nowMove + 2400;
+          revealAllSecretTags();
+          showCatMeow('帮主人刨出来啦喵！');
+          unlockSecret('cat_dig');
+          unlockSecret('tail_hover');
+          unlockSecret('flavor_hover');
+        } else if (!hitSecretTag) {
+          hitCatSecretActive = false;
+        }
+
+        // 7) 往浏览器边缘外面猛拽小猫 -> 爪子勾住边框了喵！
+        const hitCatEdge = dx < catDragBounds.minDx - 12
+          || dx > catDragBounds.maxDx + 12
+          || dy < catDragBounds.minDy - 12
+          || dy > catDragBounds.maxDy + 12
+          || e.clientX <= 3
+          || e.clientX >= window.innerWidth - 3
+          || e.clientY <= 3
+          || e.clientY >= window.innerHeight - 3;
+        if (hitCatEdge && nowMove > catEdgeCooldownUntil && nowMove > catDizzyCooldownUntil) {
+          catEdgeCooldownUntil = nowMove + 2200;
+          showCatMeow('爪子勾住边框了喵！');
+          unlockSecret('cat_edge');
+        }
+
+        // 8) 拎着小猫疯狂左右猛甩 -> 猫要转晕了喵@_@
+        const shakeStepX = e.clientX - catShakePrevX;
+        if (Math.abs(shakeStepX) >= 18) {
+          const dir = shakeStepX > 0 ? 1 : -1;
+          catShakePrevX = e.clientX;
+          if (nowMove - catLastFlipAt > 420) {
+            catShakeFlips = 0;
+            catDragDirX = 0;
+          }
+          if (catDragDirX !== 0 && dir !== catDragDirX) {
+            catShakeFlips += 1;
+            catLastFlipAt = nowMove;
+            if (catShakeFlips >= 3 && nowMove > catDizzyCooldownUntil) {
+              catShakeFlips = 0;
+              catDragDirX = 0;
+              catDizzyCooldownUntil = nowMove + 2000;
+              showCatMeow('猫要转晕了喵@_@');
+              unlockSecret('cat_dizzy');
+            }
+          } else if (catDragDirX === 0) {
+            catLastFlipAt = nowMove;
+          }
+          catDragDirX = dir;
+        }
+      });
+
+      const endCatDrag = (e) => {
+        if (catPointerId === null || (e && e.pointerId !== catPointerId)) return;
+        try { catButton.releasePointerCapture(catPointerId); } catch (_) {}
+        catPointerId = null;
+        if (isCatDragging) {
+          isCatDragging = false;
+          catButton.classList.remove('is-dragging');
+          catButton.style.transform = '';
+          if (siteHeader) setTimeout(() => { if (!isCatDragging) siteHeader.classList.remove('has-dragging-cat'); }, 520);
+          setTimeout(() => { suppressCatClick = false; }, 60);
+        }
+      };
+
+      catButton.addEventListener('pointerup', endCatDrag);
+      catButton.addEventListener('pointercancel', endCatDrag);
+
+      catButton.addEventListener('click', () => {
+        if (suppressCatClick || isCatWalking) return;
+        const nowMs = Date.now();
+        pokeStreak = (nowMs - lastPokeAt <= 1500) ? pokeStreak + 1 : 1;
+        lastPokeAt = nowMs;
+        const grumpy = pokeStreak >= GRUMPY_AFTER;
+        unlockSecret('cat_poke');
+        if (grumpy) {
+          unlockSecret('cat_grumpy');
+          showCatMeow('别戳了喵！');
+        } else {
+          const text = meowWords[meowCount % meowWords.length];
+          meowCount += 1;
+          showCatMeow(text);
+        }
+      });
+
+      // 键盘快捷键 M：一键远程吸猫
+      window.addEventListener('keydown', (e) => {
+        if (isDossierOpen()) return;
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.key.toLowerCase() === 'm') {
+          const text = meowWords[meowCount % meowWords.length];
+          meowCount += 1;
+          showCatMeow(text);
+          unlockSecret('cat_poke');
+          unlockSecret('cat_hotkey');
+        }
+      });
+
+      // F12 walk() 放小猫巡逻动画：跳下顶栏 → 沿底部一蹦一蹦散步 → 中途叫一声 → 走完弹回原位
+      startCatWalk = () => {
+        if (isCatWalking || isCatDragging) return false;
+        isCatWalking = true;
+        catButton.classList.add('is-dragging');
+        if (siteHeader) siteHeader.classList.add('has-dragging-cat');
+        const r = catButton.getBoundingClientRect();
+        const xLeft = -(r.left - 24);
+        const xRight = window.innerWidth - r.right - 28;
+        const xMid = (xLeft + xRight) * 0.5;
+        const yFloor = Math.max(80, window.innerHeight - r.bottom - 14);
+        const t0 = performance.now();
+        let meowedMid = false;
+
+        const step = (now) => {
+          const t = (now - t0) / 1000;
+          if (t < 0.65) {
+            const k = t / 0.65;
+            const ease = 1 - Math.pow(1 - k, 3);
+            const x = xLeft * ease;
+            const y = yFloor * ease - Math.sin(k * Math.PI) * 32;
+            const rot = -10 * Math.sin(k * Math.PI);
+            catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+          } else if (t < 2.55) {
+            const k = (t - 0.65) / 1.9;
+            const x = xLeft + (xMid - xLeft) * k;
+            const hop = Math.abs(Math.sin(k * Math.PI * 8)) * 10;
+            const rot = Math.sin(k * Math.PI * 8) * 7;
+            catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${(yFloor - hop).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+          } else if (t < 3.25) {
+            if (!meowedMid) {
+              meowedMid = true;
+              showCatMeow('喵~');
+            }
+            catButton.style.transform = `translate3d(${xMid.toFixed(1)}px, ${yFloor.toFixed(1)}px, 0) rotate(0deg)`;
+          } else if (t < 4.95) {
+            const k = (t - 3.25) / 1.7;
+            const x = xMid + (xRight - xMid) * k;
+            const hop = Math.abs(Math.sin(k * Math.PI * 7)) * 10;
+            const rot = Math.sin(k * Math.PI * 7) * 7;
+            catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${(yFloor - hop).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+          } else {
+            catButton.classList.remove('is-dragging');
+            catButton.style.transform = '';
+            setTimeout(() => {
+              isCatWalking = false;
+              if (siteHeader && !isCatDragging) siteHeader.classList.remove('has-dragging-cat');
+            }, 520);
+            return;
+          }
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+        return true;
+      };
     }
 
     // 北京时间（UTC+8）每年1月3日一整天：切换生日专属大图并在幻末资讯中新增“祝幻末酱生日快乐！”
@@ -704,8 +1435,23 @@
     const portraitStage = document.getElementById('portraitStage');
     if (heroPortrait && portraitBox && portraitStage) {
       const portraitLines = ['O.o', '苹果味的，不许咬', '冰淇淋交出来！', '别戳幻末啦', '尾巴要打结了！'];
+      const portraitDragLines = [
+        '你惊扰了一只幻末>:(',
+        '别晃了！幻末要晕像素了@_@',
+        '别把我拽出网页啦！外面好黑TwT',
+        '拎太久了！快把我放下来啦TwT',
+        '你手不酸吗O.o'
+      ];
       let portraitLineIdx = 0;
+      let lastPortraitDragLine = '';
       let portraitAnimTimer = null;
+
+      const pickPortraitDragLine = () => {
+        const pool = portraitDragLines.filter((line) => line !== lastPortraitDragLine);
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        lastPortraitDragLine = picked;
+        return picked;
+      };
 
       const showPortraitBubble = (text) => {
         portraitStage.querySelectorAll('.portrait-bubble').forEach((el) => el.remove());
@@ -734,11 +1480,33 @@
       let shakeFlips = 0;
       let lastFlipAt = 0;
       let dizzyCooldownUntil = 0;
+      let edgeCooldownUntil = 0;
+      let badgeHitCooldownUntil = 0;
+      let hitBadgeActive = false;
+      let catHitCooldownUntil = 0;
+      let hitCatActive = false;
       let gotDizzyDuringDrag = false;
+      let dragBounds = { minDx: -220, maxDx: 220, minDy: -150, maxDy: 150 };
+      let lastPointerType = '';
+      let mobileTapStreak = 0;
+      let lastMobileTapAt = 0;
 
+      const heroButtons = Array.from(document.querySelectorAll('.hero-actions .button'));
       const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+      let holdTimer1 = null;
+      let holdTimer2 = null;
+
+      triggerPortraitCuddle = () => {
+        playPortraitAnim('is-poked', 380);
+        showPortraitBubble('贴贴！小猫主动跑过来了UwU');
+      };
+
+      heroPortrait.addEventListener('touchstart', () => {
+        lastPointerType = 'touch';
+      }, { passive: true });
 
       heroPortrait.addEventListener('pointerdown', (e) => {
+        lastPointerType = e.pointerType || lastPointerType;
         if (e.pointerType !== 'mouse' || e.button !== 0) return;
         e.preventDefault();
         pointerId = e.pointerId;
@@ -750,6 +1518,15 @@
         shakeFlips = 0;
         lastFlipAt = Date.now();
         gotDizzyDuringDrag = false;
+        hitBadgeActive = false;
+        hitCatActive = false;
+        const boxRect = portraitBox.getBoundingClientRect();
+        dragBounds = {
+          minDx: Math.min(-260, -(boxRect.left - 12)),
+          maxDx: Math.max(120, window.innerWidth - boxRect.right - 12),
+          minDy: Math.min(-180, -(boxRect.top - 8)),
+          maxDy: Math.max(150, window.innerHeight - boxRect.bottom - 12)
+        };
         try { heroPortrait.setPointerCapture(pointerId); } catch (_) {}
       });
 
@@ -762,14 +1539,73 @@
           suppressClick = true;
           portraitStage.classList.remove('is-poked', 'is-dizzy');
           portraitStage.classList.add('is-dragging');
+          showPortraitBubble(pickPortraitDragLine());
+          clearTimeout(holdTimer1);
+          clearTimeout(holdTimer2);
+          holdTimer1 = setTimeout(() => {
+            if (!isDragging) return;
+            showPortraitBubble(pickPortraitDragLine());
+            unlockSecret('portrait_hold');
+          }, 4000);
+          holdTimer2 = setTimeout(() => {
+            if (!isDragging) return;
+            showPortraitBubble(pickPortraitDragLine());
+          }, 8500);
         }
         if (!isDragging) return;
 
-        const clampedX = clamp(dx, -220, 220);
-        const clampedY = clamp(dy, -150, 150);
+        const clampedX = clamp(dx, dragBounds.minDx, dragBounds.maxDx);
+        const clampedY = clamp(dy, dragBounds.minDy, dragBounds.maxDy);
         const stepX = e.clientX - prevX;
-        const tilt = clamp(clampedX * 0.045 + stepX * 0.22, -14, 14);
+        const tilt = clamp(clampedX * 0.028 + stepX * 0.22, -14, 14);
         portraitStage.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0) rotate(${tilt.toFixed(1)}deg)`;
+
+        const nowMove = Date.now();
+        const pRect = heroPortrait.getBoundingClientRect();
+
+        // 碰撞检测 1：拖着幻末找左上角小猫贴贴
+        if (catButton) {
+          const cRect = catButton.getBoundingClientRect();
+          const hitCat = !(pRect.right < cRect.left || pRect.left > cRect.right || pRect.bottom < cRect.top || pRect.top > cRect.bottom);
+          if (hitCat && !hitCatActive && nowMove > catHitCooldownUntil) {
+            hitCatActive = true;
+            catHitCooldownUntil = nowMove + 2000;
+            triggerCatCuddle();
+            showPortraitBubble('贴贴！软乎乎的UwU');
+            unlockSecret('cat_cuddle');
+          } else if (!hitCat) {
+            hitCatActive = false;
+          }
+        }
+
+        // 碰撞检测 2：拖着幻末撞到 T-01-03 紫色编号牌
+        if (eyebrowBadge) {
+          const bRect = eyebrowBadge.getBoundingClientRect();
+          const hitBadge = !(pRect.right < bRect.left || pRect.left > bRect.right || pRect.bottom < bRect.top || pRect.top > bRect.bottom);
+          if (hitBadge && !hitBadgeActive && nowMove > badgeHitCooldownUntil && nowMove > catHitCooldownUntil - 600) {
+            hitBadgeActive = true;
+            badgeHitCooldownUntil = nowMove + 1800;
+            bumpEyebrowBadge('幻末警告！');
+            showPortraitBubble('撞到编号牌了TwT');
+            unlockSecret('badge_bump');
+          } else if (!hitBadge) {
+            hitBadgeActive = false;
+          }
+        }
+
+        // 碰撞检测 3：拖着幻末经过首屏两个按钮时把按钮轻压下去
+        heroButtons.forEach((btn) => {
+          const btnRect = btn.getBoundingClientRect();
+          const hitBtn = !(pRect.right < btnRect.left || pRect.left > btnRect.right || pRect.bottom < btnRect.top || pRect.top > btnRect.bottom);
+          btn.classList.toggle('is-squished', hitBtn);
+          if (hitBtn) unlockSecret('button_squish');
+        });
+
+        if ((dx < dragBounds.minDx - 32 || dx > dragBounds.maxDx + 32 || dy < dragBounds.minDy - 32 || dy > dragBounds.maxDy + 32) && nowMove > edgeCooldownUntil && nowMove > dizzyCooldownUntil && nowMove > badgeHitCooldownUntil - 600 && nowMove > catHitCooldownUntil - 600) {
+          edgeCooldownUntil = nowMove + 2200;
+          showPortraitBubble(pickPortraitDragLine());
+          unlockSecret('portrait_edge');
+        }
 
         if (Math.abs(stepX) >= 18) {
           const now = Date.now();
@@ -787,7 +1623,8 @@
               dragDirX = 0;
               dizzyCooldownUntil = now + 1800;
               gotDizzyDuringDrag = true;
-              showPortraitBubble('别晃了！幻末要晕像素了@_@');
+              showPortraitBubble(pickPortraitDragLine());
+              unlockSecret('portrait_dizzy');
             }
           } else if (dragDirX === 0) {
             lastFlipAt = now;
@@ -800,6 +1637,9 @@
         if (pointerId === null || (e && e.pointerId !== pointerId)) return;
         try { heroPortrait.releasePointerCapture(pointerId); } catch (_) {}
         pointerId = null;
+        clearTimeout(holdTimer1);
+        clearTimeout(holdTimer2);
+        heroButtons.forEach((btn) => btn.classList.remove('is-squished'));
         if (isDragging) {
           isDragging = false;
           portraitStage.classList.remove('is-dragging');
@@ -817,13 +1657,246 @@
 
       heroPortrait.addEventListener('click', () => {
         if (suppressClick) return;
+        unlockSecret('portrait_poke');
+        const isMobileTap = lastPointerType === 'touch' || (lastPointerType !== 'mouse' && window.matchMedia('(pointer: coarse)').matches);
+        if (isMobileTap) {
+          const nowMs = Date.now();
+          mobileTapStreak = (nowMs - lastMobileTapAt <= 1500) ? mobileTapStreak + 1 : 1;
+          lastMobileTapAt = nowMs;
+          playPortraitAnim('is-poked', 380);
+          if (mobileTapStreak >= 3) {
+            showPortraitBubble('不要再点啦UwU');
+            return;
+          }
+        } else {
+          mobileTapStreak = 0;
+          playPortraitAnim('is-poked', 380);
+        }
         const line = portraitLines[portraitLineIdx % portraitLines.length];
         portraitLineIdx += 1;
-        playPortraitAnim('is-poked', 380);
         showPortraitBubble(line);
       });
+
+      // 右键点首页立绘（不拦截保存菜单）：当场抓包吐槽
+      heroPortrait.addEventListener('contextmenu', () => {
+        playPortraitAnim('is-poked', 380);
+        showPortraitBubble('想把我另存为带走吗O.o');
+        unlockSecret('portrait_save');
+      });
+
+      // 拖文件进网页本地投喂彩蛋（纯前端仅看文件名，不上传也不读取文件内容）
+      const hasDraggedFiles = (e) => Boolean(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
+      window.addEventListener('dragover', (e) => {
+        if (hasDraggedFiles(e)) e.preventDefault();
+      });
+      window.addEventListener('drop', (e) => {
+        if (!hasDraggedFiles(e)) return;
+        e.preventDefault();
+        unlockSecret('file_drop');
+        const file = e.dataTransfer.files && e.dataTransfer.files[0];
+        const name = file ? file.name : '';
+        let msg = '这是什么奇怪文件，能吃吗O.o';
+        if (/(葱|蒜|串味)/.test(name)) {
+          msg = '拿走！不要把串味的东西拖过来TwT';
+        } else if (/(冰|雪糕|苹果|ice|cream|apple)/i.test(name)) {
+          msg = '竟然真的拿吃的来投喂！';
+        }
+        if (window.scrollY < window.innerHeight * 0.65) {
+          playPortraitAnim('is-poked', 380);
+          showPortraitBubble(msg);
+        } else {
+          document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
+          const tip = document.createElement('span');
+          tip.className = 'drop-bubble';
+          tip.textContent = msg;
+          tip.style.left = `${clamp(e.clientX, 120, window.innerWidth - 120)}px`;
+          tip.style.top = `${clamp(e.clientY, 90, window.innerHeight - 40)}px`;
+          document.body.appendChild(tip);
+          setTimeout(() => tip.remove(), 1420);
+        }
+      });
+
+      // 复制网页文字抓包彩蛋（绝不篡改剪贴板原文，只弹出版权费吐槽气泡）
+      let lastCopyAt = 0;
+      document.addEventListener('copy', () => {
+        const sel = window.getSelection();
+        if (!sel || !sel.toString().trim()) return;
+        const now = Date.now();
+        if (now - lastCopyAt < 600) return;
+        lastCopyAt = now;
+        unlockSecret('copy_tax');
+        const copyMsg = '复制成功！记得给幻末交一个冰淇淋版权费O.o';
+        if (window.scrollY < window.innerHeight * 0.65 && window.innerWidth > 680) {
+          playPortraitAnim('is-poked', 380);
+          showPortraitBubble(copyMsg);
+        } else {
+          if (window.scrollY < window.innerHeight * 0.65) playPortraitAnim('is-poked', 380);
+          document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
+          const tip = document.createElement('span');
+          tip.className = 'drop-bubble';
+          tip.textContent = copyMsg;
+          tip.style.left = '50%';
+          tip.style.top = '104px';
+          document.body.appendChild(tip);
+          setTimeout(() => tip.remove(), 1420);
+        }
+      });
+
+      // 打印预览纸质副本彩蛋记录
+      window.addEventListener('beforeprint', () => {
+        unlockSecret('print_secret');
+      });
+
+      // 连按两下 Esc 键彩蛋：按 Esc 是逃不出幻末的领地的O.o
+      let lastEscAt = 0;
+      window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || e.repeat || isDossierOpen()) return;
+        const now = Date.now();
+        if (now - lastEscAt <= 700) {
+          lastEscAt = 0;
+          unlockSecret('double_esc');
+          const escMsg = '按 Esc 是逃不出幻末的领地的O.o';
+          if (window.scrollY < window.innerHeight * 0.65) {
+            playPortraitAnim('is-poked', 380);
+            showPortraitBubble(escMsg);
+          } else {
+            document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
+            const tip = document.createElement('span');
+            tip.className = 'drop-bubble';
+            tip.textContent = escMsg;
+            tip.style.left = '50%';
+            tip.style.top = '104px';
+            document.body.appendChild(tip);
+            setTimeout(() => tip.remove(), 1420);
+          }
+        } else {
+          lastEscAt = now;
+        }
+      });
+
+      // 滚到最顶部继续往上猛滚轮 3 下：立绘轻震并吐槽“上面是天花板，撞头了TwT”
+      let topBumpCount = 0;
+      let lastTopBumpAt = 0;
+      let reachedTopAt = Date.now();
+      let wasAtTop = window.scrollY <= 2;
+
+      window.addEventListener('scroll', () => {
+        const atTop = window.scrollY <= 2;
+        if (atTop && !wasAtTop) {
+          reachedTopAt = Date.now();
+          topBumpCount = 0;
+        } else if (!atTop) {
+          topBumpCount = 0;
+        }
+        wasAtTop = atTop;
+      }, { passive: true });
+
+      window.addEventListener('wheel', (e) => {
+        if (e.deltaY >= 0 || window.scrollY > 2) {
+          topBumpCount = 0;
+          return;
+        }
+        const now = Date.now();
+        if (!wasAtTop) {
+          wasAtTop = true;
+          reachedTopAt = now;
+          return;
+        }
+        if (now - reachedTopAt < 180) return;
+        if (now - lastTopBumpAt > 1800) topBumpCount = 0;
+        if (now - lastTopBumpAt < 220) return;
+        lastTopBumpAt = now;
+        topBumpCount += 1;
+        if (topBumpCount >= 3) {
+          topBumpCount = 0;
+          playPortraitAnim('is-poked', 380);
+          showPortraitBubble('上面是天花板，撞头了TwT');
+          unlockSecret('top_bump');
+        }
+      }, { passive: true });
     }
-    if (bjNow.getUTCMonth() === 0 && bjNow.getUTCDate() === 3) {
+
+    // 副标题末尾 O.o 点一下换表情（O.o → o.O → UwU → >_< → O.o）
+    const heroFace = document.getElementById('heroFace');
+    if (heroFace) {
+      const faces = ['O.o', 'o.O', 'UwU', '>_<'];
+      let faceIdx = 0;
+      let faceFlashTimer = null;
+      const cycleHeroFace = () => {
+        faceIdx = (faceIdx + 1) % faces.length;
+        heroFace.classList.remove('is-flashing');
+        void heroFace.offsetWidth;
+        heroFace.textContent = faces[faceIdx];
+        heroFace.classList.add('is-flashing');
+        clearTimeout(faceFlashTimer);
+        faceFlashTimer = setTimeout(() => heroFace.classList.remove('is-flashing'), 230);
+        unlockSecret('hero_face');
+      };
+      heroFace.addEventListener('click', cycleHeroFace);
+      heroFace.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          cycleHeroFace();
+        }
+      });
+    }
+
+    // “没人的角落”卡片彩蛋：鼠标停在卡片上安静等 2 秒，右下角暗处悄悄浮出淡淡的 O.o，移开立刻消失（手机端轻点也可短暂偷看）。
+    const cornerCard = document.getElementById('cornerCard');
+    if (cornerCard) {
+      let peekTimer = null;
+      let hidePeekTimer = null;
+      let isMouseOverCorner = false;
+      triggerCornerPeek = () => {
+        clearTimeout(peekTimer);
+        clearTimeout(hidePeekTimer);
+        cornerCard.classList.add('is-peeking');
+        hidePeekTimer = setTimeout(() => {
+          if (!isMouseOverCorner) cornerCard.classList.remove('is-peeking');
+        }, 2200);
+      };
+      cornerCard.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        isMouseOverCorner = true;
+        clearTimeout(peekTimer);
+        clearTimeout(hidePeekTimer);
+        peekTimer = setTimeout(() => {
+          if (!isMouseOverCorner) return;
+          cornerCard.classList.add('is-peeking');
+          unlockSecret('corner_eyes');
+        }, 2000);
+      });
+      cornerCard.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        isMouseOverCorner = false;
+        clearTimeout(peekTimer);
+        clearTimeout(hidePeekTimer);
+        cornerCard.classList.remove('is-peeking');
+      });
+      cornerCard.addEventListener('click', () => {
+        if (isMouseOverCorner) return;
+        clearTimeout(hidePeekTimer);
+        cornerCard.classList.add('is-peeking');
+        unlockSecret('corner_eyes');
+        hidePeekTimer = setTimeout(() => {
+          if (!isMouseOverCorner) cornerCard.classList.remove('is-peeking');
+        }, 2000);
+      });
+    }
+
+    // 双击空白背景：在光标位置绽开一圈克制的紫白像素小涟漪（点在文字、按钮或卡片上不触发）
+    document.addEventListener('dblclick', (e) => {
+      if (e.target.closest('header, a, button, img, svg, .card, .lamp-panel, .ticker, .eyebrow, h1, h2, p, span')) return;
+      unlockSecret('bg_ripple');
+      const ripple = document.createElement('span');
+      ripple.className = 'pixel-ripple';
+      ripple.style.left = `${e.clientX}px`;
+      ripple.style.top = `${e.clientY}px`;
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 540);
+    });
+    const isBirthdayToday = bjNow.getUTCMonth() === 0 && bjNow.getUTCDate() === 3;
+    if (isBirthdayToday) {
       if (heroPortrait) {
         heroPortrait.addEventListener('error', () => {
           if (!heroPortrait.src.endsWith('assets/tealido-normal.png')) {
@@ -873,15 +1946,67 @@
       resetTickerInterval();
     };
 
+    const NORMAL_HASHES = new Set(['', '#', '#top', '#profile', '#habits', '#lamp']);
     const SECRET_HASH_MESSAGES = {
       '#icecream': '警告：检测到有人试图通过网址白嫖冰淇淋O.o',
       '#103': '异常接入：已识别暗号 #103，正在向 T-01-03 汇报您的访问记录O.o'
     };
     const applySecretHash = (instant = false) => {
-      const msg = SECRET_HASH_MESSAGES[window.location.hash.toLowerCase()];
-      if (msg) insertBreakingTicker('secret', msg, instant);
+      const rawHash = window.location.hash;
+      const lowerHash = rawHash.toLowerCase();
+      if (NORMAL_HASHES.has(lowerHash)) return;
+      unlockSecret('url_hash');
+      const known = SECRET_HASH_MESSAGES[lowerHash];
+      if (known) {
+        insertBreakingTicker('secret', known, instant);
+        return;
+      }
+      let decoded = rawHash;
+      try { decoded = decodeURIComponent(rawHash); } catch (_) {}
+      const displayHash = decoded.length > 24 ? `${decoded.slice(0, 24)}…` : decoded;
+      insertBreakingTicker('secret', `未知坐标「${displayHash}」：幻末找了一圈，那里好像只有空气O.o`, instant);
     };
     applySecretHash(true);
+
+    // 老朋友回访记忆（纯本地 localStorage，仅在底部“幻末资讯”悄悄插播重逢台词，无隐私上传）
+    const VISIT_STORE_KEY = 'tealido_visit_v1';
+    const bjYearStr = String(bjNow.getUTCFullYear());
+    const bjMonthStr = String(bjNow.getUTCMonth() + 1).padStart(2, '0');
+    const bjDayStr = String(bjNow.getUTCDate()).padStart(2, '0');
+    const bjDateDash = `${bjYearStr}-${bjMonthStr}-${bjDayStr}`;
+    (() => {
+      const nowMs = Date.now();
+      let prev = null;
+      try { prev = JSON.parse(localStorage.getItem(VISIT_STORE_KEY) || 'null'); } catch (_) {}
+      if (prev && typeof prev === 'object') {
+        const prevCount = Math.max(1, Number(prev.count) || 1);
+        const prevTs = Number(prev.lastVisit) || nowMs;
+        const daysAway = Math.floor((nowMs - prevTs) / 86400000);
+        const isNewVisit = prev.lastDay !== bjDateDash || (nowMs - prevTs) > 30 * 60 * 1000;
+        const count = isNewVisit ? prevCount + 1 : prevCount;
+        try {
+          localStorage.setItem(VISIT_STORE_KEY, JSON.stringify({ count, lastVisit: nowMs, lastDay: bjDateDash }));
+        } catch (_) {}
+        if (!isBirthdayToday && NORMAL_HASHES.has(window.location.hash.toLowerCase())) {
+          if (daysAway >= 3) {
+            insertBreakingTicker('visit', `欢迎回来！你不在的这 ${daysAway} 天角落里的冰淇淋被幻末吃光了O.o`, true);
+          } else if (isNewVisit && count === 2) {
+            insertBreakingTicker('visit', '观测记录：这是你第 2 次来找野生幻末啦，看来苹果味很有吸引力O.o', true);
+          } else if (isNewVisit && count === 3) {
+            insertBreakingTicker('visit', '老朋友播报：你已经是第 3 次踏入 T-01-03 领地了，幻末悄悄把你记在小本本上UwU', true);
+          } else if (isNewVisit && count === 5) {
+            insertBreakingTicker('visit', '常客认证：第 5 次造访！幻末决定分你半口空气冰淇淋O.o', true);
+          } else if (isNewVisit && count >= 10 && count % 5 === 0) {
+            insertBreakingTicker('visit', `深度观测员：你已经累计来访 ${count} 次，和野生幻末的同步率正在上升UwU`, true);
+          }
+        }
+      } else {
+        try {
+          localStorage.setItem(VISIT_STORE_KEY, JSON.stringify({ count: 1, lastVisit: nowMs, lastDay: bjDateDash }));
+        } catch (_) {}
+      }
+    })();
+
     resetTickerInterval();
     window.addEventListener('hashchange', () => applySecretHash(false));
     window.addEventListener('offline', () => {
@@ -890,9 +2015,75 @@
     window.addEventListener('online', () => {
       insertBreakingTicker('network', '信号恢复：刚把想去偷吃冰淇淋的幻末抓回来');
     });
+
+    // 点紫色“幻末资讯”标签手动切下一条，刷完一整圈解锁隐藏彩蛋资讯
+    const tickerLabel = document.getElementById('tickerLabel');
+    if (tickerLabel) {
+      tickerLabel.style.userSelect = 'none';
+      const initialTickerCount = ticker.children.length;
+      let manualTickerClicks = 0;
+      let bonusTickerUnlocked = false;
+      tickerLabel.addEventListener('click', () => {
+        manualTickerClicks += 1;
+        if (!bonusTickerUnlocked && manualTickerClicks >= initialTickerCount) {
+          bonusTickerUnlocked = true;
+          unlockSecret('ticker_bonus');
+          insertBreakingTicker('bonus', '恭喜刷完本台全部幻末资讯，奖励你空气冰淇淋一个O.o');
+          return;
+        }
+        tickerIndex = (tickerIndex + 1) % ticker.children.length;
+        syncTicker();
+        resetTickerInterval();
+      });
+    }
+
+    // 手机横屏旋转吐槽（仅移动端触屏设备从竖屏转为横屏时触发，电脑端不受影响）
+    (() => {
+      const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+      let wasLandscape = window.innerWidth > window.innerHeight;
+      const checkLandscape = () => {
+        const nowLandscape = window.innerWidth > window.innerHeight;
+        if (isTouchDevice() && nowLandscape && !wasLandscape) {
+          insertBreakingTicker('orient', '横着看幻末也不会变宽的O.o');
+        }
+        wasLandscape = nowLandscape;
+      };
+      window.addEventListener('orientationchange', () => setTimeout(checkLandscape, 160));
+      if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
+        window.screen.orientation.addEventListener('change', () => setTimeout(checkLandscape, 160));
+      }
+    })();
+
+    // 低电量贴心第四面墙提醒（支持的浏览器自动生效，不支持则静默忽略）
+    if (navigator.getBattery) {
+      navigator.getBattery().then((battery) => {
+        let warnedLowBattery = false;
+        const checkBattery = () => {
+          if (!battery.charging && battery.level <= 0.2) {
+            if (!warnedLowBattery) {
+              warnedLowBattery = true;
+              insertBreakingTicker('battery', '电量警报：你的设备快没电了，快去充电，别把幻末关进黑屏里TwT');
+            }
+          } else {
+            warnedLowBattery = false;
+          }
+        };
+        checkBattery();
+        battery.addEventListener('levelchange', checkBattery);
+        battery.addEventListener('chargingchange', checkBattery);
+      }).catch(() => {});
+    }
+
+    // 陪伴播报：在页面里待满 3 分钟悄悄插播一句暖心消息（每次打开仅触发一次）
+    setTimeout(() => {
+      insertBreakingTicker('companion', '陪伴播报：你已经和野生幻末一起发呆满三分钟啦，好感度悄悄 +1 UwU');
+      unlockSecret('stay_3min');
+    }, 180000);
+
     window.addEventListener('resize', () => syncTicker(true));
 
-    // 图鉴隐藏词条彩蛋（尾巴长度 / 冰淇淋口味）：鼠标滑过闪一下；停留在上面保持变化，移开后闪回原词（手机端支持轻点触发）。
+    // 图鉴隐藏词条彩蛋（尾巴长度 / 冰淇淋口味）：鼠标滑过闪一下；停留在上面保持变化，移开后闪回原词（手机端支持轻点触发，拖小猫也能刨出来）。
+    const secretTagRevealers = [];
     document.querySelectorAll('.secret-tag[data-secret]').forEach((tag) => {
       const DEFAULT_TEXT = tag.textContent;
       const SECRET_TEXT = tag.dataset.secret;
@@ -909,6 +2100,23 @@
         flashEndTimer = setTimeout(() => tag.classList.remove('is-flashing'), 250);
       };
 
+      const markTagSecret = () => {
+        if (tag.id === 'secretTail') unlockSecret('tail_hover');
+        if (tag.id === 'secretFlavor') unlockSecret('flavor_hover');
+      };
+
+      secretTagRevealers.push(() => {
+        clearTimeout(revertTimer);
+        tag.textContent = SECRET_TEXT;
+        triggerFlash();
+        markTagSecret();
+        revertTimer = setTimeout(() => {
+          if (isHovering) return;
+          tag.textContent = DEFAULT_TEXT;
+          triggerFlash();
+        }, 2200);
+      });
+
       tag.addEventListener('pointerenter', (e) => {
         if (e.pointerType !== 'mouse') return;
         isHovering = true;
@@ -917,6 +2125,7 @@
         if (tag.textContent !== SECRET_TEXT) {
           tag.textContent = SECRET_TEXT;
           triggerFlash();
+          markTagSecret();
         }
       });
 
@@ -938,6 +2147,7 @@
         clearTimeout(revertTimer);
         tag.textContent = SECRET_TEXT;
         triggerFlash();
+        markTagSecret();
         revertTimer = setTimeout(() => {
           if (isHovering) return;
           tag.textContent = DEFAULT_TEXT;
@@ -945,6 +2155,7 @@
         }, 1800);
       });
     });
+    revealAllSecretTags = () => secretTagRevealers.forEach((fn) => fn());
 
     // 灯泡点击循环：纯黑熄灭 → 上部微光 → 上亮下暖 → 温和满亮 → 太阳耀眼 → 纯黑熄灭；从第二轮循环起，最亮档替换为隐藏吐槽。
     const lampButton = document.getElementById('lampButton');
@@ -958,16 +2169,96 @@
       '至少这个世界的太阳不会被点坏…吧'
     ];
     const lampLoopMessage = '别点了！太阳真要被你点坏了TwT';
+    const lampMidnightMessage = '大晚上把太阳开这么亮，全宇宙都知道你没睡了O.o';
+    const siteFavicon = document.getElementById('siteFavicon');
+    const DEFAULT_FAVICON_HREF = siteFavicon ? siteFavicon.getAttribute('href') : 'assets/favicon.png';
+    let glowingFaviconUrl = null;
+
+    const buildFallbackSunFavicon = () => {
+      const c = document.createElement('canvas');
+      c.width = 32;
+      c.height = 32;
+      const ctx = c.getContext('2d');
+      if (!ctx) return DEFAULT_FAVICON_HREF;
+      const g = ctx.createRadialGradient(16, 15, 2, 16, 15, 16);
+      g.addColorStop(0, 'rgba(255, 252, 205, 1)');
+      g.addColorStop(0.55, 'rgba(255, 224, 68, .9)');
+      g.addColorStop(1, 'rgba(255, 200, 30, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 32, 32);
+      ctx.fillStyle = '#fffde0';
+      ctx.fillRect(10, 7, 12, 11);
+      ctx.fillRect(12, 5, 8, 2);
+      ctx.fillStyle = '#ffc424';
+      ctx.fillRect(12, 18, 8, 3);
+      ctx.fillStyle = '#a04cff';
+      ctx.fillRect(13, 21, 6, 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(14, 25, 4, 2);
+      return c.toDataURL('image/png');
+    };
+
+    const setFaviconGlowing = (glowing) => {
+      if (!siteFavicon) return;
+      if (!glowing) {
+        siteFavicon.href = DEFAULT_FAVICON_HREF;
+        return;
+      }
+      if (glowingFaviconUrl) {
+        siteFavicon.href = glowingFaviconUrl;
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 32;
+          c.height = 32;
+          const ctx = c.getContext('2d');
+          const g = ctx.createRadialGradient(16, 16, 3, 16, 16, 16);
+          g.addColorStop(0, 'rgba(255, 250, 180, .95)');
+          g.addColorStop(0.6, 'rgba(255, 218, 64, .65)');
+          g.addColorStop(1, 'rgba(255, 200, 30, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 32, 32);
+          ctx.drawImage(img, 4, 4, 24, 24);
+          glowingFaviconUrl = c.toDataURL('image/png');
+        } catch (_) {
+          glowingFaviconUrl = buildFallbackSunFavicon();
+        }
+        if (lamp.dataset.level === '4') siteFavicon.href = glowingFaviconUrl;
+      };
+      img.onerror = () => {
+        glowingFaviconUrl = buildFallbackSunFavicon();
+        if (lamp.dataset.level === '4') siteFavicon.href = glowingFaviconUrl;
+      };
+      img.src = DEFAULT_FAVICON_HREF;
+    };
+
     let lampIndex = 0;
     let lampLoop = 0;
     lamp.dataset.level = '0';
+    document.body.dataset.lampLevel = '0';
     lampButton.addEventListener('click', () => {
       lampIndex = (lampIndex + 1) % lampMessages.length;
       if (lampIndex === 0) lampLoop += 1;
       lamp.dataset.level = String(lampIndex);
-      lampMessage.textContent = (lampIndex === lampMessages.length - 1 && lampLoop >= 1)
-        ? lampLoopMessage
-        : lampMessages[lampIndex];
+      document.body.dataset.lampLevel = String(lampIndex);
+      if (lampIndex === lampMessages.length - 1) {
+        setFaviconGlowing(true);
+        const liveBjHour = new Date(Date.now() + 8 * 3600 * 1000).getUTCHours();
+        if (lampLoop >= 1) {
+          lampMessage.textContent = lampLoopMessage;
+          unlockSecret('lamp_loop');
+        } else if (liveBjHour < 6) {
+          lampMessage.textContent = lampMidnightMessage;
+        } else {
+          lampMessage.textContent = lampMessages[lampIndex];
+        }
+      } else {
+        if (lampIndex === 0) setFaviconGlowing(false);
+        lampMessage.textContent = lampMessages[lampIndex];
+      }
     });
 
     // 标签页第四面墙彩蛋：切走标签页偷偷挽留，切回来闪 2 秒“抓到你回来了！”；页面静止发呆 30 秒后悄悄询问“你还在看吗O.o”。
@@ -993,6 +2284,7 @@
           if (document.hidden || showingBack) return;
           isIdle = true;
           document.title = IDLE_TITLE;
+          unlockSecret('tab_peek');
         }, IDLE_DELAY);
       };
 
@@ -1003,6 +2295,7 @@
         if (document.hidden) {
           showingBack = false;
           document.title = AWAY_TITLE;
+          unlockSecret('tab_peek');
         } else {
           showingBack = true;
           document.title = BACK_TITLE;
@@ -1044,6 +2337,7 @@
           if (!endpointsOutside && isPointerDown) return;
           isReplaced = true;
           introLine.textContent = SECRET_INTRO;
+          unlockSecret('select_all');
           if (!endpointsOutside) {
             syncingSelection = true;
             const r = document.createRange();
@@ -1094,6 +2388,7 @@
       const triggerFooterSlogan = (text, duration = 2000) => {
         clearTimeout(sloganTimer);
         flashSlogan(text);
+        unlockSecret('footer_tricks');
         sloganTimer = setTimeout(() => flashSlogan(DEFAULT_SLOGAN), duration);
       };
 
@@ -1160,6 +2455,12 @@
           handleZoomTrigger(1);
         } else if (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract') {
           handleZoomTrigger(-1);
+        } else if (e.key.toLowerCase() === 's') {
+          triggerFooterSlogan('想把整个基地打包带走吗O.o', 2000);
+        } else if (e.key.toLowerCase() === 'f') {
+          triggerFooterSlogan('别 Ctrl+F 翻找了，冰淇淋藏得很严实O.o', 2000);
+        } else if (e.key.toLowerCase() === 'p') {
+          unlockSecret('print_secret');
         }
       });
 
@@ -1211,7 +2512,7 @@
       'color:#e699ff;font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:700;'
     );
     console.log(
-      '%c# 【效果】此处并未藏匿任何冰淇淋，请继续观测页面\n# 提示：输入 feed() 尝试投喂幻末，或输入 observe() 进行一次观测',
+      '%c# 【效果】此处并未藏匿任何冰淇淋，请继续观测页面\n# 提示：输入 feed() 投喂 / observe() 观测 / party() 放礼花 / walk() 放猫散步 / archive() 收集档案 / secrets() 进度',
       'color:#a78bbd;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.6;'
     );
 
@@ -1233,6 +2534,7 @@
     ];
     let feedIdx = 0;
     window.feed = (item) => {
+      unlockSecret('console_cmd');
       const text = typeof item === 'string' ? item.trim() : '';
       let msg;
       if (text && /(葱|蒜|串味)/.test(text)) {
@@ -1258,11 +2560,196 @@
     ];
     let observeIdx = 0;
     window.observe = () => {
+      unlockSecret('console_cmd');
       const msg = observeResults[observeIdx % observeResults.length];
       observeIdx += 1;
       logAbnormality('T-01-03 观测', msg);
       return '观测完成';
     };
+
+    window.party = () => {
+      unlockSecret('console_cmd');
+      unlockSecret('console_party');
+      const colors = ['#d100ff', '#a04cff', '#ffe138', '#fff8b0', '#ffffff'];
+      const count = 44;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('span');
+        p.className = 'party-pixel';
+        const fromLeft = i % 2 === 0;
+        const size = 6 + Math.floor(Math.random() * 5);
+        const startX = fromLeft ? Math.random() * 140 : window.innerWidth - Math.random() * 140;
+        const startY = 80 + Math.random() * 140;
+        const dx = (fromLeft ? 1 : -1) * (160 + Math.random() * (window.innerWidth * 0.52));
+        const dy = 240 + Math.random() * (window.innerHeight * 0.58);
+        const dur = (1.5 + Math.random() * 0.85).toFixed(2);
+        const rot = `${Math.floor((Math.random() > 0.5 ? 1 : -1) * (240 + Math.random() * 360))}deg`;
+        p.style.width = `${size}px`;
+        p.style.height = `${size}px`;
+        p.style.left = `${startX}px`;
+        p.style.top = `${startY}px`;
+        p.style.background = colors[i % colors.length];
+        p.style.setProperty('--dx', `${dx.toFixed(0)}px`);
+        p.style.setProperty('--dy', `${dy.toFixed(0)}px`);
+        p.style.setProperty('--dur', `${dur}s`);
+        p.style.setProperty('--rot', rot);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), Math.ceil(parseFloat(dur) * 1000) + 120);
+      }
+      logAbnormality('T-01-03 派对', '★ 像素礼花已发射！幻末酱赛高！');
+      return '🎉';
+    };
+
+    window.walk = () => {
+      unlockSecret('console_cmd');
+      unlockSecret('cat_walk');
+      if (!startCatWalk()) {
+        logAbnormality('T-01-03 巡逻', '小猫已经在外面撒欢啦，等它回来再放它出去O.o');
+        return '忙着呢喵';
+      }
+      logAbnormality('T-01-03 巡逻', '★ 小猫跳下顶栏开始沿着屏幕底部巡逻领地啦！');
+      return '🐾';
+    };
+
+    window.secrets = () => {
+      const total = SECRET_CATALOG.length;
+      const found = SECRET_CATALOG.filter(([id]) => unlockedSecrets.has(id)).length;
+      logAbnormality('T-01-03 探索图鉴', `已发现隐藏异常：${found} / ${total}`);
+      const rows = SECRET_CATALOG.map(([id, title, hint], i) => {
+        const num = String(i + 1).padStart(2, '0');
+        return unlockedSecrets.has(id)
+          ? `✓ ${num}. ${title}`
+          : `□ ${num}. ???   （线索：${hint}）`;
+      }).join('\n');
+      console.log(
+        `%c${rows}`,
+        'color:#d8c4ee;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.75;'
+      );
+      if (found === total) {
+        logAbnormality('全收集达成', '★ 你已经比幻末本人还了解这个网站了O.o');
+      }
+      return `${found}/${total}`;
+    };
+
+    // 站内隐藏「T-01-03 异常收集档案」弹窗（连点左下角版权信息 5 下或控制台输入 archive() 唤出）
+    (() => {
+      const backdrop = document.getElementById('dossierBackdrop');
+      const closeBtn = document.getElementById('dossierClose');
+      const countEl = document.getElementById('dossierCount');
+      const barFillEl = document.getElementById('dossierBarFill');
+      const completeBanner = document.getElementById('dossierCompleteBanner');
+      const listEl = document.getElementById('dossierList');
+      const resetBtn = document.getElementById('dossierReset');
+      if (!backdrop || !listEl) return;
+
+      let resetConfirmTimer = null;
+      let confirmingReset = false;
+
+      isDossierOpen = () => !backdrop.hidden;
+
+      const renderDossier = () => {
+        const total = SECRET_CATALOG.length;
+        const found = SECRET_CATALOG.filter(([id]) => unlockedSecrets.has(id)).length;
+        const pct = total ? Math.round((found / total) * 100) : 0;
+        countEl.textContent = `${found} / ${total} (${pct}%)`;
+        barFillEl.style.width = `${pct}%`;
+        completeBanner.hidden = found < total;
+        listEl.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        SECRET_CATALOG.forEach(([id, title, hint], idx) => {
+          const unlocked = unlockedSecrets.has(id);
+          const num = String(idx + 1).padStart(2, '0');
+          const row = document.createElement('div');
+          row.className = `dossier-item${unlocked ? ' is-unlocked' : ''}`;
+          const mark = document.createElement('span');
+          mark.className = 'dossier-mark';
+          mark.textContent = unlocked ? `✓${num}` : `□${num}`;
+          const body = document.createElement('div');
+          const t = document.createElement('div');
+          t.className = 'dossier-item-title';
+          t.textContent = unlocked ? title : '???';
+          body.appendChild(t);
+          const h = document.createElement('div');
+          h.className = 'dossier-item-hint';
+          h.textContent = unlocked ? `已收录 · ${hint}` : `线索：${hint}`;
+          body.appendChild(h);
+          row.appendChild(mark);
+          row.appendChild(body);
+          frag.appendChild(row);
+        });
+        listEl.appendChild(frag);
+      };
+
+      onSecretsUpdated = () => {
+        if (!backdrop.hidden) renderDossier();
+      };
+
+      const openDossier = () => {
+        backdrop.hidden = false;
+        unlockSecret('dossier_open');
+        renderDossier();
+      };
+
+      const closeDossier = () => {
+        backdrop.hidden = true;
+        confirmingReset = false;
+        clearTimeout(resetConfirmTimer);
+        if (resetBtn) resetBtn.textContent = '重置记录';
+      };
+
+      closeBtn.addEventListener('click', closeDossier);
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeDossier();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !backdrop.hidden) {
+          e.preventDefault();
+          closeDossier();
+        }
+      });
+
+      resetBtn.addEventListener('click', () => {
+        if (!confirmingReset) {
+          confirmingReset = true;
+          resetBtn.textContent = '再点一次确认清空';
+          clearTimeout(resetConfirmTimer);
+          resetConfirmTimer = setTimeout(() => {
+            confirmingReset = false;
+            resetBtn.textContent = '重置记录';
+          }, 3500);
+          return;
+        }
+        confirmingReset = false;
+        clearTimeout(resetConfirmTimer);
+        resetBtn.textContent = '重置记录';
+        unlockedSecrets.clear();
+        try { localStorage.removeItem(SECRET_STORE_KEY); } catch (_) {}
+        renderDossier();
+      });
+
+      // 隐蔽触发入口：连点左下角版权信息 5 下 → 打开异常收集档案
+      const copyrightEl = document.getElementById('copyrightText');
+      if (copyrightEl) {
+        let streak = 0;
+        let lastClickAt = 0;
+        copyrightEl.addEventListener('click', () => {
+          const now = Date.now();
+          streak = (now - lastClickAt <= 2500) ? streak + 1 : 1;
+          lastClickAt = now;
+          if (streak >= 5) {
+            streak = 0;
+            try { window.getSelection()?.removeAllRanges(); } catch (_) {}
+            openDossier();
+          }
+        });
+      }
+
+      window.archive = () => {
+        unlockSecret('console_cmd');
+        openDossier();
+        logAbnormality('T-01-03 档案', '已展开站内异常收集档案面板');
+        return '📂';
+      };
+    })();
   </script>
 </body>
 </html>
