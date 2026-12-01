@@ -111,6 +111,11 @@
       color: #fff;
       text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
     }
+    .scallion-word::selection {
+      background: #28c25a;
+      color: #fff;
+      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+    }
     html { scroll-behavior: smooth; }
     html.is-drag-scrolling { scroll-behavior: auto !important; }
     body {
@@ -659,6 +664,70 @@
       transform: translate(-50%, -50%) translateY(10px) scale(.86);
       pointer-events: none;
     }
+    .dropped-scallion {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 47;
+      padding: 1px 6px;
+      background: #28c25a;
+      border: 0;
+      box-shadow: 0 3px 12px rgba(40, 194, 90, .55);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      line-height: 1.45;
+      white-space: nowrap;
+      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transform: translate(-50%, -50%);
+      transition: opacity .35s ease, transform .18s ease;
+    }
+    .dropped-scallion.is-popping { animation: icecreamPopOut .34s cubic-bezier(.22, 1.38, .36, 1); }
+    .dropped-scallion.is-dragging {
+      cursor: grabbing;
+      transition: none;
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+    .dropped-scallion.is-melting {
+      opacity: 0;
+      transform: translate(-50%, -50%) translateY(10px) scale(.86);
+      pointer-events: none;
+    }
+    .portrait-stage.is-brain-frozen img {
+      filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(0 0 18px rgba(125, 238, 255, .94)) drop-shadow(0 0 30px rgba(80, 195, 255, .58)) brightness(1.06);
+      animation: brainFreezeShiver .22s ease-in-out infinite;
+    }
+    @keyframes brainFreezeShiver {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      25% { transform: translate3d(-2.5px, 1px, 0) rotate(-.8deg); }
+      75% { transform: translate3d(2.5px, -1px, 0) rotate(.8deg); }
+    }
+    .portrait-stage.is-scallion-dodging {
+      transition: transform .15s cubic-bezier(.18, .9, .32, 1);
+    }
+    .portrait-stage.is-scallion-returning {
+      transition: transform .42s cubic-bezier(.22, 1, .36, 1);
+    }
+    .music-note {
+      position: fixed;
+      z-index: 50;
+      pointer-events: none;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff7b8;
+      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, 0 0 10px rgba(209, 0, 255, .85);
+      transform: translate(-50%, -50%);
+      animation: musicNoteFloat .92s cubic-bezier(.2, .8, .3, 1) forwards;
+    }
+    @keyframes musicNoteFloat {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(.72) rotate(-10deg); }
+      18% { opacity: 1; transform: translate(calc(-50% + var(--nx, 8px) * .3), -12px) scale(1.08) rotate(6deg); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--nx, 8px)), -48px) scale(.92) rotate(14deg); }
+    }
     .icecream-whisper {
       position: absolute;
       left: calc(100% + 10px);
@@ -768,7 +837,10 @@
     body[data-lamp-level="2"] .lamp-panel { box-shadow: 5px 5px 0 var(--purple), 0 0 14px rgba(255, 214, 62, .14); }
     body[data-lamp-level="3"] .lamp-panel { box-shadow: 5px 5px 0 var(--purple), 0 0 24px rgba(255, 224, 82, .26); }
     body[data-lamp-level="4"] .lamp-panel { box-shadow: 5px 5px 0 var(--purple), 0 0 38px rgba(255, 236, 118, .44); }
-    .lamp-button { position: relative; width: 92px; height: 92px; display: grid; place-items: center; cursor: pointer; border: 0; background: transparent; padding: 0; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .lamp-slot { width: 92px; height: 92px; flex: 0 0 auto; display: grid; place-items: center; }
+    .lamp-button { position: relative; width: 92px; height: 92px; display: grid; place-items: center; cursor: pointer; border: 0; background: transparent; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .lamp-button.is-lantern-floating { position: fixed; left: 0; top: 0; z-index: 49; cursor: grabbing; }
+    .lamp-button.is-lantern-docking { transition: transform .32s cubic-bezier(.22, 1.15, .36, 1); }
     .lamp-button:focus-visible { outline: 3px solid #fff; outline-offset: 8px; }
     .pixel-lamp { width: 82px; height: 82px; image-rendering: pixelated; overflow: visible; transition: filter .6s ease, transform .18s ease; }
     .pixel-lamp.is-overheated { animation: lampOverheat .36s ease; }
@@ -1102,7 +1174,7 @@
     }
     .dossier-reset:hover { background: rgba(255, 50, 120, .2); color: #fff; }
     @media print {
-      .lamp-ambient, .dark-cursor-glow, .dossier-backdrop, .shooting-star, .cat-pawprint, .laser-dot, .sky-charge-ring, .icecream-flake, .dark-firefly, .dropped-icecream, .drop-bubble, .portrait-sulk, .cat-away-note { display: none !important; }
+      .lamp-ambient, .dark-cursor-glow, .dossier-backdrop, .shooting-star, .cat-pawprint, .laser-dot, .sky-charge-ring, .icecream-flake, .dark-firefly, .dropped-icecream, .dropped-scallion, .music-note, .drop-bubble, .portrait-sulk, .cat-away-note { display: none !important; }
       .print-secret {
         display: block;
         margin: 18px 0 0;
@@ -1243,10 +1315,10 @@
     <section id="profile"><div class="wrap"><h2 class="headline section-title">幻末图鉴</h2><p class="profile-facts">喜欢的天气：<button type="button" id="secretWeather" class="secret-tag" data-secret="冰淇淋雨天" aria-live="polite">？？？</button><br />尾巴长度：<button type="button" id="secretTail" class="secret-tag" data-secret="似乎会受到外界观测的影响(0_x)" aria-live="polite">数据异常</button><br />喜欢的冰淇淋口味：<button type="button" id="secretFlavor" class="secret-tag" data-secret="反正不是冰箱里的串味冰淇淋" aria-live="polite">机密</button></p><p id="introLine" class="intro-line">由于幻末极为神秘，图鉴暂未更新。</p></div></section>
     <section id="habits"><div class="wrap"><h2 class="headline section-title">幻末的生活习性</h2><div class="grid">
       <article class="card" id="cornerCard"><div class="card-number">栖息地</div><p>常出没于没人的角落</p><span class="corner-eyes" aria-hidden="true">O.o</span></article>
-      <article class="card"><div class="card-number">出没时间</div><p>多于夜晚进行活动（肯定不是因为睡不着TwT</p></article>
+      <article class="card" id="nightCard"><div class="card-number">出没时间</div><p>多于夜晚进行活动（肯定不是因为睡不着TwT</p></article>
       <article class="card" id="dietCard"><div class="card-number">饮食习惯</div><p>喜欢的食物是…<span style="white-space:nowrap">冰淇淋</span><br />！</p></article>
     </div></div></section>
-    <section id="lamp"><div class="wrap"><div class="lamp-panel"><button class="lamp-button" id="lampButton" type="button" aria-label="点击让小灯泡变亮"><svg id="pixelLamp" class="pixel-lamp" data-level="0" viewBox="0 0 16 16" role="img" aria-label="可点击的像素灯泡"><g shape-rendering="crispEdges">
+    <section id="lamp"><div class="wrap"><div class="lamp-panel"><div class="lamp-slot" id="lampSlot"><button class="lamp-button" id="lampButton" type="button" aria-label="点击让小灯泡变亮"><svg id="pixelLamp" class="pixel-lamp" data-level="0" viewBox="0 0 16 16" role="img" aria-label="可点击的像素灯泡"><g shape-rendering="crispEdges">
       <!-- 保持原始 16x16 无描边像素造型，按顶/上/中/下分区控制亮度层次 -->
       <g class="lamp-crown"><rect x="6" y="0" width="4" height="1"/><rect x="4" y="1" width="8" height="1"/></g>
       <g class="lamp-top"><rect x="3" y="2" width="10" height="1"/></g>
@@ -1258,7 +1330,7 @@
       <g class="lamp-nub"><rect x="7" y="14" width="2" height="1"/></g>
       <g class="lamp-shine"><rect x="5" y="3" width="1" height="1"/></g>
       <g class="lamp-filament"><rect x="6" y="4" width="1" height="3"/><rect x="9" y="4" width="1" height="3"/><rect x="7" y="6" width="2" height="1"/></g>
-    </g></svg></button><div class="lamp-copy"><p id="lampMessage" aria-live="polite">It’s time to sleep!</p></div></div></div></section>
+    </g></svg></button></div><div class="lamp-copy"><p id="lampMessage" aria-live="polite">It’s time to sleep!</p></div></div></div></section>
   </main>
   <div class="ticker" aria-label="循环播放的底部文本">
     <div class="wrap ticker-inner">
@@ -1273,7 +1345,7 @@
         <div class="ticker-item">“只有笨蛋才会认为所有的幻末都是假的！”一只愚蠢的幻末如是说道。</div>
         <div class="ticker-item">温馨提示：如果连续吃太多冰淇淋，可能会导致幻末脑袋被冻住成为愚蠢的幻末</div>
         <div class="ticker-item">全球冰淇淋的数量正在快速减少。</div>
-        <div class="ticker-item">专家提醒：切勿将冰淇淋与大葱同格存放，此举极易引发野生幻末的强烈应激反应</div>
+        <div class="ticker-item">专家提醒：切勿将冰淇淋与<span class="scallion-word">大葱</span>同格存放，此举极易引发野生幻末的强烈应激反应</div>
         <div class="ticker-item">温馨提示：如遇正在捧着发光小灯泡的幻末，请勿出于好奇将其太阳反复点亮。</div>
       </div></div>
     </div>
@@ -1292,7 +1364,7 @@
         <div class="dossier-progress-wrap">
           <div class="dossier-progress-row">
             <span>隐藏异常发现进度</span>
-            <span class="dossier-progress-count" id="dossierCount">0 / 95</span>
+            <span class="dossier-progress-count" id="dossierCount">0 / 100</span>
           </div>
           <div class="dossier-bar"><div class="dossier-bar-fill" id="dossierBarFill"></div></div>
           <div class="dossier-complete-banner" id="dossierCompleteBanner" hidden>★ 全收集达成：你已经比幻末本人还了解这个网站了O.o</div>
@@ -1391,6 +1463,11 @@
       ['sun_melt_icecream', '太阳 5 档加速晒化半空冰淇淋', '把像素灯泡点到最亮太阳档，再把冰淇淋拖到半空看它 2 秒融化'],
       ['lamp_morse_sos', '用小灯泡敲出 SOS 摩斯电码', '对像素灯泡用左/右键或长/短按敲出 ··· --- ···（左右互换同样生效），闪三下白光召唤电台空投'],
       ['url_hash_theater', '抓包地址栏 # 后缀三秒小剧场', '触发彩蛋时留意浏览器网址栏末尾，看 #O.o → #o.O → #偷吃一口冰淇淋 → #装作无事发生 悄悄演完恢复干净网址'],
+      ['portrait_brain_freeze', '一分钟连喂三个冰淇淋脑袋冻住', '1 分钟内连续喂幻末吃满 3 个冰淇淋，把她冻成傻乎乎的笨蛋幻末（可用暖灯解冻）'],
+      ['scallion_panic', '抠出葱绿「大葱」吓跑幻末', '从幻末资讯里划选弹出葱绿色“大葱”靠近幻末看她磁铁般滑步逃跑，或撞上冰淇淋触发串味大爆炸'],
+      ['lamp_lantern', '拎起像素小灯泡当手电筒', '按住像素小灯泡直接拖离灯座到处照明（照角落、暖幻末或烤化半空冰淇淋）'],
+      ['music_box_stars', '数字键八音盒弹落流星雨', '按键盘数字键 1~6 弹奏像素八音盒，依次弹出 1 1 5 5 6 6 5 召唤五连流星雨'],
+      ['night_card_check', '抱小猫去出没时间查岗', '把顶栏小猫抱到“出没时间”卡片上触发陪熬夜吐槽（深夜还会触发幻末 TwT）'],
       ['cat_catch_firefly', '抓到暗夜怕生小萤火虫', '关灯 0 档浮出小萤火虫时，拎小猫或用红点引小猫扑中它'],
       ['title_backspace', '按退格键偷偷删掉大标题', '在网页任意处连按键盘 Backspace 退格键，一格格删掉 Tealido幻末'],
       ['portrait_backflip', '双击幻末立绘 360° 后空翻', '快速双击首页幻末立绘让她原地翻跟头（连翻 3 次变陀螺幻末）'],
@@ -1440,12 +1517,20 @@
     let triggerCatQuake = () => {};
     let triggerCatIcecreamDrop = () => {};
     let triggerCatZeroGravity = () => {};
+    let triggerCatSpeech = () => {};
     let tryCatchFireflyAtRect = () => false;
     let tryBatIcecreamAtRect = () => false;
     let triggerCatPounceIcecream = () => false;
     let airdropEmergencyIcecream = () => {};
+    let meltIcecreamNearRect = () => false;
+    let setFaviconCatAway = () => {};
+    let triggerPortraitBrainFreeze = () => {};
+    let thawPortraitBrainFreeze = () => false;
+    let repelPortraitFromScallion = () => false;
+    let resetPortraitScallionDodge = () => {};
     let playUrlHashTheater = () => false;
     let isPlayingHashTheater = false;
+    const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
     let applyRemoteZeroGravity = () => {};
     let handleRemoteCatPortalIn = () => {};
     let handleRemoteCatPortalReturn = () => {};
@@ -1746,6 +1831,72 @@
           osc.start(t0);
           osc.stop(t0 + 0.155);
         });
+      });
+    };
+
+    const playBrainFreezeSound = () => {
+      withAudio((ctx, out) => {
+        const base = ctx.currentTime + 0.004;
+        [1318.5, 1174.7, 987.8].forEach((freq, idx) => {
+          const t0 = base + idx * 0.068;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.036, t0 + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+          osc.connect(g);
+          g.connect(out);
+          osc.start(t0);
+          osc.stop(t0 + 0.15);
+        });
+      });
+    };
+
+    const playScallionBoomSound = () => {
+      withAudio((ctx, out) => {
+        const now = ctx.currentTime + 0.004;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(290, now);
+        osc.frequency.exponentialRampToValueAtTime(68, now + 0.22);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.045, now + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+        osc.connect(g);
+        g.connect(out);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      });
+    };
+
+    const playMusicBoxNote = (freq) => {
+      withAudio((ctx, out) => {
+        const now = ctx.currentTime + 0.003;
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const g1 = ctx.createGain();
+        const g2 = ctx.createGain();
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+        g1.gain.setValueAtTime(0.0001, now);
+        g1.gain.linearRampToValueAtTime(0.042, now + 0.005);
+        g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+        g2.gain.setValueAtTime(0.0001, now);
+        g2.gain.linearRampToValueAtTime(0.014, now + 0.004);
+        g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        osc1.connect(g1);
+        osc2.connect(g2);
+        g1.connect(out);
+        g2.connect(out);
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.44);
+        osc2.stop(now + 0.20);
       });
     };
 
@@ -2213,6 +2364,7 @@
 
         if (playSound) playMeow();
       };
+      triggerCatSpeech = (text, playSound = true) => showCatMeow(text, playSound);
 
       // 轻抚顶栏小猫（光标左右摸 3 下）或鼠标右键点小猫 -> 眯眼呼噜噜~
       let catPetPrevX = null;
@@ -2567,6 +2719,7 @@
         const fromTop = catAwayManualOnly;
         isCatAway = false;
         catAwayManualOnly = false;
+        setFaviconCatAway(false);
         clearTimeout(catAwaySafetyTimer);
         clearTimeout(catPortalZipTimer);
         catSlot.classList.remove('is-away');
@@ -2598,6 +2751,7 @@
         if (isCatAway || isCatVisiting) return;
         isCatAway = true;
         catAwayManualOnly = side === 'top';
+        setFaviconCatAway(true);
         clearTimeout(catDockTimer);
         clearTimeout(catAwaySafetyTimer);
         clearTimeout(catPortalZipTimer);
@@ -2886,6 +3040,25 @@
           triggered = true;
         } else if (!hitCorner) {
           hitCatCornerActive = false;
+        }
+
+        // 4.5) 抱小猫到“出没时间”卡片 -> 触发陪熬夜吐槽（深夜时幻末再冒一句 TwT）
+        const nightEl = document.getElementById('nightCard');
+        const hitNight = overlaps(nightEl);
+        if (hitNight && !catButton._hitNightActive && nowMove > (catButton._nightCooldownUntil || 0)) {
+          catButton._hitNightActive = true;
+          catButton._nightCooldownUntil = nowMove + 2400;
+          unlockSecret('night_card_check');
+          showCatMeow(fromLaser ? '红点也在陪熬夜喵…' : '陪你一起熬夜喵…');
+          const bjHourNow = new Date(Date.now() + 8 * 3600 * 1000).getUTCHours();
+          if (bjHourNow >= 22 || bjHourNow < 6) {
+            const nr = nightEl.getBoundingClientRect();
+            triggerPortraitSpeech('TwT', nr.left + nr.width * 0.5, Math.max(96, nr.top + 18));
+          }
+          if (fromLaser) unlockSecret('laser_interact');
+          triggered = true;
+        } else if (!hitNight) {
+          catButton._hitNightActive = false;
         }
 
         // 5) 闻“饮食习惯”冰淇淋卡片
@@ -3754,7 +3927,6 @@
       let lastMobileTapAt = 0;
 
       const heroButtons = Array.from(document.querySelectorAll('.hero-actions .button'));
-      const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
       let holdTimer1 = null;
       let holdTimer2 = null;
       let isPortraitThrowing = false;
@@ -4186,11 +4358,113 @@
       heroPortrait.addEventListener('pointerdown', resetPortraitHoverMove);
 
       let sunLineShownForCurrentSun = false;
+      let isPortraitBrainFrozen = false;
+      let brainFreezeTimer = null;
+      let brainFreezeClickIdx = 0;
+      let scallionDodgeReturnTimer = null;
+      let lastScallionCryAt = 0;
+      const FROZEN_SILLY_LINES = [
+        '阿巴阿巴…1+1=冰淇淋…@x@',
+        '脑子冻成冰块了…我是谁我在哪O.o',
+        '嘶——头好冰，快拿暖和的灯烤烤我TwT'
+      ];
       resetSunPortraitFlag = () => { sunLineShownForCurrentSun = false; };
+
+      triggerPortraitBrainFreeze = () => {
+        isPortraitBrainFrozen = true;
+        brainFreezeClickIdx = 0;
+        clearTimeout(brainFreezeTimer);
+        portraitStage.classList.add('is-brain-frozen');
+        playBrainFreezeSound();
+        unlockSecret('portrait_brain_freeze');
+        showPortraitBubble('嘶——吃太快脑袋冻住了！！变成笨蛋幻末了@x@');
+        brainFreezeTimer = setTimeout(() => {
+          isPortraitBrainFrozen = false;
+          portraitStage.classList.remove('is-brain-frozen');
+        }, 7000);
+      };
+
+      thawPortraitBrainFreeze = (customLine = '暖和过来啦！！脑子解冻成功，又能继续吃冰淇淋了UwU') => {
+        if (!isPortraitBrainFrozen) return false;
+        isPortraitBrainFrozen = false;
+        clearTimeout(brainFreezeTimer);
+        brainFreezeTimer = null;
+        portraitStage.classList.remove('is-brain-frozen');
+        playPortraitAnim('is-poked', 380);
+        showPortraitBubble(customLine);
+        return true;
+      };
+
+      repelPortraitFromScallion = (sx, sy) => {
+        if (isDragging || isPortraitThrowing || !portraitStage || !heroPortrait) return false;
+        const pRect = heroPortrait.getBoundingClientRect();
+        if (pRect.width <= 0 || pRect.height <= 0 || pRect.bottom < 0 || pRect.top > window.innerHeight) return false;
+        const pCx = pRect.left + pRect.width * 0.5;
+        const pCy = pRect.top + pRect.height * 0.52;
+        let vx = pCx - sx;
+        let vy = pCy - sy;
+        const dist = Math.hypot(vx, vy);
+        if (dist > 255) return false;
+        if (dist < 1) { vx = -1; vy = -0.3; }
+        const ux = vx / Math.max(1, dist);
+        const uy = vy / Math.max(1, dist);
+        const push = (255 - dist) * 1.15 + 34;
+
+        const baseRect = portraitBox.getBoundingClientRect();
+        const minDx = Math.min(-180, -(baseRect.left - 18));
+        const maxDx = Math.max(90, window.innerWidth - baseRect.right - 18);
+        const minDy = Math.min(-120, -(baseRect.top - 72));
+        const maxDy = Math.max(110, window.innerHeight - baseRect.bottom - 18);
+        const curMatrix = portraitStage.dataset.dodgeX ? [Number(portraitStage.dataset.dodgeX) || 0, Number(portraitStage.dataset.dodgeY) || 0] : [0, 0];
+        let nextX = clamp(curMatrix[0] + ux * push * 0.42, minDx, maxDx);
+        let nextY = clamp(curMatrix[1] + uy * push * 0.34, minDy, maxDy);
+        // 若已被逼到墙角，顺着侧向滑步逃出死角！
+        if (Math.hypot(nextX - curMatrix[0], nextY - curMatrix[1]) < 8) {
+          nextX = clamp(curMatrix[0] + (curMatrix[0] > (minDx + maxDx) * 0.5 ? -110 : 110), minDx, maxDx);
+          nextY = clamp(curMatrix[1] + (uy >= 0 ? -55 : 55), minDy, maxDy);
+        }
+        portraitStage.dataset.dodgeX = nextX.toFixed(1);
+        portraitStage.dataset.dodgeY = nextY.toFixed(1);
+        clearTimeout(scallionDodgeReturnTimer);
+        portraitStage.classList.remove('is-scallion-returning');
+        portraitStage.classList.add('is-scallion-dodging');
+        portraitStage.style.transform = `translate3d(${nextX.toFixed(1)}px, ${nextY.toFixed(1)}px, 0) rotate(${(nextX * 0.035).toFixed(1)}deg)`;
+
+        unlockSecret('scallion_panic');
+        const nowS = Date.now();
+        if (nowS - lastScallionCryAt >= 1650) {
+          lastScallionCryAt = nowS;
+          showPortraitBubble('我正在吃冰淇淋TwT！！');
+        }
+        scallionDodgeReturnTimer = setTimeout(() => {
+          resetPortraitScallionDodge();
+        }, 1600);
+        return true;
+      };
+
+      resetPortraitScallionDodge = () => {
+        clearTimeout(scallionDodgeReturnTimer);
+        scallionDodgeReturnTimer = null;
+        if (!portraitStage || isDragging || isPortraitThrowing) return;
+        if (!portraitStage.dataset.dodgeX && !portraitStage.dataset.dodgeY) return;
+        delete portraitStage.dataset.dodgeX;
+        delete portraitStage.dataset.dodgeY;
+        portraitStage.classList.remove('is-scallion-dodging');
+        portraitStage.classList.add('is-scallion-returning');
+        portraitStage.style.transform = '';
+        setTimeout(() => portraitStage.classList.remove('is-scallion-returning'), 440);
+      };
 
       heroPortrait.addEventListener('click', () => {
         if (suppressClick) return;
         unlockSecret('portrait_poke');
+        if (isPortraitBrainFrozen) {
+          playBrainFreezeSound();
+          const silly = FROZEN_SILLY_LINES[brainFreezeClickIdx % FROZEN_SILLY_LINES.length];
+          brainFreezeClickIdx += 1;
+          showPortraitBubble(silly);
+          return;
+        }
         const isMobileTap = lastPointerType === 'touch' || (lastPointerType !== 'mouse' && window.matchMedia('(pointer: coarse)').matches);
         if (isMobileTap) {
           const nowMs = Date.now();
@@ -4341,14 +4615,24 @@
         }
       };
 
+      let icecreamEatStreakTimes = [];
+
       const feedIcecreamToPortrait = (fx, fy, fromCatPass = false) => {
         unlockSecret('text_drag_icecream');
         if (fromCatPass) unlockSecret('cat_bat_icecream');
         try { window.getSelection()?.removeAllRanges(); } catch (_) {}
-        playPortraitAnim('is-poked', 380);
-        showPortraitBubble(fromCatPass ? '哇！！小猫把冰淇淋传球给我了，好耶UwU' : '啊呜！直接从网页上抠冰淇淋喂我，好耶UwU');
+        const nowFeed = Date.now();
+        icecreamEatStreakTimes = icecreamEatStreakTimes.filter((t) => nowFeed - t <= 60000);
+        icecreamEatStreakTimes.push(nowFeed);
         burstIcecreamSparks(fx, fy, fromCatPass ? 12 : 8);
         playUrlHashTheater();
+        if (icecreamEatStreakTimes.length >= 3) {
+          icecreamEatStreakTimes = [];
+          triggerPortraitBrainFreeze();
+          return;
+        }
+        playPortraitAnim('is-poked', 380);
+        showPortraitBubble(fromCatPass ? '哇！！小猫把冰淇淋传球给我了，好耶UwU' : '啊呜！直接从网页上抠冰淇淋喂我，好耶UwU');
       };
 
       airdropEmergencyIcecream = (anchorEl) => {
@@ -4366,6 +4650,53 @@
       };
 
       const activeIcecreamChips = new Set();
+      const activeScallionChips = new Set();
+
+      const detonateScallionIcecream = (iceCtrl, scalCtrl, bx, by) => {
+        if (iceCtrl) iceCtrl.cleanup();
+        if (scalCtrl) scalCtrl.cleanup();
+        resetPortraitScallionDodge();
+        playScallionBoomSound();
+        unlockSecret('scallion_panic');
+        const colors = ['#d100ff', '#28c25a', '#ffffff', '#ffe866', '#72ff9d'];
+        for (let i = 0; i < 16; i++) {
+          const s = document.createElement('span');
+          s.className = 'wish-spark';
+          const angle = (Math.PI * 2 * i) / 16;
+          const dist = 30 + Math.random() * 44;
+          s.style.left = `${bx}px`;
+          s.style.top = `${by}px`;
+          s.style.background = colors[i % colors.length];
+          s.style.setProperty('--sx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+          s.style.setProperty('--sy', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+          document.body.appendChild(s);
+          setTimeout(() => s.remove(), 680);
+        }
+        triggerPortraitSpeech('住手！！你居然把冰淇淋和大葱放一起了！！串味了TwT！！', bx, by);
+        playUrlHashTheater(['#冰淇淋+大葱', '#警告！串味反应', '#全毁了TwT', '#装作无事发生'], true);
+      };
+
+      meltIcecreamNearRect = (lRect) => {
+        if (!activeIcecreamChips.size || !lRect) return false;
+        for (const ctrl of Array.from(activeIcecreamChips)) {
+          if (ctrl.isRemoved()) continue;
+          const r = ctrl.el.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) continue;
+          const hit = !(lRect.right < r.left - 18 || lRect.left > r.right + 18
+            || lRect.bottom < r.top - 18 || lRect.top > r.bottom + 18);
+          if (hit) {
+            const mx = ctrl.getX();
+            const my = ctrl.getY();
+            ctrl.el.classList.add('is-melting');
+            setTimeout(() => ctrl.cleanup(), 260);
+            unlockSecret('lamp_lantern');
+            unlockSecret('sun_melt_icecream');
+            triggerPortraitSpeech('喂！！别拿小灯泡烤我的冰淇淋啊TwT', mx, my);
+            return true;
+          }
+        }
+        return false;
+      };
 
       tryBatIcecreamAtRect = (catRect, nowMs = Date.now()) => {
         if (!activeIcecreamChips.size || !catRect) return false;
@@ -4592,7 +4923,8 @@
           isRemoved: () => chipRemoved,
           isBusy: () => chipRemoved || chipPointerId !== null || chip.classList.contains('is-melting'),
           forceReleaseForPounce,
-          batFromCat
+          batFromCat,
+          cleanup: () => cleanupChip()
         };
         activeIcecreamChips.add(chipCtrl);
 
@@ -4644,6 +4976,13 @@
 
           if (!icecreamTopScrollRaf && isBesidePortrait(cx, cy)) {
             triggerIcecreamCry(cx, cy);
+          }
+
+          for (const scal of activeScallionChips) {
+            if (!scal.isRemoved() && Math.hypot(cx - scal.getX(), cy - scal.getY()) <= 44) {
+              detonateScallionIcecream(chipCtrl, scal, (cx + scal.getX()) * 0.5, (cy + scal.getY()) * 0.5);
+              return;
+            }
           }
         };
 
@@ -4711,19 +5050,141 @@
         armMeltTimers(initialLifeMs, ignoreInitialSolar);
       };
 
-      // 精确定位选区中「冰淇淋」三个字的屏幕矩形，兼容卡片与底部“幻末资讯”长句选词
-      const getIcecreamRectFromRange = (range) => {
+      // 弹出葱绿色底色「大葱」：拿着靠近幻末时她像同极磁铁一样滑步逃跑并喊「我正在吃冰淇淋TwT！！」，撞上冰淇淋直接串味大爆炸！
+      const spawnDroppedScallion = (initX, initY, initialLifeMs = 6000, fromPopOut = true) => {
+        const chip = document.createElement('span');
+        chip.className = fromPopOut ? 'dropped-scallion is-popping' : 'dropped-scallion';
+        chip.textContent = '大葱';
+        let cx = clamp(initX || window.innerWidth * 0.5, 46, window.innerWidth - 46);
+        let cy = clamp(initY || window.innerHeight * 0.5, 76, window.innerHeight - 36);
+        chip.style.left = `${cx.toFixed(1)}px`;
+        chip.style.top = `${cy.toFixed(1)}px`;
+        document.body.appendChild(chip);
+        if (fromPopOut) setTimeout(() => chip.classList.remove('is-popping'), 360);
+
+        let fadeTimer = null;
+        let removeTimer = null;
+        let ptrId = null;
+        let startDragY = cy;
+        let canJumpTop = false;
+        let jumpedTop = false;
+        let removed = false;
+
+        const armTimers = (ms = 6000) => {
+          clearTimeout(fadeTimer);
+          clearTimeout(removeTimer);
+          chip.classList.remove('is-melting');
+          fadeTimer = setTimeout(() => {
+            if (ptrId !== null) return;
+            chip.classList.add('is-melting');
+          }, Math.max(200, ms - 350));
+          removeTimer = setTimeout(() => {
+            if (ptrId !== null) return;
+            cleanupScallion();
+          }, ms);
+        };
+
+        const scalCtrl = {
+          el: chip,
+          getX: () => cx,
+          getY: () => cy,
+          isRemoved: () => removed,
+          cleanup: () => cleanupScallion()
+        };
+        activeScallionChips.add(scalCtrl);
+
+        const onMove = (ev) => {
+          if (ptrId === null || ev.pointerId !== ptrId) return;
+          cx = clamp(ev.clientX, 36, window.innerWidth - 36);
+          cy = clamp(ev.clientY, 24, window.innerHeight - 24);
+          chip.style.left = `${cx.toFixed(1)}px`;
+          chip.style.top = `${cy.toFixed(1)}px`;
+
+          if (canJumpTop && !jumpedTop && Math.abs(ev.clientY - startDragY) >= 12) {
+            jumpedTop = true;
+            canJumpTop = false;
+            quickScrollToTop(300);
+          }
+
+          if (!icecreamTopScrollRaf) {
+            repelPortraitFromScallion(cx, cy);
+          }
+
+          for (const ice of activeIcecreamChips) {
+            if (!ice.isRemoved() && Math.hypot(cx - ice.getX(), cy - ice.getY()) <= 44) {
+              detonateScallionIcecream(ice, scalCtrl, (cx + ice.getX()) * 0.5, (cy + ice.getY()) * 0.5);
+              return;
+            }
+          }
+        };
+
+        const onUp = (ev) => {
+          if (ptrId === null || (ev && ev.pointerId !== undefined && ev.pointerId !== ptrId)) return;
+          ptrId = null;
+          activeIcecreamChipDragging = false;
+          chip.classList.remove('is-dragging');
+          if (isPointOnElement(cx, cy, catButton, 18) || isPointOnElement(cx, cy, catSlot, 18)) {
+            cleanupScallion();
+            triggerCatSpeech('喵呜！！猫最讨厌大葱味了喵>_<');
+            unlockSecret('scallion_panic');
+            return;
+          }
+          if (!icecreamTopScrollRaf) repelPortraitFromScallion(cx, cy);
+          armTimers(6000);
+        };
+
+        const cleanupScallion = () => {
+          if (removed) return;
+          removed = true;
+          activeScallionChips.delete(scalCtrl);
+          clearTimeout(fadeTimer);
+          clearTimeout(removeTimer);
+          if (ptrId !== null) {
+            ptrId = null;
+            activeIcecreamChipDragging = false;
+          }
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          chip.remove();
+        };
+
+        chip.addEventListener('pointerdown', (ev) => {
+          if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          clearTimeout(fadeTimer);
+          clearTimeout(removeTimer);
+          chip.classList.remove('is-melting');
+          ptrId = ev.pointerId;
+          activeIcecreamChipDragging = true;
+          startDragY = ev.clientY;
+          const scroller = document.scrollingElement || document.documentElement;
+          canJumpTop = scroller.scrollTop > 4;
+          jumpedTop = false;
+          chip.classList.add('is-dragging');
+        });
+
+        window.addEventListener('pointermove', onMove, { passive: true });
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+        armTimers(initialLifeMs);
+      };
+
+      // 精确定位选区中指定关键词（如「冰淇淋」或「大葱」）的屏幕矩形
+      const getWordRectFromRange = (range, word) => {
         try {
+          const wLen = word.length;
           const ancestor = range.commonAncestorContainer;
           if (ancestor && ancestor.nodeType === Node.TEXT_NODE) {
             const val = ancestor.nodeValue || '';
             const startOff = Math.max(0, range.startOffset);
-            const idx = val.indexOf('冰淇淋', startOff);
-            const hitIdx = idx !== -1 ? idx : val.indexOf('冰淇淋');
+            const idx = val.indexOf(word, startOff);
+            const hitIdx = idx !== -1 ? idx : val.indexOf(word);
             if (hitIdx !== -1) {
               const r = document.createRange();
               r.setStart(ancestor, hitIdx);
-              r.setEnd(ancestor, hitIdx + 3);
+              r.setEnd(ancestor, hitIdx + wLen);
               const rect = r.getBoundingClientRect();
               if (rect && (rect.width > 0 || rect.height > 0)) return rect;
             }
@@ -4733,11 +5194,11 @@
             while (node) {
               if (range.intersectsNode(node)) {
                 const val = node.nodeValue || '';
-                const idx = val.indexOf('冰淇淋');
+                const idx = val.indexOf(word);
                 if (idx !== -1) {
                   const r = document.createRange();
                   r.setStart(node, idx);
-                  r.setEnd(node, idx + 3);
+                  r.setEnd(node, idx + wLen);
                   const rect = r.getBoundingClientRect();
                   if (rect && (rect.width > 0 || rect.height > 0)) return rect;
                 }
@@ -4751,30 +5212,45 @@
         }
       };
 
-      // 划选页面任意处（含卡片与幻末资讯）的「冰淇淋」文字后，立刻从选中位置弹出紫色选中底色的「冰淇淋」（6 秒自动消失）
+      // 划选页面任意处的「冰淇淋」（紫底）或「大葱」（葱绿底）后，立刻从选中位置弹出可拖动物体
       const tryPopIcecreamFromSelection = () => {
         if (isDossierOpen() || isAnyDragging()) return;
         const sel = window.getSelection();
         if (!sel || sel.isCollapsed || !sel.rangeCount) return;
         const text = sel.toString().trim();
-        if (text.length < 3 || text.length > 64 || !/冰淇淋/.test(text)) return;
+        const hasIce = /冰淇淋/.test(text);
+        const hasScal = /大葱/.test(text);
+        if (text.length < 2 || text.length > 64 || (!hasIce && !hasScal)) return;
         const introEl = document.getElementById('introLine');
         if (introEl && sel.containsNode(introEl, true) && text.length > 36) return;
         const nowPop = Date.now();
         if (nowPop - lastSelectPopAt < 350) return;
-        let popX = window.innerWidth * 0.5;
-        let popY = window.innerHeight * 0.5;
+        const range = sel.getRangeAt(0);
+        let iceRect = null;
+        let scalRect = null;
         try {
-          const rect = getIcecreamRectFromRange(sel.getRangeAt(0));
-          if (!rect || (rect.width <= 0 && rect.height <= 0)) return;
-          popX = rect.left + rect.width * 0.5;
-          popY = clamp(rect.top + rect.height * 0.5 - 6, 76, window.innerHeight - 36);
+          if (hasIce) iceRect = getWordRectFromRange(range, '冰淇淋');
+          if (hasScal) scalRect = getWordRectFromRange(range, '大葱');
         } catch (_) {
           return;
         }
+        if ((!iceRect || (iceRect.width <= 0 && iceRect.height <= 0))
+          && (!scalRect || (scalRect.width <= 0 && scalRect.height <= 0))) return;
+
         lastSelectPopAt = nowPop;
         try { sel.removeAllRanges(); } catch (_) {}
-        spawnDroppedIcecream(popX, popY, 6000, true);
+        let iceX = 0;
+        if (iceRect && (iceRect.width > 0 || iceRect.height > 0)) {
+          iceX = iceRect.left + iceRect.width * 0.5;
+          const iceY = clamp(iceRect.top + iceRect.height * 0.5 - 6, 76, window.innerHeight - 36);
+          spawnDroppedIcecream(iceX, iceY, 6000, true);
+        }
+        if (scalRect && (scalRect.width > 0 || scalRect.height > 0)) {
+          let sx = scalRect.left + scalRect.width * 0.5;
+          if (iceX && Math.abs(sx - iceX) < 62) sx = iceX + 68;
+          const sy = clamp(scalRect.top + scalRect.height * 0.5 - 6, 76, window.innerHeight - 36);
+          spawnDroppedScallion(sx, sy, 6000, true);
+        }
       };
 
       window.addEventListener('pointerup', () => setTimeout(tryPopIcecreamFromSelection, 45), { passive: true });
@@ -5121,7 +5597,7 @@
       let chargeRingEl = null;
       let isSkyCharged = false;
       let suppressNextSkyClick = false;
-      const SKY_IGNORE_SELECTOR = 'header, a, button, img, svg, .card, .lamp-panel, .ticker, .eyebrow, h1, h2, p, span, .dossier-backdrop, .shooting-star, .dropped-icecream';
+      const SKY_IGNORE_SELECTOR = 'header, a, button, img, svg, .card, .lamp-panel, .ticker, .eyebrow, h1, h2, p, span, .dossier-backdrop, .shooting-star, .dropped-icecream, .dropped-scallion';
 
       const clearSkyCharge = () => {
         chargePointerId = null;
@@ -5591,6 +6067,57 @@
     const siteFavicon = document.getElementById('siteFavicon');
     const DEFAULT_FAVICON_HREF = siteFavicon ? siteFavicon.getAttribute('href') : 'assets/favicon.png';
     let glowingFaviconUrl = null;
+    let catAwayFaviconUrl = null;
+    let isFaviconGlowActive = false;
+    let isFaviconCatAwayActive = false;
+
+    const buildCatVisitingFavicon = () => {
+      const c = document.createElement('canvas');
+      c.width = 32;
+      c.height = 32;
+      const ctx = c.getContext('2d');
+      if (!ctx) return DEFAULT_FAVICON_HREF;
+      // 暗紫夜空小圆角底衬 + 从底边探头张望的白描边黑猫小脑袋与紫亮瞳孔
+      ctx.fillStyle = '#180e29';
+      ctx.beginPath();
+      ctx.arc(16, 16, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#d100ff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(6, 28);
+      ctx.lineTo(7, 8);
+      ctx.lineTo(13, 14);
+      ctx.lineTo(19, 14);
+      ctx.lineTo(25, 8);
+      ctx.lineTo(26, 28);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#09070d';
+      ctx.beginPath();
+      ctx.moveTo(8, 28);
+      ctx.lineTo(8.8, 11);
+      ctx.lineTo(13.4, 15.6);
+      ctx.lineTo(18.6, 15.6);
+      ctx.lineTo(23.2, 11);
+      ctx.lineTo(24, 28);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#f2beff';
+      ctx.fillRect(11, 19, 3, 4);
+      ctx.fillRect(18, 19, 3, 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(11, 19, 1.5, 1.5);
+      ctx.fillRect(18, 19, 1.5, 1.5);
+      ctx.fillStyle = '#ff9ec7';
+      ctx.fillRect(15, 23, 2, 1.6);
+      return c.toDataURL('image/png');
+    };
 
     const buildFallbackSunFavicon = () => {
       const c = document.createElement('canvas');
@@ -5616,41 +6143,55 @@
       return c.toDataURL('image/png');
     };
 
-    const setFaviconGlowing = (glowing) => {
+    const syncSiteFavicon = () => {
       if (!siteFavicon) return;
-      if (!glowing) {
-        siteFavicon.href = DEFAULT_FAVICON_HREF;
+      if (isFaviconCatAwayActive) {
+        if (!catAwayFaviconUrl) catAwayFaviconUrl = buildCatVisitingFavicon();
+        siteFavicon.href = catAwayFaviconUrl;
         return;
       }
-      if (glowingFaviconUrl) {
-        siteFavicon.href = glowingFaviconUrl;
-        return;
-      }
-      const img = new Image();
-      img.onload = () => {
-        try {
-          const c = document.createElement('canvas');
-          c.width = 32;
-          c.height = 32;
-          const ctx = c.getContext('2d');
-          const g = ctx.createRadialGradient(16, 16, 3, 16, 16, 16);
-          g.addColorStop(0, 'rgba(255, 250, 180, .95)');
-          g.addColorStop(0.6, 'rgba(255, 218, 64, .65)');
-          g.addColorStop(1, 'rgba(255, 200, 30, 0)');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, 32, 32);
-          ctx.drawImage(img, 4, 4, 24, 24);
-          glowingFaviconUrl = c.toDataURL('image/png');
-        } catch (_) {
-          glowingFaviconUrl = buildFallbackSunFavicon();
+      if (isFaviconGlowActive) {
+        if (glowingFaviconUrl) {
+          siteFavicon.href = glowingFaviconUrl;
+          return;
         }
-        if (lamp.dataset.level === '4') siteFavicon.href = glowingFaviconUrl;
-      };
-      img.onerror = () => {
-        glowingFaviconUrl = buildFallbackSunFavicon();
-        if (lamp.dataset.level === '4') siteFavicon.href = glowingFaviconUrl;
-      };
-      img.src = DEFAULT_FAVICON_HREF;
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const c = document.createElement('canvas');
+            c.width = 32;
+            c.height = 32;
+            const ctx = c.getContext('2d');
+            const g = ctx.createRadialGradient(16, 16, 3, 16, 16, 16);
+            g.addColorStop(0, 'rgba(255, 250, 180, .95)');
+            g.addColorStop(0.6, 'rgba(255, 218, 64, .65)');
+            g.addColorStop(1, 'rgba(255, 200, 30, 0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 32, 32);
+            ctx.drawImage(img, 4, 4, 24, 24);
+            glowingFaviconUrl = c.toDataURL('image/png');
+          } catch (_) {
+            glowingFaviconUrl = buildFallbackSunFavicon();
+          }
+          if (!isFaviconCatAwayActive && isFaviconGlowActive) siteFavicon.href = glowingFaviconUrl;
+        };
+        img.onerror = () => {
+          glowingFaviconUrl = buildFallbackSunFavicon();
+          if (!isFaviconCatAwayActive && isFaviconGlowActive) siteFavicon.href = glowingFaviconUrl;
+        };
+        img.src = DEFAULT_FAVICON_HREF;
+        return;
+      }
+      siteFavicon.href = DEFAULT_FAVICON_HREF;
+    };
+
+    const setFaviconGlowing = (glowing) => {
+      isFaviconGlowActive = Boolean(glowing);
+      syncSiteFavicon();
+    };
+    setFaviconCatAway = (away) => {
+      isFaviconCatAwayActive = Boolean(away);
+      syncSiteFavicon();
     };
 
     let lampIndex = 0;
@@ -5884,6 +6425,7 @@
         if (!alreadyPlayedSound) playLampSound();
         broadcastMultiverse('lamp_sync', { level: lampIndex, loop: lampLoop });
 
+        if (lampIndex >= 1) thawPortraitBrainFreeze();
         if (lampIndex === lampMessages.length - 1) {
           setFaviconGlowing(true);
           if (lampLoop >= 1) unlockSecret('lamp_loop');
@@ -5924,12 +6466,153 @@
       }
     };
 
+    let suppressNextLampClick = false;
+    const lampSlot = document.getElementById('lampSlot');
+    let lampDragPtrId = null;
+    let lampDragStartX = 0;
+    let lampDragStartY = 0;
+    let lampOriginX = 0;
+    let lampOriginY = 0;
+    let isLampDragging = false;
+    let lampDockTimer = null;
+    let lampHitCorner = false;
+    let lampHitPortrait = false;
+    const prevIsDraggingForLamp = isAnyDragging;
+    isAnyDragging = () => prevIsDraggingForLamp() || isLampDragging;
+
+    const undockLamp = (x, y) => {
+      clearTimeout(lampDockTimer);
+      lampButton.classList.remove('is-lantern-docking');
+      lampButton.classList.add('is-lantern-floating');
+      if (lampButton.parentNode !== document.body) document.body.appendChild(lampButton);
+      lampButton.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    };
+
+    const dockLampSmooth = () => {
+      if (!lampSlot) return;
+      const sr = lampSlot.getBoundingClientRect();
+      lampButton.classList.add('is-lantern-docking');
+      lampButton.style.transform = `translate3d(${sr.left.toFixed(1)}px, ${sr.top.toFixed(1)}px, 0)`;
+      clearTimeout(lampDockTimer);
+      lampDockTimer = setTimeout(() => {
+        lampButton.classList.remove('is-lantern-floating', 'is-lantern-docking');
+        lampButton.style.transform = '';
+        if (lampButton.parentNode !== lampSlot) lampSlot.appendChild(lampButton);
+      }, 330);
+    };
+
     lampButton.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey)) return;
+      e.preventDefault();
+      lampDragPtrId = e.pointerId;
+      lampDragStartX = e.clientX;
+      lampDragStartY = e.clientY;
+      const r = lampButton.getBoundingClientRect();
+      lampOriginX = r.left;
+      lampOriginY = r.top;
+      isLampDragging = false;
+      lampHitCorner = false;
+      lampHitPortrait = false;
       beginLampPress();
     });
-    window.addEventListener('pointerup', finishLampPress, { passive: true });
-    window.addEventListener('pointercancel', () => {
+
+    window.addEventListener('pointermove', (e) => {
+      if (lampDragPtrId === null || e.pointerId !== lampDragPtrId) return;
+      const dx = e.clientX - lampDragStartX;
+      const dy = e.clientY - lampDragStartY;
+      if (!isLampDragging && Math.hypot(dx, dy) >= 8) {
+        isLampDragging = true;
+        suppressNextLampClick = true;
+        lampPressDownAt = 0;
+        lampLastPressDur = 0;
+        lampSoundPlayedOnDown = false;
+        clearLampHoldState();
+        // 若灯泡处于熄灭 0 档且未烧断，拎起当手电筒时自动点到柔和暖光档方便照明！
+        if (!isLampBlown && lampIndex === 0) {
+          lampIndex = 2;
+          lamp.dataset.level = '2';
+          document.body.dataset.lampLevel = '2';
+          lampMessage.textContent = '小灯泡被你拧下来当手电筒啦O.o';
+        }
+        undockLamp(lampOriginX, lampOriginY);
+        unlockSecret('lamp_lantern');
+      }
+      if (!isLampDragging) return;
+
+      const lx = clamp(lampOriginX + dx, 6, window.innerWidth - 98);
+      const ly = clamp(lampOriginY + dy, 6, window.innerHeight - 98);
+      lampButton.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
+
+      const scroller = document.scrollingElement || document.documentElement;
+      if (e.clientY <= 48 && scroller.scrollTop > 40 && !icecreamTopScrollRaf) {
+        quickScrollToTop(320);
+      }
+
+      const lRect = lampButton.getBoundingClientRect();
+      const overlapsEl = (el) => {
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0 || r.bottom <= 0 || r.top >= window.innerHeight) return false;
+        return !(lRect.right < r.left || lRect.left > r.right || lRect.bottom < r.top || lRect.top > r.bottom);
+      };
+
+      if (!isLampBlown && lampIndex >= 1) {
+        meltIcecreamNearRect(lRect);
+
+        const cEl = document.getElementById('cornerCard');
+        if (overlapsEl(cEl)) {
+          if (!lampHitCorner) {
+            lampHitCorner = true;
+            triggerCornerPeek();
+            unlockSecret('corner_eyes');
+            unlockSecret('lamp_lantern');
+            triggerPortraitSpeech('呜哇！别拿小灯泡照我的角落>_<', lRect.left + 46, lRect.top);
+          }
+        } else {
+          lampHitCorner = false;
+        }
+
+        const pEl = document.getElementById('heroPortrait');
+        if (overlapsEl(pEl)) {
+          if (!lampHitPortrait) {
+            lampHitPortrait = true;
+            unlockSecret('lamp_lantern');
+            if (!thawPortraitBrainFreeze('暖和过来啦！！小灯泡帮我把脑子解冻了UwU')) {
+              triggerPortraitSpeech(
+                lampIndex === 4 ? '太近啦！！拿太阳贴脸刘海要烤焦了TwT' : '好暖和…捧在手里果然很舒服UwU',
+                lRect.left + 46,
+                lRect.top
+              );
+            }
+          }
+        } else {
+          lampHitPortrait = false;
+        }
+      }
+    }, { passive: true });
+
+    const endLampPointer = (ev) => {
+      if (lampDragPtrId !== null && (!ev || ev.pointerId === undefined || ev.pointerId === lampDragPtrId)) {
+        lampDragPtrId = null;
+        if (isLampDragging) {
+          isLampDragging = false;
+          dockLampSmooth();
+          setTimeout(() => { suppressNextLampClick = false; }, 80);
+          return;
+        }
+      }
+      finishLampPress(ev);
+    };
+    window.addEventListener('pointerup', endLampPointer, { passive: true });
+    window.addEventListener('pointercancel', (ev) => {
+      if (isLampDragging) {
+        lampDragPtrId = null;
+        isLampDragging = false;
+        dockLampSmooth();
+        setTimeout(() => { suppressNextLampClick = false; }, 80);
+        return;
+      }
+      lampDragPtrId = null;
       if (lampPressDownAt > 0) {
         const dur = Math.max(1, performance.now() - lampPressDownAt);
         const playedDown = lampSoundPlayedOnDown;
@@ -5967,6 +6650,10 @@
     });
 
     lampButton.addEventListener('click', (e) => {
+      if (suppressNextLampClick) {
+        suppressNextLampClick = false;
+        return;
+      }
       if (e.ctrlKey || e.button !== 0) return;
       const pressDur = lampLastPressDur > 0 ? lampLastPressDur : 80;
       const playedDown = lampSoundPlayedOnDown;
@@ -7695,6 +8382,7 @@
       const clearGravityTransforms = () => {
         gravItems.forEach((item) => {
           if (item.kind === 'portrait' && portraitStage && portraitStage.classList.contains('is-dragging')) return;
+          if (item.el === lampButton && lampButton.classList.contains('is-lantern-floating')) return;
           item.el.style.transform = '';
           item.el.style.willChange = '';
         });
@@ -7716,6 +8404,7 @@
         for (const item of gravItems) {
           if (item.kind === 'portrait' && portraitStage && portraitStage.classList.contains('is-dragging')) continue;
           if (item.kind === 'cat' && catButton && (catButton.classList.contains('is-floating') || catButton.classList.contains('is-sulky'))) continue;
+          if (item.el === lampButton && lampButton.classList.contains('is-lantern-floating')) continue;
           const x = Math.sin(gravTime * item.fx + item.px) * item.ax * ease;
           const y = (item.lift + Math.cos(gravTime * item.fy + item.py) * item.ay) * ease;
           const rot = Math.sin(gravTime * item.fr + item.pr) * item.ar * ease;
@@ -7835,6 +8524,78 @@
         }
 
         restoreDelayTimer = setTimeout(startRestoreTitle, 1500);
+      });
+    })();
+
+    // 22) 数字键 1~6 像素八音盒：弹奏 Do Re Mi Fa Sol La 飘起音符，弹出 1 1 5 5 6 6 5（小星星）召唤五连流星雨！
+    (() => {
+      const NOTE_FREQS = {
+        '1': 523.25,
+        '2': 587.33,
+        '3': 659.25,
+        '4': 698.46,
+        '5': 783.99,
+        '6': 880.00
+      };
+      const NOTE_GLYPHS = ['♪', '♫'];
+      let melodyBuf = '';
+      let lastNoteAt = 0;
+      let showerCooldownUntil = 0;
+
+      const spawnMusicNoteVisual = (idx) => {
+        const note = document.createElement('span');
+        note.className = 'music-note';
+        note.textContent = NOTE_GLYPHS[idx % NOTE_GLYPHS.length];
+        let nx = window.innerWidth * 0.5;
+        let ny = 120;
+        const pEl = document.getElementById('heroPortrait');
+        const cEl = document.getElementById('catButton');
+        const pRect = pEl ? pEl.getBoundingClientRect() : null;
+        if (pRect && pRect.width > 0 && pRect.bottom > 80 && pRect.top < window.innerHeight - 60) {
+          nx = pRect.left + pRect.width * (0.36 + Math.random() * 0.28);
+          ny = Math.max(82, pRect.top + 36);
+        } else if (cEl) {
+          const cRect = cEl.getBoundingClientRect();
+          if (cRect.width > 0) {
+            nx = cRect.left + cRect.width * 0.5 + (Math.random() * 24 - 12);
+            ny = Math.max(54, cRect.top + 10);
+          }
+        }
+        note.style.left = `${nx.toFixed(1)}px`;
+        note.style.top = `${ny.toFixed(1)}px`;
+        note.style.setProperty('--nx', `${((Math.random() - 0.5) * 34).toFixed(1)}px`);
+        document.body.appendChild(note);
+        setTimeout(() => note.remove(), 960);
+      };
+
+      window.addEventListener('keydown', (e) => {
+        if (isDossierOpen() || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
+        if (e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable)) return;
+        const freq = NOTE_FREQS[e.key];
+        if (!freq) return;
+
+        const now = Date.now();
+        if (now - lastNoteAt > 3600) melodyBuf = '';
+        lastNoteAt = now;
+        melodyBuf = (melodyBuf + e.key).slice(-14);
+
+        playMusicBoxNote(freq);
+        spawnMusicNoteVisual(Number(e.key) || 1);
+
+        if (melodyBuf.endsWith('1155665') && now > showerCooldownUntil) {
+          melodyBuf = '';
+          showerCooldownUntil = now + 4500;
+          unlockSecret('music_box_stars');
+          [0, 210, 420, 630, 840].forEach((delay, idx) => {
+            setTimeout(() => {
+              const sx = window.innerWidth * (0.14 + idx * 0.16);
+              const sy = 86 + (idx % 2) * 38;
+              triggerShootingStar({ x: sx, y: sy });
+            }, delay);
+          });
+          triggerPortraitSpeech('哇！！你用八音盒把星星弹下来了UwU', window.innerWidth * 0.5, 110);
+          playUrlHashTheater(['#♪1155665♫', '#一闪一闪亮晶晶', '#流星雨来啦UwU', '#装作无事发生'], true);
+        }
       });
     })();
   </script>
