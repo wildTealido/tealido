@@ -17,6 +17,17 @@
   <meta name="description" content="Tealido幻末：异常报告#103：该域名已被不明生物单方面宣布占领O.o" />
   <meta name="keywords" content="Tealido, 幻末, 一只幻末, Tealido幻末, 一只野生的幻末" />
   <meta name="google-site-verification" content="h_dfPwPyRQ5TXyLkgpBdhDA0U9S4u-fpW-q91pnFVY" />
+  <link rel="canonical" href="https://www.tealido.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Tealido幻末" />
+  <meta property="og:title" content="Tealido【幻末】 - 一只野生的幻末" />
+  <meta property="og:description" content="Tealido幻末：异常报告#103：该域名已被不明生物单方面宣布占领O.o" />
+  <meta property="og:url" content="https://www.tealido.com/" />
+  <meta property="og:image" content="https://www.tealido.com/assets/tealido-normal.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Tealido【幻末】 - 一只野生的幻末" />
+  <meta name="twitter:description" content="Tealido幻末：异常报告#103：该域名已被不明生物单方面宣布占领O.o" />
+  <meta name="twitter:image" content="https://www.tealido.com/assets/tealido-normal.png" />
   <title>Tealido【幻末】 - 一只野生的幻末</title>
   <style>
     /* 颜色与字幕描边样式：纯白字芯 + 较粗纯黑外描边 + 右下偏重硬紫边（不用 -webkit-text-stroke，避免 13 寸屏笔画交点黑点） */
@@ -1518,6 +1529,7 @@
     let triggerCatIcecreamDrop = () => {};
     let triggerCatZeroGravity = () => {};
     let triggerCatSpeech = () => {};
+    let isCompletingSecretWordM = () => false;
     let tryCatchFireflyAtRect = () => false;
     let tryBatIcecreamAtRect = () => false;
     let triggerCatPounceIcecream = () => false;
@@ -3390,11 +3402,19 @@
       let laserSwirlAccum = 0;
       let laserDizzyUntil = 0;
       let laserDizzyCooldownUntil = 0;
+      let laserArmTimer = null;
+      let laserArmMouseX = 0;
+      let laserArmMouseY = 0;
 
       window.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse') return;
         globalMouseX = e.clientX;
         globalMouseY = e.clientY;
+        if (heldLaserKeys.size > 0 && !isCatLaserChasing && Math.hypot(e.clientX - laserArmMouseX, e.clientY - laserArmMouseY) >= 8) {
+          clearTimeout(laserArmTimer);
+          laserArmTimer = null;
+          startCatLaserChase();
+        }
         if (laserDotEl) {
           laserDotEl.style.left = `${globalMouseX}px`;
           laserDotEl.style.top = `${globalMouseY}px`;
@@ -3452,6 +3472,8 @@
 
       const stopCatLaserChase = () => {
         heldLaserKeys.clear();
+        clearTimeout(laserArmTimer);
+        laserArmTimer = null;
         document.body.classList.remove('is-laser-active');
         if (!isCatLaserChasing) return;
         isCatLaserChasing = false;
@@ -3641,7 +3663,15 @@
         if (isLaserLetterKey(keyLower)) {
           if (e.repeat) return;
           heldLaserKeys.add(keyLower);
-          if (!isCatLaserChasing) startCatLaserChase();
+          // 按住字母键并移动鼠标立刻亮起激光红点；静止敲字留出 185ms 防抖，让盲打 sleep / icecream / apple / rainworld 完全不闪红点！
+          if (!isCatLaserChasing && !laserArmTimer) {
+            laserArmMouseX = globalMouseX;
+            laserArmMouseY = globalMouseY;
+            laserArmTimer = setTimeout(() => {
+              laserArmTimer = null;
+              if (heldLaserKeys.size > 0 && !isCatLaserChasing) startCatLaserChase();
+            }, 185);
+          }
           return;
         }
         if (e.key === 'Escape' && isCatLaserChasing) {
@@ -3654,6 +3684,7 @@
             toggleAudioMute();
             return;
           }
+          if (isCompletingSecretWordM()) return;
           if (isCatAway || isCatVisiting || isCatIdleVisiting) return;
           if (isCatSulky) {
             showCatMeow('还在生气喵，摸摸才原谅你');
@@ -3681,8 +3712,10 @@
         }
         if (isLaserLetterKey(keyLower)) {
           heldLaserKeys.delete(keyLower);
-          if (heldLaserKeys.size === 0 && isCatLaserChasing) {
-            stopCatLaserChase();
+          if (heldLaserKeys.size === 0) {
+            clearTimeout(laserArmTimer);
+            laserArmTimer = null;
+            if (isCatLaserChasing) stopCatLaserChase();
           }
         }
       });
@@ -5930,43 +5963,6 @@
       });
     }
 
-    // 手机横屏旋转吐槽（仅移动端触屏设备从竖屏转为横屏时触发，电脑端不受影响）
-    (() => {
-      const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
-      let wasLandscape = window.innerWidth > window.innerHeight;
-      const checkLandscape = () => {
-        const nowLandscape = window.innerWidth > window.innerHeight;
-        if (isTouchDevice() && nowLandscape && !wasLandscape) {
-          insertBreakingTicker('orient', '横着看幻末也不会变宽的O.o');
-        }
-        wasLandscape = nowLandscape;
-      };
-      window.addEventListener('orientationchange', () => setTimeout(checkLandscape, 160));
-      if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
-        window.screen.orientation.addEventListener('change', () => setTimeout(checkLandscape, 160));
-      }
-    })();
-
-    // 低电量贴心第四面墙提醒（支持的浏览器自动生效，不支持则静默忽略）
-    if (navigator.getBattery) {
-      navigator.getBattery().then((battery) => {
-        let warnedLowBattery = false;
-        const checkBattery = () => {
-          if (!battery.charging && battery.level <= 0.2) {
-            if (!warnedLowBattery) {
-              warnedLowBattery = true;
-              insertBreakingTicker('battery', '电量警报：你的设备快没电了，快去充电，别把幻末关进黑屏里TwT');
-            }
-          } else {
-            warnedLowBattery = false;
-          }
-        };
-        checkBattery();
-        battery.addEventListener('levelchange', checkBattery);
-        battery.addEventListener('chargingchange', checkBattery);
-      }).catch(() => {});
-    }
-
     // 陪伴播报：在页面里待满 3 分钟悄悄插播一句暖心消息（每次打开仅触发一次）
     setTimeout(() => {
       insertBreakingTicker('companion', '陪伴播报：你已经和野生幻末一起发呆满三分钟啦，好感度悄悄 +1 UwU');
@@ -7661,6 +7657,7 @@
     (() => {
       let typedBuffer = '';
       let lastTypedAt = 0;
+      isCompletingSecretWordM = () => (Date.now() - lastTypedAt <= 2000) && /icecrea$/i.test(typedBuffer);
 
       const launchIcecreamSnow = () => {
         const colors = ['#ffffff', '#ffd4ec', '#e8b8ff', '#fff4b8', '#c8f7ff'];
@@ -8004,12 +8001,17 @@
           let lastCharging = Boolean(battery.charging);
           let warnedLow = false;
 
+          const LOW_BATTERY_LINES = [
+            '电量警报：你的设备快没电了，快去充电，别把幻末关进黑屏里TwT',
+            '电量警报：快没电了，快去充电别把野生幻末也关进小黑屋TwT'
+          ];
           const checkBatteryLow = () => {
             if (!battery.charging && typeof battery.level === 'number' && battery.level <= 0.2) {
               if (!warnedLow) {
                 warnedLow = true;
                 unlockSecret('battery_watch');
-                insertBreakingTicker('battery', '电量警报：快没电了，快去充电别把野生幻末也关进小黑屋TwT', true);
+                const lowLine = LOW_BATTERY_LINES[Math.random() < 0.5 ? 0 : 1];
+                insertBreakingTicker('battery', lowLine, true);
               }
             } else if (battery.charging || battery.level > 0.25) {
               warnedLow = false;
@@ -8039,6 +8041,10 @@
       let wasPortrait = isPortraitNow();
       let lastOrientAt = 0;
 
+      const LANDSCAPE_LINES = [
+        '横着看幻末也不会变宽的O.o',
+        '咦，世界怎么横过来了？幻末差点滑出屏幕O.o'
+      ];
       const checkLandscapeFlip = (fromOrientEvent = false) => {
         const nowPortrait = isPortraitNow();
         const turnedLandscape = wasPortrait && !nowPortrait && window.innerWidth > window.innerHeight;
@@ -8049,7 +8055,7 @@
         if (now - lastOrientAt < 5000 || isDossierOpen()) return;
         lastOrientAt = now;
         unlockSecret('mobile_landscape');
-        const msg = '咦，世界怎么横过来了？幻末差点滑出屏幕O.o';
+        const msg = LANDSCAPE_LINES[Math.random() < 0.5 ? 0 : 1];
         insertBreakingTicker('orient', msg);
         triggerPortraitSpeech(msg, window.innerWidth * 0.5, 108);
       };
