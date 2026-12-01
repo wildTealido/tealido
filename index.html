@@ -143,12 +143,33 @@
     body[data-lamp-level="2"] .lamp-ambient { opacity: .38; }
     body[data-lamp-level="3"] .lamp-ambient { opacity: .64; }
     body[data-lamp-level="4"] .lamp-ambient { opacity: .96; }
+    .dark-cursor-glow {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .5s ease;
+      background: radial-gradient(circle 220px at var(--mx, -999px) var(--my, -999px), rgba(209, 0, 255, .11) 0%, rgba(141, 76, 255, .045) 48%, transparent 100%);
+    }
+    .dark-cursor-glow::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, .34) 1px, transparent 1px);
+      background-size: 46px 46px;
+      -webkit-mask-image: radial-gradient(circle 185px at var(--mx, -999px) var(--my, -999px), #000 0%, transparent 100%);
+      mask-image: radial-gradient(circle 185px at var(--mx, -999px) var(--my, -999px), #000 0%, transparent 100%);
+    }
+    body.has-dark-pointer[data-lamp-level="0"] .dark-cursor-glow { opacity: 1; }
+    body.has-dark-pointer[data-lamp-level="1"] .dark-cursor-glow { opacity: .42; }
     a { color: inherit; text-decoration: none; }
     .wrap { width: min(1080px, calc(100% - 40px)); margin: auto; }
     header { position: sticky; top: 0; z-index: 5; background: rgba(8, 7, 12, .82); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(234, 195, 255, .2); }
     nav { height: 70px; display: flex; align-items: center; justify-content: space-between; }
     .brand-group { position: relative; display: flex; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; font-size: 19px; font-weight: 900; letter-spacing: .04em; color: var(--white); }
+    .brand.is-flashing { animation: secretFlash .24s ease-out; }
     .cat-slot {
       width: 42px;
       height: 42px;
@@ -193,13 +214,42 @@
     body[data-lamp-level="3"] .cat-svg { filter: drop-shadow(2px 2px 0 var(--purple-edge)) drop-shadow(0 0 9px rgba(255, 232, 112, .46)); }
     body[data-lamp-level="4"] .cat-svg { filter: drop-shadow(2px 2px 0 var(--purple-edge)) drop-shadow(0 0 14px rgba(255, 242, 140, .78)); }
     .cat-button:hover .cat-svg { transform: scale(1.07); }
+    .cat-button.is-idle-hopping .cat-svg { animation: catIdleHop .44s cubic-bezier(.25, .8, .3, 1); }
     .cat-button.is-meowing .cat-svg { animation: catHop .34s ease; }
     .cat-eye-track { transition: transform .12s ease-out; }
-    .cat-eye { transform-box: fill-box; transform-origin: center; }
+    .cat-eye { transform-box: fill-box; transform-origin: center; transition: transform .32s ease; }
+    .cat-button.is-sleeping .cat-eye { transform: scaleY(.16); }
+    .cat-button.is-purring .cat-eye { transform: scaleY(.22); }
     .cat-svg.is-blinking .cat-eye { animation: catBlink .18s ease-in-out; }
+    .cat-zzz {
+      position: absolute;
+      left: 34px;
+      top: -2px;
+      z-index: 20;
+      pointer-events: none;
+      font-family: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", var(--font-main);
+      font-size: 11px;
+      font-weight: 900;
+      color: #f3dcff;
+      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 1.5px 1.5px 0 var(--purple-edge);
+      animation: catZzz 2.3s ease-out forwards;
+    }
+    @keyframes catZzz {
+      0% { opacity: 0; transform: translate(0, 6px) scale(.75); }
+      20% { opacity: .88; }
+      75% { opacity: .65; }
+      100% { opacity: 0; transform: translate(11px, -16px) scale(1.08); }
+    }
     @keyframes catBlink {
       0%, 100% { transform: scaleY(1); }
       45%, 55% { transform: scaleY(.12); }
+    }
+    @keyframes catIdleHop {
+      0% { transform: scale(1, 1) translateY(0) rotate(0); }
+      20% { transform: scale(1.1, .9) translateY(2px) rotate(0); }
+      52% { transform: scale(.94, 1.09) translateY(-7px) rotate(var(--hop-rot, -3deg)); }
+      80% { transform: scale(1.05, .95) translateY(1px) rotate(0); }
+      100% { transform: scale(1, 1) translateY(0) rotate(0); }
     }
     @keyframes catHop {
       0% { transform: scale(1, 1); }
@@ -230,6 +280,13 @@
     .links a:hover { color: #fff; }
     /* 纯白字芯 + 紧贴黑边 + 紫红霓虹外环，彻底避免内描边黑点 */
     .headline { color: #fff; font-weight: 900; text-shadow: var(--stroke-headline); }
+    .headline.is-bumped { animation: titleBump .38s ease; }
+    @keyframes titleBump {
+      0%, 100% { transform: translate(0, 0) rotate(0); }
+      24% { transform: translate(-8px, -2px) rotate(-2.2deg); }
+      56% { transform: translate(5px, 1px) rotate(1.4deg); }
+      82% { transform: translate(-2px, 0) rotate(-.6deg); }
+    }
     .hero { min-height: calc(100vh - 70px); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 46px; padding: 76px 0 92px; }
     .eyebrow { display: inline-block; background: var(--purple); color: #fff; padding: 3px 12px; font-family: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", var(--font-main); font-size: 15px; font-weight: 900; letter-spacing: .16em; font-variant-numeric: tabular-nums; border: 2px solid var(--black); box-shadow: 4px 4px 0 var(--black); text-shadow: -1px -1px 0 var(--black), 1px -1px 0 var(--black), -1px 1px 0 var(--black), 1px 1px 0 var(--black); transition: background-color .18s ease; }
     .eyebrow.is-bumped { background: #ff1e7a; animation: badgeBump .36s ease; }
@@ -251,11 +308,11 @@
     .button.primary { background: var(--purple); border-color: var(--black); text-shadow: -1px -1px 0 var(--black), 1px -1px 0 var(--black), -1px 1px 0 var(--black), 1px 1px 0 var(--black); }
     .button:hover, .button.is-squished { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--black); }
     .portrait { position: relative; min-height: 500px; display: grid; place-items: center; }
-    .portrait::before, .portrait::after { content: ""; position: absolute; border: 2px solid var(--purple); transform: rotate(-14deg); }
-    .portrait::before { width: 320px; height: 310px; background: rgba(92, 23, 131, .22); }
-    .portrait::after { width: 370px; height: 340px; border-color: #fff; opacity: .2; transform: rotate(20deg); }
-    .portrait-stage { position: relative; z-index: 1; display: grid; place-items: center; transition: transform .52s cubic-bezier(.22, 1.32, .36, 1); will-change: transform; }
-    .portrait-stage.is-dragging { z-index: 10; transition: none; cursor: grabbing; }
+    .portrait::before, .portrait::after { content: ""; position: absolute; border: 2px solid var(--purple); transition: transform .32s cubic-bezier(.2, .8, .3, 1); }
+    .portrait::before { width: 320px; height: 310px; background: rgba(92, 23, 131, .22); transform: translate3d(calc(var(--px, 0) * -9px), calc(var(--py, 0) * -7px), 0) rotate(calc(-14deg + var(--px, 0) * -1.8deg)); }
+    .portrait::after { width: 370px; height: 340px; border-color: #fff; opacity: .2; transform: translate3d(calc(var(--px, 0) * 11px), calc(var(--py, 0) * 8px), 0) rotate(calc(20deg + var(--px, 0) * 2.1deg)); }
+    .portrait-stage { position: relative; z-index: 1; display: grid; place-items: center; translate: calc(var(--px, 0) * 6px) calc(var(--py, 0) * 5px); transition: transform .52s cubic-bezier(.22, 1.32, .36, 1), translate .32s cubic-bezier(.2, .8, .3, 1); will-change: transform; }
+    .portrait-stage.is-dragging { z-index: 10; translate: 0 0; transition: none; cursor: grabbing; }
     .portrait-stage.is-dragging img { cursor: grabbing; }
     .portrait-stage.is-poked { animation: portraitBounce .36s ease; }
     .portrait-stage.is-dizzy { animation: portraitDizzy .54s ease; }
@@ -348,8 +405,8 @@
     .shooting-star {
       position: fixed;
       z-index: 4;
-      width: 44px;
-      height: 44px;
+      width: 64px;
+      height: 64px;
       padding: 0;
       border: 0;
       background: transparent;
@@ -390,6 +447,21 @@
       height: 5px;
       box-shadow: 0 0 6px rgba(255, 232, 120, .85);
       animation: wishBurst .62s cubic-bezier(.15, .75, .28, 1) forwards;
+    }
+    .cat-pawprint {
+      position: fixed;
+      z-index: 3;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+      transform: translate(-50%, -50%) rotate(var(--paw-rot, 0deg));
+      filter: drop-shadow(0 0 4px rgba(209, 0, 255, .55));
+      animation: pawFade 1.25s ease-out forwards;
+    }
+    @keyframes pawFade {
+      0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--paw-rot, 0deg)) scale(.65); }
+      14% { opacity: .48; transform: translate(-50%, -50%) rotate(var(--paw-rot, 0deg)) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--paw-rot, 0deg)) scale(.92); }
     }
     @keyframes wishBurst {
       0% { opacity: 1; transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(1.1); }
@@ -455,9 +527,44 @@
     body[data-lamp-level="2"] .lamp-panel { box-shadow: 5px 5px 0 var(--purple), 0 0 14px rgba(255, 214, 62, .14); }
     body[data-lamp-level="3"] .lamp-panel { box-shadow: 5px 5px 0 var(--purple), 0 0 24px rgba(255, 224, 82, .26); }
     body[data-lamp-level="4"] .lamp-panel { box-shadow: 5px 5px 0 var(--purple), 0 0 38px rgba(255, 236, 118, .44); }
-    .lamp-button { width: 92px; height: 92px; display: grid; place-items: center; cursor: pointer; border: 0; background: transparent; padding: 0; touch-action: manipulation; }
+    .lamp-button { position: relative; width: 92px; height: 92px; display: grid; place-items: center; cursor: pointer; border: 0; background: transparent; padding: 0; touch-action: manipulation; }
     .lamp-button:focus-visible { outline: 3px solid #fff; outline-offset: 8px; }
     .pixel-lamp { width: 82px; height: 82px; image-rendering: pixelated; overflow: visible; transition: filter .6s ease, transform .18s ease; }
+    .pixel-lamp.is-overheated { animation: lampOverheat .36s ease; }
+    .pixel-lamp.is-blown { transition: filter .06s linear, transform .18s ease; filter: drop-shadow(0 0 0 rgba(255, 190, 110, 0)) drop-shadow(0 0 0 rgba(255, 160, 90, 0)) !important; }
+    .pixel-lamp.is-blown rect { transition: fill .06s linear, opacity .06s linear; }
+    .pixel-lamp.is-blown .lamp-crown,
+    .pixel-lamp.is-blown .lamp-top,
+    .pixel-lamp.is-blown .lamp-mid,
+    .pixel-lamp.is-blown .lamp-bottom,
+    .pixel-lamp.is-blown .lamp-filament,
+    .pixel-lamp.is-blown .lamp-base-hi,
+    .pixel-lamp.is-blown .lamp-base-lo,
+    .pixel-lamp.is-blown .lamp-tip,
+    .pixel-lamp.is-blown .lamp-nub { fill: #050408 !important; }
+    .pixel-lamp.is-blown .lamp-shine { fill: #050408 !important; opacity: 0 !important; }
+    @keyframes lampOverheat {
+      0%, 100% { transform: translate(0, 0) rotate(0); }
+      22% { transform: translate(-3px, -1px) rotate(-4deg); }
+      48% { transform: translate(3px, 1px) rotate(4deg); }
+      74% { transform: translate(-2px, 0) rotate(-2deg); }
+    }
+    .lamp-smoke {
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      width: 6px;
+      height: 6px;
+      pointer-events: none;
+      background: rgba(246, 236, 255, .72);
+      box-shadow: 0 0 4px rgba(255, 255, 255, .4);
+      animation: lampSmokeRise 1.25s ease-out forwards;
+    }
+    @keyframes lampSmokeRise {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(.7); }
+      18% { opacity: .78; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--smx, 0px)), -38px) scale(1.65); }
+    }
     .pixel-lamp rect { transition: fill .6s ease, opacity .6s ease; }
     /* 所有档位使用完全相同的 filter 结构（两层 drop-shadow），光晕可平滑过渡、不会跳变 */
 
@@ -722,7 +829,7 @@
     }
     .dossier-reset:hover { background: rgba(255, 50, 120, .2); color: #fff; }
     @media print {
-      .lamp-ambient, .dossier-backdrop, .shooting-star { display: none !important; }
+      .lamp-ambient, .dark-cursor-glow, .dossier-backdrop, .shooting-star, .cat-pawprint { display: none !important; }
       .print-secret {
         display: block;
         margin: 18px 0 0;
@@ -799,6 +906,7 @@
 </head>
 <body>
   <div class="lamp-ambient" aria-hidden="true"></div>
+  <div class="dark-cursor-glow" id="darkCursorGlow" aria-hidden="true"></div>
   <header><div class="wrap"><nav>
     <div class="brand-group" id="brandGroup">
       <div class="cat-slot" id="catSlot"><button type="button" id="catButton" class="cat-button" aria-label="点一下小猫咪">
@@ -845,7 +953,7 @@
           </g>
         </svg>
       </button></div>
-      <a class="brand" href="#top" aria-label="回到顶部">Tealido幻末</a>
+      <a class="brand" id="brandLink" href="#top" aria-label="回到顶部">Tealido幻末</a>
     </div>
     <div class="links"><a href="#profile">幻末图鉴</a><a href="#habits">生活习性</a></div>
   </nav></div></header>
@@ -853,7 +961,7 @@
     <div class="wrap hero">
       <div>
         <div class="eyebrow" id="eyebrowBadge">T-01-03</div>
-        <h1 class="headline">Tealido幻末</h1>
+        <h1 class="headline" id="heroTitle">Tealido幻末</h1>
         <p class="hero-copy">异常报告#103：该域名已被不明生物单方面宣布占领<span id="heroFace" class="hero-face" role="button" tabindex="0" aria-label="点一下换表情">O.o</span></p>
         <div class="hero-actions"><a class="button primary" href="#profile">幻末图鉴</a><a class="button" href="#habits">生活习性</a></div>
       </div>
@@ -911,7 +1019,7 @@
         <div class="dossier-progress-wrap">
           <div class="dossier-progress-row">
             <span>隐藏异常发现进度</span>
-            <span class="dossier-progress-count" id="dossierCount">0 / 42</span>
+            <span class="dossier-progress-count" id="dossierCount">0 / 56</span>
           </div>
           <div class="dossier-bar"><div class="dossier-bar-fill" id="dossierBarFill"></div></div>
           <div class="dossier-complete-banner" id="dossierCompleteBanner" hidden>★ 全收集达成：你已经比幻末本人还了解这个网站了O.o</div>
@@ -957,7 +1065,7 @@
       ['ticker_bonus', '刷满一圈幻末资讯', '紫色“幻末资讯”标签其实可以点，试试点满一圈'],
       ['url_hash', '网址后缀暗门', '在网址末尾手动加上 #icecream、#103 或任意 #xxx'],
       ['double_esc', '连按两下 Esc', '快速连按两下键盘左上角的 Esc'],
-      ['bg_ripple', '双击星空点阵', '在网页空白的暗色背景上双击一下'],
+      ['bg_ripple', '点击星空点阵', '在网页空白的暗色背景上左键轻点一下'],
       ['footer_tricks', '页脚第四面墙吐槽', '滚到底继续滚 / 挤压窗口 / 缩放 / Ctrl+S / Ctrl+F'],
       ['console_cmd', '控制台隐藏指令', '在 F12 控制台试试输入 feed() 或 observe()'],
       ['console_party', '控制台像素礼花', '在 F12 控制台试试输入 party()'],
@@ -965,10 +1073,24 @@
       ['hero_face', '副标题颜文字变脸', '点一下副标题末尾那个 O.o'],
       ['top_bump', '顶部撞天花板', '已经在页面最顶部时，试着继续往上猛滚轮 3 下'],
       ['tab_peek', '切走标签页偷窥', '切去别的标签页再切回来，或者静止发呆 30 秒'],
-      ['dossier_open', '翻开异常收集档案', '连续点左下角版权信息 5 下，或在控制台输入 archive()'],
+      ['dossier_open', '翻开异常收集档案', '连续点左下角版权信息 5 下、把小猫拖到版权处，或在控制台输入 archive()'],
       ['shooting_star', '捕捉暗夜流星许愿', '盯紧暗紫星空，偶有紫白像素流星划过，眼疾手快点中它'],
       ['cursor_swirl', '用光标画圈看晕幻末', '不用拖任何东西，用鼠标在页面原地快速连续画 3 个圈'],
-      ['theme_switch', '切换系统深浅色抓包', '打开页面时把系统或浏览器在深色/浅色模式间切换一下']
+      ['theme_switch', '切换系统深浅色抓包', '打开页面时把系统或浏览器在深色/浅色模式间切换一下'],
+      ['cat_nap', '偷看顶栏小猫打盹', '在页面里静静发呆满 60 秒不动鼠标和键盘'],
+      ['keyword_select', '划词触发设定吐槽', '用鼠标单独划词选中页面里的「冰淇淋」「大葱」「蛞蝓猫」或「苹果」'],
+      ['lamp_overheat', '把小灯泡点到冒烟黑屏', '短时间内疯狂连点像素小灯泡开关 12 下以上'],
+      ['cat_lamp_hot', '小猫摸到冒烟热灯泡', '把小灯泡点冒烟黑屏后的 5 秒内，拖着顶栏小猫去拍灯泡'],
+      ['sun_portrait', '太阳太亮快把冰淇淋晒化', '把像素小灯泡点到最亮太阳档后，回去点一下首页幻末立绘'],
+      ['brand_nick', '顶栏标题偷偷换外号', '已经在页面最顶部时，继续点击左上角的「Tealido幻末」'],
+      ['cat_pet', '轻抚顶栏小猫听呼噜噜', '不按鼠标在顶栏小猫身上轻轻左右抚摸 3 下，或鼠标右键点一下小猫'],
+      ['portrait_pet', '被鼠标盯住的幻末', '不按鼠标，在首页幻末立绘图片上连续移动鼠标 1 秒以上'],
+      ['summon_meteor', '连点夜空徒手召唤流星', '在网页空白的暗色背景上快速连续左键点击 5 下'],
+      ['rapid_reload', '10 秒内连刷网页 3 次', '在 10 秒内连续刷新页面 3 次试试'],
+      ['cat_catch_star', '拎着小猫抓住暗夜流星', '流星划过夜空时，拎起顶栏小猫一爪子拍中它'],
+      ['cat_anchor', '小猫接管幻末资讯台', '滑到页面底部，把顶栏小猫拖到紫色「幻末资讯」条上'],
+      ['title_bump', '拿幻末撞自己的大标题', '拖着首页幻末立绘撞向大字「Tealido幻末」'],
+      ['secret_code', '键盘盲打隐藏暗号', '在网页任意处直接用键盘敲出 sleep 或 103']
     ];
     const SECRET_STORE_KEY = 'tealido_secrets_v1';
     const unlockedSecrets = new Set();
@@ -985,6 +1107,9 @@
     let onSecretsUpdated = () => {};
     let isDossierOpen = () => false;
     let isAnyDragging = () => false;
+    let isLampCurrentlyBlown = () => false;
+    let consumeCatJustWoke = () => false;
+    let resetSunPortraitFlag = () => {};
     let triggerCatCuddle = () => {};
     let triggerCatDizzyHop = () => {};
     let triggerPortraitCuddle = () => {};
@@ -993,126 +1118,269 @@
     let triggerCornerPeek = () => {};
     let revealAllSecretTags = () => {};
     let startCatWalk = () => false;
+    let triggerShootingStar = () => false;
+    let triggerOpenDossier = () => {};
+    let forceCatNap = () => {};
+    let triggerCatTickerTakeover = () => {};
 
-    // 共享纯前端 Web Audio 合成器（零外部音频文件，仅在用户主动交互后发声）
+    // 共享纯前端 Web Audio 合成器（零外部音频文件，统一软限幅防破音，仅在用户主动交互后发声）
     let sharedAudioCtx = null;
+    let sharedAudioOut = null;
+    let cachedLampClickBuf = null;
+    let cachedLampBlowBuf = null;
+    let cachedCatPurrBuf = null;
+    let cachedStarChimeBuf = null;
+
     const getSharedAudioCtx = () => {
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return null;
-        if (!sharedAudioCtx) sharedAudioCtx = new AudioContextClass();
-        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioContextClass();
+          const limiter = sharedAudioCtx.createDynamicsCompressor();
+          limiter.threshold.value = -8;
+          limiter.knee.value = 12;
+          limiter.ratio.value = 10;
+          limiter.attack.value = 0.002;
+          limiter.release.value = 0.08;
+          limiter.connect(sharedAudioCtx.destination);
+          sharedAudioOut = limiter;
+        }
         return sharedAudioCtx;
       } catch (_) {
         return null;
       }
     };
 
-    const playLampSound = () => {
+    const withAudio = (fn) => {
       const ctx = getSharedAudioCtx();
-      if (!ctx) return;
-      try {
-        const now = ctx.currentTime;
-        // 清脆透亮的老式开灯/拉线“咔哒”声：保留 3kHz~9kHz 高频亮脆瞬态，彻底去掉低频发闷感，每次点击完全一致
-        const fireCrispSnap = (t, durSec, decaySec, hpFreq, peakFreq, peakGainDb, snapVol, clackStartHz, clackEndHz, clackVol) => {
-          const len = Math.max(8, Math.floor(ctx.sampleRate * durSec));
-          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-          const ch = buf.getChannelData(0);
-          // 确定性伪随机 + 前 4 采样锐利双极脉冲，保证每一次“咔哒”起音都干脆一致
-          let seed = Math.floor(peakFreq * 13 + hpFreq) >>> 0;
-          const nextRand = () => {
-            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-            return (seed / 4294967296) * 2 - 1;
-          };
-          const attack = [1.0, -0.92, 0.76, -0.55];
-          for (let i = 0; i < len; i++) {
-            const env = Math.exp(-i / (ctx.sampleRate * decaySec));
-            const raw = i < attack.length ? attack[i] : nextRand();
-            ch[i] = raw * env;
-          }
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
+      if (!ctx || !sharedAudioOut) return;
+      const run = () => {
+        try { fn(ctx, sharedAudioOut); } catch (_) {}
+      };
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(run).catch(() => {});
+      } else {
+        run();
+      }
+    };
 
-          // 只切掉低频浊音，不设低通，完整保留清脆高频
-          const hp = ctx.createBiquadFilter();
-          hp.type = 'highpass';
-          hp.frequency.setValueAtTime(hpFreq, t);
+    // 离线纯 DSP 预烘培音频缓冲工具：去直流偏置 + 首尾余弦淡入淡出 + 峰值归一化，彻底杜绝点击破音
+    const finalizeCleanBuffer = (ctx, samples, targetPeak) => {
+      const len = samples.length;
+      const sr = ctx.sampleRate;
+      let sum = 0;
+      for (let i = 0; i < len; i++) sum += samples[i];
+      const mean = sum / len;
+      for (let i = 0; i < len; i++) samples[i] -= mean;
 
-          const peak = ctx.createBiquadFilter();
-          peak.type = 'peaking';
-          peak.frequency.setValueAtTime(peakFreq, t);
-          peak.Q.setValueAtTime(1.2, t);
-          peak.gain.setValueAtTime(peakGainDb, t);
+      const fadeInN = Math.min(len, Math.max(4, Math.floor(sr * 0.0008)));
+      const fadeOutN = Math.min(len, Math.max(8, Math.floor(sr * 0.004)));
+      for (let i = 0; i < fadeInN; i++) {
+        samples[i] *= 0.5 - 0.5 * Math.cos((Math.PI * i) / fadeInN);
+      }
+      for (let i = 0; i < fadeOutN; i++) {
+        const idx = len - 1 - i;
+        samples[idx] *= 0.5 - 0.5 * Math.cos((Math.PI * i) / fadeOutN);
+      }
 
-          const g = ctx.createGain();
-          g.gain.setValueAtTime(snapVol, t);
+      let maxAbs = 0;
+      for (let i = 0; i < len; i++) {
+        const a = Math.abs(samples[i]);
+        if (a > maxAbs) maxAbs = a;
+      }
+      const scale = maxAbs > 1e-6 ? targetPeak / maxAbs : 0;
+      const buf = ctx.createBuffer(1, len, sr);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        ch[i] = Math.max(-0.9, Math.min(0.9, samples[i] * scale));
+      }
+      return buf;
+    };
 
-          src.connect(hp);
-          hp.connect(peak);
-          peak.connect(g);
-          g.connect(ctx.destination);
-          src.start(t);
+    const getLampClickBuffer = (ctx) => {
+      if (cachedLampClickBuf && cachedLampClickBuf.sampleRate === ctx.sampleRate) return cachedLampClickBuf;
+      const sr = ctx.sampleRate;
+      const len = Math.floor(sr * 0.064);
+      const raw = new Float64Array(len);
 
-          // 极短硬塑料开关卡扣脆点（6ms 内收干净，中高音区不发闷）
-          const clack = ctx.createOscillator();
-          const cg = ctx.createGain();
-          clack.type = 'triangle';
-          clack.frequency.setValueAtTime(clackStartHz, t);
-          clack.frequency.exponentialRampToValueAtTime(clackEndHz, t + 0.0055);
-          cg.gain.setValueAtTime(clackVol, t);
-          cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.007);
-          clack.connect(cg);
-          cg.connect(ctx.destination);
-          clack.start(t);
-          clack.stop(t + 0.008);
-        };
+      // 确定性带限白噪（1.6kHz~9kHz），既有清脆塑料感又绝无超高频混叠刺耳声
+      const addCrispSnap = (tStart, durSec, decaySec, hpHz, lpHz, noiseAmp, clackHz, clackAmp, seedInit) => {
+        const startIdx = Math.floor(tStart * sr);
+        const span = Math.floor(durSec * sr);
+        let seed = seedInit >>> 0;
+        const hpA = Math.exp((-2 * Math.PI * hpHz) / sr);
+        const lpA = 1 - Math.exp((-2 * Math.PI * lpHz) / sr);
+        let prevIn = 0;
+        let hpOut = 0;
+        let lpOut = 0;
+        for (let i = 0; i < span; i++) {
+          const idx = startIdx + i;
+          if (idx >= len) break;
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          const white = (seed / 4294967296) * 2 - 1;
+          hpOut = hpA * (hpOut + white - prevIn);
+          prevIn = white;
+          lpOut += lpA * (hpOut - lpOut);
 
-        // 第 1 下“咔”：轻脆拉动起跳
-        fireCrispSnap(now, 0.009, 0.0016, 2400, 4800, 7, 0.06, 1650, 920, 0.017);
-        // 第 2 下“哒”：24ms 后开关干脆清脆落位弹响
-        fireCrispSnap(now + 0.024, 0.013, 0.0023, 1450, 3800, 8, 0.105, 1280, 660, 0.032);
-      } catch (_) {}
+          const dt = i / sr;
+          const env = (1 - Math.exp(-dt / 0.00045)) * Math.exp(-dt / decaySec);
+          const clackEnv = (1 - Math.exp(-dt / 0.00035)) * Math.exp(-dt / 0.0024);
+          const clackTone = Math.sin(2 * Math.PI * clackHz * dt) * clackEnv * clackAmp;
+          raw[idx] += lpOut * env * noiseAmp + clackTone;
+        }
+      };
+
+      // 第 1 下“咔”（轻脆拉起） + 24ms 后第 2 下“哒”（干脆落位）
+      addCrispSnap(0.001, 0.014, 0.0018, 2200, 9200, 0.58, 1620, 0.22, 10301);
+      addCrispSnap(0.025, 0.020, 0.0025, 1450, 8800, 1.00, 1220, 0.36, 10309);
+
+      cachedLampClickBuf = finalizeCleanBuffer(ctx, raw, 0.24);
+      return cachedLampClickBuf;
+    };
+
+    const getLampBlowBuffer = (ctx) => {
+      if (cachedLampBlowBuf && cachedLampBlowBuf.sampleRate === ctx.sampleRate) return cachedLampBlowBuf;
+      const sr = ctx.sampleRate;
+      const len = Math.floor(sr * 0.095);
+      const raw = new Float64Array(len);
+      let phase = 0;
+      let seed = 4096103 >>> 0;
+      const hpA = Math.exp((-2 * Math.PI * 1100) / sr);
+      const lpA = 1 - Math.exp((-2 * Math.PI * 5600) / sr);
+      let prevIn = 0;
+      let hpOut = 0;
+      let lpOut = 0;
+      for (let i = 0; i < len; i++) {
+        const dt = i / sr;
+        // 钨丝灯泡玻璃壳体气爆“砰”：连续积分相位无跳变
+        const freq = 62 + 178 * Math.exp(-dt / 0.016);
+        phase += (2 * Math.PI * freq) / sr;
+        const popEnv = (1 - Math.exp(-dt / 0.0012)) * Math.exp(-dt / 0.022);
+        const pop = Math.sin(phase) * popEnv * 0.78;
+
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const white = (seed / 4294967296) * 2 - 1;
+        hpOut = hpA * (hpOut + white - prevIn);
+        prevIn = white;
+        lpOut += lpA * (hpOut - lpOut);
+        const fizzEnv = (1 - Math.exp(-dt / 0.0008)) * Math.exp(-dt / 0.014);
+        raw[i] = pop + lpOut * fizzEnv * 0.55;
+      }
+      cachedLampBlowBuf = finalizeCleanBuffer(ctx, raw, 0.34);
+      return cachedLampBlowBuf;
+    };
+
+    const getCatPurrBuffer = (ctx) => {
+      if (cachedCatPurrBuf && cachedCatPurrBuf.sampleRate === ctx.sampleRate) return cachedCatPurrBuf;
+      const sr = ctx.sampleRate;
+      const dur = 0.88;
+      const len = Math.floor(sr * dur);
+      const raw = new Float64Array(len);
+      let seed = 882103 >>> 0;
+      const lpA = 1 - Math.exp((-2 * Math.PI * 280) / sr);
+      let lpOut = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        // 26Hz 呼吸节律调制的轻柔猫咪呼噜噜声（柔和低频共振 + 极轻气息）
+        const env = Math.sin(Math.PI * Math.min(1, t / dur)) * (0.68 + 0.32 * Math.sin(2 * Math.PI * 1.45 * t));
+        const pulse = 0.55 + 0.45 * Math.sin(2 * Math.PI * 26 * t);
+        const carrier = Math.sin(2 * Math.PI * 52 * t) * 0.55 + Math.sin(2 * Math.PI * 104 * t) * 0.30 + Math.sin(2 * Math.PI * 156 * t) * 0.15;
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const white = (seed / 4294967296) * 2 - 1;
+        lpOut += lpA * (white - lpOut);
+        raw[i] = (carrier * 0.65 + lpOut * 0.55) * pulse * env;
+      }
+      cachedCatPurrBuf = finalizeCleanBuffer(ctx, raw, 0.16);
+      return cachedCatPurrBuf;
+    };
+
+    const playCatPurrSound = () => {
+      withAudio((ctx, out) => {
+        const src = ctx.createBufferSource();
+        src.buffer = getCatPurrBuffer(ctx);
+        src.connect(out);
+        src.start(ctx.currentTime + 0.004);
+      });
+    };
+
+    const playLampSound = () => {
+      withAudio((ctx, out) => {
+        const src = ctx.createBufferSource();
+        src.buffer = getLampClickBuffer(ctx);
+        src.connect(out);
+        src.start(ctx.currentTime + 0.004);
+      });
+    };
+
+    const playLampBlowSound = () => {
+      withAudio((ctx, out) => {
+        const src = ctx.createBufferSource();
+        src.buffer = getLampBlowBuffer(ctx);
+        src.connect(out);
+        src.start(ctx.currentTime + 0.004);
+      });
     };
 
     const playBadgeBumpSound = () => {
-      const ctx = getSharedAudioCtx();
-      if (!ctx) return;
-      try {
-        const now = ctx.currentTime;
+      withAudio((ctx, out) => {
+        const now = ctx.currentTime + 0.004;
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = 'square';
         osc.frequency.setValueAtTime(340, now);
         osc.frequency.exponentialRampToValueAtTime(155, now + 0.095);
-        g.gain.setValueAtTime(0.036, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.036, now + 0.002);
         g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
         osc.connect(g);
-        g.connect(ctx.destination);
+        g.connect(out);
         osc.start(now);
         osc.stop(now + 0.12);
-      } catch (_) {}
+      });
+    };
+
+    const getStarChimeBuffer = (ctx) => {
+      if (cachedStarChimeBuf && cachedStarChimeBuf.sampleRate === ctx.sampleRate) return cachedStarChimeBuf;
+      const sr = ctx.sampleRate;
+      const dur = 0.78;
+      const len = Math.floor(sr * dur);
+      const raw = new Float64Array(len);
+      const f0 = 1760; // 清澈玻璃风铃基频
+      let seed = 910377 >>> 0;
+      const hpA = Math.exp((-2 * Math.PI * 3200) / sr);
+      const lpA = 1 - Math.exp((-2 * Math.PI * 7600) / sr);
+      let prevIn = 0;
+      let hpOut = 0;
+      let lpOut = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const attack = 1 - Math.exp(-t / 0.0012);
+        // 真实玻璃风铃的微弱双频拍音（3.2Hz）+ 非谐波玻璃泛音（2.756×、4.02×）
+        const fund = (Math.sin(2 * Math.PI * f0 * t) * 0.56 + Math.sin(2 * Math.PI * (f0 + 3.2) * t) * 0.44) * Math.exp(-t / 0.23);
+        const warm = Math.sin(2 * Math.PI * (f0 * 0.5) * t) * Math.exp(-t / 0.16) * 0.16;
+        const glassMode1 = Math.sin(2 * Math.PI * (f0 * 2.756) * t) * Math.exp(-t / 0.052) * 0.26;
+        const glassMode2 = Math.sin(2 * Math.PI * (f0 * 4.02) * t) * Math.exp(-t / 0.020) * 0.10;
+        // 2ms 极轻玻璃珠轻触瞬态
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const white = (seed / 4294967296) * 2 - 1;
+        hpOut = hpA * (hpOut + white - prevIn);
+        prevIn = white;
+        lpOut += lpA * (hpOut - lpOut);
+        const tap = lpOut * Math.exp(-t / 0.0018) * 0.32;
+        raw[i] = (fund + warm + glassMode1 + glassMode2) * attack + tap;
+      }
+      cachedStarChimeBuf = finalizeCleanBuffer(ctx, raw, 0.20);
+      return cachedStarChimeBuf;
     };
 
     const playStarWishSound = () => {
-      const ctx = getSharedAudioCtx();
-      if (!ctx) return;
-      try {
-        const now = ctx.currentTime;
-        [783.99, 987.77, 1174.66, 1567.98].forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          const t = now + idx * 0.055;
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, t);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(0.055, t + 0.012);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
-          osc.connect(g);
-          g.connect(ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.4);
-        });
-      } catch (_) {}
+      withAudio((ctx, out) => {
+        const src = ctx.createBufferSource();
+        src.buffer = getStarChimeBuffer(ctx);
+        src.connect(out);
+        src.start(ctx.currentTime + 0.004);
+      });
     };
 
     const eyebrowBadge = document.getElementById('eyebrowBadge');
@@ -1169,10 +1437,11 @@
       window.addEventListener('blur', resetEye);
     }
 
-    // 小猫咪眨眼：每隔约 5~8 秒随机眨一次，偶尔连眨两下。
+    // 小猫咪眨眼：每隔约 5~8 秒随机眨一次，偶尔连眨两下（打盹时暂停眨眼）。
     const catSvg = catButton ? catButton.querySelector('.cat-svg') : null;
     if (catSvg) {
       const blinkOnce = () => {
+        if (catButton.classList.contains('is-sleeping')) return;
         catSvg.classList.remove('is-blinking');
         void catSvg.getBoundingClientRect();
         catSvg.classList.add('is-blinking');
@@ -1187,6 +1456,111 @@
         }, wait);
       };
       scheduleBlink();
+
+      // 小猫咪随机原地轻轻蹦一下（每隔约 8~16 秒随机跳一下，偶尔连跳两下；打盹/呼噜/拖拽时自动暂停）
+      const hopOnce = () => {
+        if (document.hidden || !catButton) return;
+        if (catButton.classList.contains('is-sleeping')
+          || catButton.classList.contains('is-purring')
+          || catButton.classList.contains('is-meowing')
+          || catButton.classList.contains('is-dragging')
+          || catButton.classList.contains('is-floating')) return;
+        catButton.style.setProperty('--hop-rot', Math.random() < 0.5 ? '-3.5deg' : '3.5deg');
+        catButton.classList.remove('is-idle-hopping');
+        void catButton.offsetWidth;
+        catButton.classList.add('is-idle-hopping');
+        setTimeout(() => catButton.classList.remove('is-idle-hopping'), 460);
+      };
+      const scheduleIdleHop = (first = false) => {
+        const wait = first ? (5000 + Math.random() * 4000) : (8000 + Math.random() * 8000);
+        setTimeout(() => {
+          hopOnce();
+          if (Math.random() < 0.18) setTimeout(hopOnce, 520);
+          scheduleIdleHop(false);
+        }, wait);
+      };
+      scheduleIdleHop(true);
+    }
+
+    // 发呆 60 秒顶栏小猫悄悄闭眼打盹冒极小 z，一有动静立刻睁眼醒来
+    if (catButton) {
+      const NAP_DELAY = 60000;
+      let napTimer = null;
+      let zzzTimer = null;
+      let isNapping = false;
+      let catWokeAt = 0;
+      let napProtectedUntil = 0;
+
+      consumeCatJustWoke = () => {
+        if (isNapping) {
+          wakeCatUp();
+          catWokeAt = 0;
+          return true;
+        }
+        if (catWokeAt && Date.now() - catWokeAt <= 600) {
+          catWokeAt = 0;
+          return true;
+        }
+        return false;
+      };
+
+      const spawnCatZzz = () => {
+        if (!isNapping || document.hidden) return;
+        const z = document.createElement('span');
+        z.className = 'cat-zzz';
+        z.textContent = 'z';
+        catButton.appendChild(z);
+        setTimeout(() => z.remove(), 2350);
+      };
+
+      const startCatNap = (forced = false) => {
+        if (document.hidden || isAnyDragging() || isDossierOpen()) {
+          if (!forced) resetCatNap();
+          return;
+        }
+        clearTimeout(napTimer);
+        if (forced) napProtectedUntil = Date.now() + 650;
+        isNapping = true;
+        catButton.classList.add('is-sleeping');
+        if (catEyeTrack) catEyeTrack.style.transform = 'translate(0px, 0px)';
+        unlockSecret('cat_nap');
+        spawnCatZzz();
+        clearInterval(zzzTimer);
+        zzzTimer = setInterval(spawnCatZzz, 2700);
+      };
+
+      forceCatNap = () => startCatNap(true);
+
+      const wakeCatUp = () => {
+        if (!isNapping) return;
+        isNapping = false;
+        catWokeAt = Date.now();
+        clearInterval(zzzTimer);
+        zzzTimer = null;
+        catButton.classList.remove('is-sleeping');
+        catButton.querySelectorAll('.cat-zzz').forEach((el) => el.remove());
+      };
+
+      const resetCatNap = () => {
+        if (isNapping && Date.now() < napProtectedUntil) return;
+        wakeCatUp();
+        clearTimeout(napTimer);
+        if (document.hidden) return;
+        napTimer = setTimeout(() => startCatNap(false), NAP_DELAY);
+      };
+
+      ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((evt) => {
+        window.addEventListener(evt, resetCatNap, { passive: true });
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          wakeCatUp();
+          clearTimeout(napTimer);
+        } else {
+          resetCatNap();
+        }
+      });
+      resetCatNap();
     }
     if (catButton && catSlot && brandGroup) {
       const meowWords = ['喵~', '喵呜~', '咪~', '喵！', '咪呜~'];
@@ -1194,10 +1568,8 @@
       let catAnimTimer = null;
 
       const playMeow = () => {
-        try {
-          const audioCtx = getSharedAudioCtx();
-          if (!audioCtx) return;
-          const now = audioCtx.currentTime;
+        withAudio((audioCtx, out) => {
+          const now = audioCtx.currentTime + 0.004;
           const dur = 0.52;
 
           // 声带谐波源（锯齿波 + 柔和三角波）+ 轻微颤音，提供清晰的元音共振峰泛音
@@ -1289,7 +1661,7 @@
           f2Gain.connect(smooth);
           noiseGain.connect(smooth);
           smooth.connect(master);
-          master.connect(audioCtx.destination);
+          master.connect(out);
 
           saw.start(now);
           tri.start(now);
@@ -1299,9 +1671,7 @@
           tri.stop(now + dur + 0.02);
           lfo.stop(now + dur + 0.02);
           noise.stop(now + dur + 0.02);
-        } catch (err) {
-          // 浏览器禁用音频时静默降级，保留视觉气泡。
-        }
+        });
       };
 
       // 连续戳猫计数：两次点击间隔不超过 1.5 秒算“连着戳”，停手 1.5 秒后重新计数
@@ -1309,7 +1679,7 @@
       let lastPokeAt = 0;
       const GRUMPY_AFTER = 10;
 
-      const showCatMeow = (text) => {
+      const showCatMeow = (text, playSound = true) => {
         catButton.classList.remove('is-meowing');
         void catButton.offsetWidth;
         catButton.classList.add('is-meowing');
@@ -1331,8 +1701,68 @@
         catButton.appendChild(bubble);
         setTimeout(() => bubble.remove(), 1180);
 
-        playMeow();
+        if (playSound) playMeow();
       };
+
+      // 轻抚顶栏小猫（光标左右摸 3 下）或鼠标右键点小猫 -> 眯眼呼噜噜~
+      let catPetPrevX = null;
+      let catPetDir = 0;
+      let catPetFlips = 0;
+      let catPetLastAt = 0;
+      let catPetCooldownUntil = 0;
+      let catPurrTimer = null;
+
+      const triggerCatPurr = (text = '呼噜噜…舒服喵UwU') => {
+        catButton.classList.add('is-purring');
+        clearTimeout(catPurrTimer);
+        catPurrTimer = setTimeout(() => catButton.classList.remove('is-purring'), 1200);
+        showCatMeow(text, false);
+        playCatPurrSound();
+        unlockSecret('cat_pet');
+      };
+
+      catButton.addEventListener('contextmenu', (e) => {
+        if (isCatDragging || isCatWalking || isDossierOpen()) return;
+        e.preventDefault();
+        triggerCatPurr();
+      });
+
+      catButton.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || e.buttons !== 0 || isCatDragging || isCatWalking || isDossierOpen()) return;
+        const now = Date.now();
+        if (now - catPetLastAt > 750) {
+          catPetFlips = 0;
+          catPetDir = 0;
+          catPetPrevX = e.clientX;
+          catPetLastAt = now;
+          return;
+        }
+        if (catPetPrevX === null) {
+          catPetPrevX = e.clientX;
+          catPetLastAt = now;
+          return;
+        }
+        const dx = e.clientX - catPetPrevX;
+        if (Math.abs(dx) < 4) return;
+        const dir = dx > 0 ? 1 : -1;
+        catPetPrevX = e.clientX;
+        catPetLastAt = now;
+        if (catPetDir !== 0 && dir !== catPetDir) {
+          catPetFlips += 1;
+          if (catPetFlips >= 3 && now > catPetCooldownUntil) {
+            catPetFlips = 0;
+            catPetDir = 0;
+            catPetCooldownUntil = now + 2600;
+            triggerCatPurr();
+          }
+        }
+        catPetDir = dir;
+      }, { passive: true });
+      catButton.addEventListener('pointerleave', () => {
+        catPetPrevX = null;
+        catPetDir = 0;
+        catPetFlips = 0;
+      });
 
       triggerCatCuddle = () => showCatMeow('喵~');
       triggerCatDizzyHop = () => {
@@ -1368,8 +1798,31 @@
       let catDietCooldownUntil = 0;
       let hitCatSecretActive = false;
       let catSecretCooldownUntil = 0;
+      let hitCatCopyrightActive = false;
+      let catCopyrightCooldownUntil = 0;
+      let hitCatTickerActive = false;
+      let catTickerCooldownUntil = 0;
       let catEdgeCooldownUntil = 0;
+      let catLastPawX = null;
+      let catLastPawY = null;
+      let catPawSide = 1;
       let isCatWalking = false;
+
+      const spawnCatPawprint = (x, y, angleDeg = 0) => {
+        if (document.hidden || isDossierOpen()) return;
+        const rad = ((angleDeg + 90) * Math.PI) / 180;
+        const ox = Math.cos(rad) * 5 * catPawSide;
+        const oy = Math.sin(rad) * 5 * catPawSide;
+        catPawSide *= -1;
+        const paw = document.createElement('span');
+        paw.className = 'cat-pawprint';
+        paw.style.left = `${(x + ox).toFixed(1)}px`;
+        paw.style.top = `${(y + oy).toFixed(1)}px`;
+        paw.style.setProperty('--paw-rot', `${(angleDeg + 90).toFixed(0)}deg`);
+        paw.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><g fill="#f3d9ff"><circle cx="4" cy="5.5" r="1.5"/><circle cx="7" cy="3.6" r="1.5"/><circle cx="10.2" cy="4.2" r="1.5"/><circle cx="12.6" cy="6.6" r="1.4"/><path d="M5 10.6C5 8.5 6.8 7.4 8.2 7.4s3.2 1.1 3.2 3.2c0 1.3-.9 2-2 1.8-.8-.1-1.6-.1-2.4 0-1.1.2-2-.5-2-1.8Z"/></g></svg>';
+        document.body.appendChild(paw);
+        setTimeout(() => paw.remove(), 1280);
+      };
       let catShakePrevX = 0;
       let catDragDirX = 0;
       let catShakeFlips = 0;
@@ -1424,6 +1877,10 @@
         hitCatCornerActive = false;
         hitCatDietActive = false;
         hitCatSecretActive = false;
+        hitCatCopyrightActive = false;
+        hitCatTickerActive = false;
+        catLastPawX = null;
+        catLastPawY = null;
         catDragDirX = 0;
         catShakeFlips = 0;
         catLastFlipAt = Date.now();
@@ -1462,12 +1919,42 @@
 
         const cRect = catButton.getBoundingClientRect();
         const nowMove = Date.now();
+        const pawCx = cRect.left + cRect.width * 0.5;
+        const pawCy = cRect.top + cRect.height * 0.78;
+        if (catLastPawX === null || catLastPawY === null) {
+          catLastPawX = pawCx;
+          catLastPawY = pawCy;
+        } else {
+          const pdx = pawCx - catLastPawX;
+          const pdy = pawCy - catLastPawY;
+          if (Math.hypot(pdx, pdy) >= 68) {
+            spawnCatPawprint(pawCx, pawCy, (Math.atan2(pdy, pdx) * 180) / Math.PI);
+            catLastPawX = pawCx;
+            catLastPawY = pawCy;
+          }
+        }
         const overlaps = (el) => {
           if (!el) return false;
           const r = el.getBoundingClientRect();
           if (r.bottom <= 0 || r.top >= window.innerHeight) return false;
           return !(cRect.right < r.left || cRect.left > r.right || cRect.bottom < r.top || cRect.top > r.bottom);
         };
+
+        // 0) 拎着小猫一爪子拍住划过的暗夜流星（判定范围扩大到与点击涟漪同等的 64×64 范围）
+        const catCx = cRect.left + cRect.width * 0.5;
+        const catCy = cRect.top + cRect.height * 0.5;
+        document.querySelectorAll('.shooting-star').forEach((starEl) => {
+          if (typeof starEl._catchByCat !== 'function') return;
+          const sr = starEl.getBoundingClientRect();
+          const starCx = sr.left + sr.width * 0.5;
+          const starCy = sr.top + sr.height * 0.5;
+          const hitStar = Math.abs(catCx - starCx) <= cRect.width * 0.5 + 32
+            && Math.abs(catCy - starCy) <= cRect.height * 0.5 + 32;
+          if (hitStar) {
+            starEl._catchByCat();
+            showCatMeow('帮主人抓住一颗流星啦喵！快许愿UwU');
+          }
+        });
 
         // 1) 拖小猫找幻末贴贴
         const portraitEl = document.getElementById('heroPortrait');
@@ -1494,15 +1981,21 @@
           hitCatBadgeActive = false;
         }
 
-        // 3) 拖小猫一爪子拍亮像素灯泡
+        // 3) 拖小猫一爪子拍亮像素灯泡：正常灯泡会眯眼呼噜呼噜，烧焦黑屏的灯泡不会呼噜还会烫爪子！
         const lampBtnEl = document.getElementById('lampButton');
         const hitLamp = overlaps(lampBtnEl);
         if (hitLamp && !hitLampActive && nowMove > catLampCooldownUntil) {
           hitLampActive = true;
-          catLampCooldownUntil = nowMove + 900;
+          catLampCooldownUntil = nowMove + 1200;
+          const wasBlown = isLampCurrentlyBlown();
           lampBtnEl.click();
-          showCatMeow('喵~');
-          unlockSecret('cat_lamp');
+          if (wasBlown || isLampCurrentlyBlown()) {
+            showCatMeow('好烫！爪子要被熏黑了喵TwT');
+            unlockSecret('cat_lamp_hot');
+          } else {
+            triggerCatPurr('呼噜噜…暖呼呼的喵UwU');
+            unlockSecret('cat_lamp');
+          }
         } else if (!hitLamp) {
           hitLampActive = false;
         }
@@ -1547,6 +2040,33 @@
           unlockSecret('flavor_hover');
         } else if (!hitSecretTag) {
           hitCatSecretActive = false;
+        }
+
+        // 6.5) 拖小猫到页脚版权处 -> 自动触发连续点 5 次彩蛋（打开异常收集档案）
+        const copyrightTarget = document.getElementById('copyrightText');
+        const hitCopyright = overlaps(copyrightTarget);
+        if (hitCopyright && !hitCatCopyrightActive && nowMove > catCopyrightCooldownUntil) {
+          hitCatCopyrightActive = true;
+          catCopyrightCooldownUntil = nowMove + 2200;
+          showCatMeow('帮主人翻开档案啦喵！');
+          endCatDrag();
+          triggerOpenDossier();
+          return;
+        } else if (!hitCopyright) {
+          hitCatCopyrightActive = false;
+        }
+
+        // 6.8) 拖小猫到底部“幻末资讯”条上 -> 猫猫主播强行插播新闻！
+        const tickerTarget = document.querySelector('.ticker');
+        const hitTicker = overlaps(tickerTarget);
+        if (hitTicker && !hitCatTickerActive && nowMove > catTickerCooldownUntil) {
+          hitCatTickerActive = true;
+          catTickerCooldownUntil = nowMove + 2400;
+          triggerCatTickerTakeover();
+          showCatMeow('新闻台现在归我管了喵！');
+          unlockSecret('cat_anchor');
+        } else if (!hitTicker) {
+          hitCatTickerActive = false;
         }
 
         // 7) 往浏览器边缘外面猛拽小猫 -> 爪子勾住边框了喵！
@@ -1610,8 +2130,12 @@
         const nowMs = Date.now();
         pokeStreak = (nowMs - lastPokeAt <= 1500) ? pokeStreak + 1 : 1;
         lastPokeAt = nowMs;
-        const grumpy = pokeStreak >= GRUMPY_AFTER;
         unlockSecret('cat_poke');
+        if (consumeCatJustWoke()) {
+          showCatMeow('呼…别吵猫睡觉喵…');
+          return;
+        }
+        const grumpy = pokeStreak >= GRUMPY_AFTER;
         if (grumpy) {
           unlockSecret('cat_grumpy');
           showCatMeow('别戳了喵！');
@@ -1628,9 +2152,13 @@
         if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         if (e.key.toLowerCase() === 'm') {
-          const text = meowWords[meowCount % meowWords.length];
-          meowCount += 1;
-          showCatMeow(text);
+          if (consumeCatJustWoke()) {
+            showCatMeow('呼…别吵猫睡觉喵…');
+          } else {
+            const text = meowWords[meowCount % meowWords.length];
+            meowCount += 1;
+            showCatMeow(text);
+          }
           unlockSecret('cat_poke');
           unlockSecret('cat_hotkey');
         }
@@ -1652,6 +2180,7 @@
         const yFloor = Math.max(90, window.innerHeight - ch - 14);
         const t0 = performance.now();
         let meowedMid = false;
+        let walkLastPawX = xLeft;
 
         const step = (now) => {
           const t = (now - t0) / 1000;
@@ -1668,6 +2197,10 @@
             const hop = Math.abs(Math.sin(k * Math.PI * 8)) * 10;
             const rot = Math.sin(k * Math.PI * 8) * 7;
             catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${(yFloor - hop).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+            if (x - walkLastPawX >= 64) {
+              walkLastPawX = x;
+              spawnCatPawprint(x + cw * 0.5, yFloor + ch * 0.85, 0);
+            }
           } else if (t < 3.25) {
             if (!meowedMid) {
               meowedMid = true;
@@ -1680,6 +2213,10 @@
             const hop = Math.abs(Math.sin(k * Math.PI * 7)) * 10;
             const rot = Math.sin(k * Math.PI * 7) * 7;
             catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${(yFloor - hop).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+            if (x - walkLastPawX >= 64) {
+              walkLastPawX = x;
+              spawnCatPawprint(x + cw * 0.5, yFloor + ch * 0.85, 0);
+            }
           } else {
             isCatWalking = false;
             dockCatSmooth();
@@ -1762,6 +2299,10 @@
       let hitBadgeActive = false;
       let catHitCooldownUntil = 0;
       let hitCatActive = false;
+      let titleHitCooldownUntil = 0;
+      let hitTitleActive = false;
+      let titleBumpTimer = null;
+      const heroTitle = document.getElementById('heroTitle');
       let gotDizzyDuringDrag = false;
       let dragBounds = { minDx: -220, maxDx: 220, minDy: -150, maxDy: 150 };
       let lastPointerType = '';
@@ -1819,6 +2360,7 @@
         gotDizzyDuringDrag = false;
         hitBadgeActive = false;
         hitCatActive = false;
+        hitTitleActive = false;
         const boxRect = portraitBox.getBoundingClientRect();
         dragBounds = {
           minDx: Math.min(-260, -(boxRect.left - 12)),
@@ -1836,6 +2378,8 @@
         if (!isDragging && Math.hypot(dx, dy) >= 6) {
           isDragging = true;
           suppressClick = true;
+          portraitBox.style.setProperty('--px', '0');
+          portraitBox.style.setProperty('--py', '0');
           portraitStage.classList.remove('is-poked', 'is-dizzy');
           portraitStage.classList.add('is-dragging');
           showPortraitBubble(pickPortraitDragLine());
@@ -1889,6 +2433,26 @@
             unlockSecret('badge_bump');
           } else if (!hitBadge) {
             hitBadgeActive = false;
+          }
+        }
+
+        // 碰撞检测 2.5：拖着幻末撞向首屏大字“Tealido幻末”
+        if (heroTitle) {
+          const tRect = heroTitle.getBoundingClientRect();
+          const hitTitle = !(pRect.right < tRect.left || pRect.left > tRect.right || pRect.bottom < tRect.top || pRect.top > tRect.bottom);
+          if (hitTitle && !hitTitleActive && nowMove > titleHitCooldownUntil && nowMove > badgeHitCooldownUntil - 600 && nowMove > catHitCooldownUntil - 600) {
+            hitTitleActive = true;
+            titleHitCooldownUntil = nowMove + 1800;
+            playBadgeBumpSound();
+            heroTitle.classList.remove('is-bumped');
+            void heroTitle.offsetWidth;
+            heroTitle.classList.add('is-bumped');
+            clearTimeout(titleBumpTimer);
+            titleBumpTimer = setTimeout(() => heroTitle.classList.remove('is-bumped'), 400);
+            showPortraitBubble('别拿我撞我自己的名字啦TwT');
+            unlockSecret('title_bump');
+          } else if (!hitTitle) {
+            hitTitleActive = false;
           }
         }
 
@@ -1954,6 +2518,76 @@
       heroPortrait.addEventListener('pointerup', endDrag);
       heroPortrait.addEventListener('pointercancel', endDrag);
 
+      // 不按鼠标在幻末立绘图片上连续移动 1 秒以上：在「被晃晕」与「你为什么会注意到我(惊恐」之间随机触发
+      let hoverMoveStartAt = 0;
+      let hoverLastMoveAt = 0;
+      let hoverPrevX = null;
+      let hoverPrevY = null;
+      let hoverMoveDist = 0;
+      let hoverReactCooldownUntil = 0;
+
+      const resetPortraitHoverMove = () => {
+        hoverMoveStartAt = 0;
+        hoverLastMoveAt = 0;
+        hoverPrevX = null;
+        hoverPrevY = null;
+        hoverMoveDist = 0;
+      };
+
+      heroPortrait.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || e.buttons !== 0 || isDragging || isAnyDragging() || isDossierOpen()) {
+          resetPortraitHoverMove();
+          return;
+        }
+        const now = Date.now();
+        if (now < hoverReactCooldownUntil) return;
+        if (!hoverMoveStartAt || now - hoverLastMoveAt > 360 || hoverPrevX === null || hoverPrevY === null) {
+          hoverMoveStartAt = now;
+          hoverLastMoveAt = now;
+          hoverPrevX = e.clientX;
+          hoverPrevY = e.clientY;
+          hoverMoveDist = 0;
+          return;
+        }
+        const step = Math.hypot(e.clientX - hoverPrevX, e.clientY - hoverPrevY);
+        if (step < 2) return;
+        hoverPrevX = e.clientX;
+        hoverPrevY = e.clientY;
+        hoverLastMoveAt = now;
+        hoverMoveDist += step;
+
+        if (now - hoverMoveStartAt >= 1000 && hoverMoveDist >= 80) {
+          resetPortraitHoverMove();
+          hoverReactCooldownUntil = now + 2400;
+          if (Math.random() < 0.5) {
+            playPortraitAnim('is-dizzy', 540);
+            showPortraitBubble('别晃了！幻末要晕像素了@_@');
+            unlockSecret('portrait_dizzy');
+          } else {
+            playPortraitAnim('is-poked', 380);
+            showPortraitBubble('你为什么会注意到我(惊恐');
+            unlockSecret('portrait_pet');
+            const colors = ['#ffffff', '#e48cff', '#ffe96e'];
+            [-26, 0, 26].forEach((ox, idx) => {
+              const s = document.createElement('span');
+              s.className = 'wish-spark';
+              s.style.left = `${e.clientX + ox * 0.4}px`;
+              s.style.top = `${Math.max(76, e.clientY - 10)}px`;
+              s.style.background = colors[idx % colors.length];
+              s.style.setProperty('--sx', `${ox}px`);
+              s.style.setProperty('--sy', `${-22 - idx * 6}px`);
+              document.body.appendChild(s);
+              setTimeout(() => s.remove(), 660);
+            });
+          }
+        }
+      }, { passive: true });
+      heroPortrait.addEventListener('pointerleave', resetPortraitHoverMove);
+      heroPortrait.addEventListener('pointerdown', resetPortraitHoverMove);
+
+      let sunLineShownForCurrentSun = false;
+      resetSunPortraitFlag = () => { sunLineShownForCurrentSun = false; };
+
       heroPortrait.addEventListener('click', () => {
         if (suppressClick) return;
         unlockSecret('portrait_poke');
@@ -1970,6 +2604,12 @@
         } else {
           mobileTapStreak = 0;
           playPortraitAnim('is-poked', 380);
+        }
+        if (document.body.dataset.lampLevel === '4' && !sunLineShownForCurrentSun) {
+          sunLineShownForCurrentSun = true;
+          unlockSecret('sun_portrait');
+          showPortraitBubble('太阳太亮啦，幻末的冰淇淋要化了TwT');
+          return;
         }
         const line = portraitLines[portraitLineIdx % portraitLines.length];
         portraitLineIdx += 1;
@@ -2183,17 +2823,34 @@
       });
     }
 
-    // 双击空白背景：在光标位置绽开一圈克制的紫白像素小涟漪（点在文字、按钮或卡片上不触发）
-    document.addEventListener('dblclick', (e) => {
-      if (e.target.closest('header, a, button, img, svg, .card, .lamp-panel, .ticker, .eyebrow, h1, h2, p, span')) return;
-      unlockSecret('bg_ripple');
-      const ripple = document.createElement('span');
-      ripple.className = 'pixel-ripple';
-      ripple.style.left = `${e.clientX}px`;
-      ripple.style.top = `${e.clientY}px`;
-      document.body.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 540);
-    });
+    // 左键单击空白背景：在光标位置绽开一圈克制的紫白像素小涟漪；连续轻点 5 下直接惊动星空划过一颗像素流星（点在文字、按钮或卡片上不触发）
+    (() => {
+      let skyClickStreak = 0;
+      let lastSkyClickAt = 0;
+      let skyMeteorCooldownUntil = 0;
+      document.addEventListener('click', (e) => {
+        if (e.button !== 0 || isDossierOpen() || isAnyDragging()) return;
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed) return;
+        if (e.target.closest('header, a, button, img, svg, .card, .lamp-panel, .ticker, .eyebrow, h1, h2, p, span, .dossier-backdrop, .shooting-star')) return;
+        unlockSecret('bg_ripple');
+        const ripple = document.createElement('span');
+        ripple.className = 'pixel-ripple';
+        ripple.style.left = `${e.clientX}px`;
+        ripple.style.top = `${e.clientY}px`;
+        document.body.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 540);
+
+        const now = Date.now();
+        skyClickStreak = (now - lastSkyClickAt <= 1200) ? skyClickStreak + 1 : 1;
+        lastSkyClickAt = now;
+        if (skyClickStreak >= 5 && now > skyMeteorCooldownUntil) {
+          skyClickStreak = 0;
+          skyMeteorCooldownUntil = now + 2600;
+          if (triggerShootingStar()) unlockSecret('summon_meteor');
+        }
+      });
+    })();
     const isBirthdayToday = bjNow.getUTCMonth() === 0 && bjNow.getUTCDate() === 3;
     if (isBirthdayToday) {
       if (heroPortrait) {
@@ -2243,6 +2900,9 @@
       tickerIndex = 0;
       syncTicker(instant);
       resetTickerInterval();
+    };
+    triggerCatTickerTakeover = () => {
+      insertBreakingTicker('catnews', '猫猫插播：本台已被顶栏小猫短暂接管，立刻交出小鱼干喵！');
     };
 
     const NORMAL_HASHES = new Set(['', '#', '#top', '#profile', '#habits', '#lamp']);
@@ -2536,29 +3196,98 @@
 
     let lampIndex = 0;
     let lampLoop = 0;
+    let lampRapidStreak = 0;
+    let lastLampClickAt = 0;
+    let isLampBlown = false;
+    let lampOverheatRestoreTimer = null;
+    let lampOverheatAnimTimer = null;
+    isLampCurrentlyBlown = () => isLampBlown;
     lamp.dataset.level = '0';
     document.body.dataset.lampLevel = '0';
+
+    const getLampMessageForState = () => {
+      if (lampIndex === lampMessages.length - 1) {
+        const liveBjHour = new Date(Date.now() + 8 * 3600 * 1000).getUTCHours();
+        if (lampLoop >= 1) return lampLoopMessage;
+        if (liveBjHour < 6) return lampMidnightMessage;
+      }
+      return lampMessages[lampIndex];
+    };
+
+    const spawnLampSmoke = () => {
+      [-12, -5, 2, 9, 15, -1].forEach((offsetX, idx) => {
+        setTimeout(() => {
+          const puff = document.createElement('span');
+          puff.className = 'lamp-smoke';
+          puff.style.setProperty('--smx', `${offsetX}px`);
+          lampButton.appendChild(puff);
+          setTimeout(() => puff.remove(), 1320);
+        }, idx * 270);
+      });
+    };
+
     lampButton.addEventListener('click', () => {
+      // 烧断冒烟冷却期内（5 秒）灯泡保持纯黑点不亮，只轻微抖一下
+      if (isLampBlown) {
+        lamp.classList.remove('is-overheated');
+        void lamp.offsetWidth;
+        lamp.classList.add('is-overheated');
+        clearTimeout(lampOverheatAnimTimer);
+        lampOverheatAnimTimer = setTimeout(() => lamp.classList.remove('is-overheated'), 380);
+        return;
+      }
+
+      const nowClick = Date.now();
+      lampRapidStreak = (nowClick - lastLampClickAt <= 550) ? lampRapidStreak + 1 : 1;
+      lastLampClickAt = nowClick;
+
+      if (lampRapidStreak >= 12) {
+        lampRapidStreak = 0;
+        isLampBlown = true;
+        const restoreLevel = lampIndex;
+        unlockSecret('lamp_overheat');
+        playLampBlowSound();
+        lamp.classList.add('is-blown');
+        lamp.classList.remove('is-overheated');
+        void lamp.offsetWidth;
+        lamp.classList.add('is-overheated');
+        lamp.dataset.level = '0';
+        document.body.dataset.lampLevel = '0';
+        resetSunPortraitFlag();
+        setFaviconGlowing(false);
+        clearTimeout(lampOverheatAnimTimer);
+        lampOverheatAnimTimer = setTimeout(() => lamp.classList.remove('is-overheated'), 380);
+        spawnLampSmoke();
+        lampMessage.textContent = '早就说过会坏了的吧(￣へ￣)';
+        clearTimeout(lampOverheatRestoreTimer);
+        lampOverheatRestoreTimer = setTimeout(() => {
+          isLampBlown = false;
+          lamp.classList.remove('is-blown');
+          lampIndex = restoreLevel;
+          lamp.dataset.level = String(lampIndex);
+          document.body.dataset.lampLevel = String(lampIndex);
+          if (lampIndex === lampMessages.length - 1) setFaviconGlowing(true);
+          lampMessage.textContent = getLampMessageForState();
+        }, 5000);
+        return;
+      }
+
       lampIndex = (lampIndex + 1) % lampMessages.length;
       if (lampIndex === 0) lampLoop += 1;
       lamp.dataset.level = String(lampIndex);
       document.body.dataset.lampLevel = String(lampIndex);
       playLampSound();
+
       if (lampIndex === lampMessages.length - 1) {
         setFaviconGlowing(true);
-        const liveBjHour = new Date(Date.now() + 8 * 3600 * 1000).getUTCHours();
-        if (lampLoop >= 1) {
-          lampMessage.textContent = lampLoopMessage;
-          unlockSecret('lamp_loop');
-        } else if (liveBjHour < 6) {
-          lampMessage.textContent = lampMidnightMessage;
-        } else {
-          lampMessage.textContent = lampMessages[lampIndex];
-        }
+        if (lampLoop >= 1) unlockSecret('lamp_loop');
       } else {
+        resetSunPortraitFlag();
         if (lampIndex === 0) setFaviconGlowing(false);
-        lampMessage.textContent = lampMessages[lampIndex];
       }
+
+      clearTimeout(lampOverheatRestoreTimer);
+      lampMessage.textContent = getLampMessageForState();
     });
 
     // 标签页第四面墙彩蛋：切走标签页偷偷挽留，切回来闪 2 秒“抓到你回来了！”；页面静止发呆 30 秒后悄悄询问“你还在看吗O.o”。
@@ -2991,6 +3720,7 @@
         unlockSecret('dossier_open');
         renderDossier();
       };
+      triggerOpenDossier = openDossier;
 
       const closeDossier = () => {
         backdrop.hidden = true;
@@ -3100,23 +3830,64 @@
         let caught = false;
         const lifeTimer = setTimeout(() => star.remove(), Math.ceil(parseFloat(durSec) * 1000) + 120);
 
-        star.addEventListener('pointerdown', (e) => {
-          e.stopPropagation();
+        star._catchByCat = () => {
           if (caught) return;
           caught = true;
           clearTimeout(lifeTimer);
-          const cx = e.clientX || startX;
-          const cy = e.clientY || startY;
+          const sr = star.getBoundingClientRect();
+          const cx = sr.left + sr.width * 0.5 || startX;
+          const cy = sr.top + sr.height * 0.5 || startY;
+          star.remove();
+          playStarWishSound();
+          burstWishSparks(cx, cy);
+          unlockSecret('shooting_star');
+          unlockSecret('cat_catch_star');
+        };
+
+        star._catchByClick = (clickX, clickY) => {
+          if (caught) return false;
+          caught = true;
+          clearTimeout(lifeTimer);
+          const sr = star.getBoundingClientRect();
+          const cx = clickX || (sr.left + sr.width * 0.5) || startX;
+          const cy = clickY || (sr.top + sr.height * 0.5) || startY;
           star.remove();
           playStarWishSound();
           burstWishSparks(cx, cy);
           unlockSecret('shooting_star');
           triggerPortraitSpeech('许愿成功！希望明天有吃不完的冰淇淋UwU', cx, cy);
+          return true;
+        };
+
+        star.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.stopPropagation();
+          star._catchByClick(e.clientX, e.clientY);
         });
 
         document.body.appendChild(star);
         return true;
       };
+
+      // 左键点击流星周围与涟漪同等大小（64×64，半径 32px）范围即可轻松点中许愿
+      window.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (isDossierOpen() || isAnyDragging()) return;
+        const stars = document.querySelectorAll('.shooting-star');
+        if (!stars.length) return;
+        for (const starEl of stars) {
+          if (typeof starEl._catchByClick !== 'function') continue;
+          const sr = starEl.getBoundingClientRect();
+          const sx = sr.left + sr.width * 0.5;
+          const sy = sr.top + sr.height * 0.5;
+          if (Math.abs(e.clientX - sx) <= 32 && Math.abs(e.clientY - sy) <= 32) {
+            starEl._catchByClick(e.clientX, e.clientY);
+            break;
+          }
+        }
+      });
+
+      triggerShootingStar = spawnShootingStar;
 
       const scheduleStar = (first = false) => {
         const wait = first ? (14000 + Math.random() * 8000) : (26000 + Math.random() * 18000);
@@ -3305,6 +4076,198 @@
 
       checkSpecialMoments();
       setInterval(checkSpecialMoments, 15000);
+    })();
+
+    // 5) 黑灯时的暗夜微光光标（仅在灯泡纯黑熄灭 / 微亮档位且桌面端移动鼠标时柔光照亮周围星点）
+    (() => {
+      const glowEl = document.getElementById('darkCursorGlow');
+      if (!glowEl) return;
+      let glowRaf = null;
+      let gx = -999;
+      let gy = -999;
+      const flushGlow = () => {
+        glowRaf = null;
+        glowEl.style.setProperty('--mx', `${gx.toFixed(0)}px`);
+        glowEl.style.setProperty('--my', `${gy.toFixed(0)}px`);
+      };
+      window.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        gx = e.clientX;
+        gy = e.clientY;
+        if (!document.body.classList.contains('has-dark-pointer')) {
+          document.body.classList.add('has-dark-pointer');
+        }
+        if (!glowRaf) glowRaf = requestAnimationFrame(flushGlow);
+      }, { passive: true });
+      const hideGlow = () => {
+        document.body.classList.remove('has-dark-pointer');
+      };
+      document.addEventListener('mouseleave', hideGlow);
+      window.addEventListener('blur', hideGlow);
+    })();
+
+    // 6) 首屏立绘与背后双旋转几何框的克制微视差（静止 0 偏移，拖拽立绘时自动暂停）
+    (() => {
+      const heroEl = document.querySelector('.hero');
+      if (!heroEl || !portraitBox) return;
+      let pRaf = null;
+      let px = 0;
+      let py = 0;
+      const flushParallax = () => {
+        pRaf = null;
+        portraitBox.style.setProperty('--px', px.toFixed(3));
+        portraitBox.style.setProperty('--py', py.toFixed(3));
+      };
+      heroEl.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || isAnyDragging() || isDossierOpen()) return;
+        const r = heroEl.getBoundingClientRect();
+        px = Math.max(-1, Math.min(1, ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2));
+        py = Math.max(-1, Math.min(1, ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2));
+        if (!pRaf) pRaf = requestAnimationFrame(flushParallax);
+      }, { passive: true });
+      const resetParallax = () => {
+        px = 0;
+        py = 0;
+        if (!pRaf) pRaf = requestAnimationFrame(flushParallax);
+      };
+      heroEl.addEventListener('pointerleave', resetParallax);
+      window.addEventListener('blur', resetParallax);
+    })();
+
+    // 7) 划词选中原站设定关键词微吐槽（大葱 / 蛞蝓猫 / 冰淇淋 / 苹果，仅短选词触发，不干扰全选彩蛋）
+    (() => {
+      const KEYWORD_RULES = [
+        [/大葱/, '警告！请勿高亮大葱，幻末要应激了TwT'],
+        [/蛞蝓猫/, '热量换算中：1 幻末 = 3 蛞蝓猫'],
+        [/冰淇淋/, '被你盯上的冰淇淋正在加速融化O.o'],
+        [/苹果/, '再强调一遍：只是苹果味，不许咬！']
+      ];
+      let lastKeyWordAt = 0;
+      let lastKeyWordText = '';
+
+      const checkKeywordSelection = () => {
+        if (isDossierOpen()) return;
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed) {
+          lastKeyWordText = '';
+          return;
+        }
+        const text = sel.toString().trim();
+        if (text.length < 2 || text.length > 24) return;
+        if (text === lastKeyWordText) return;
+        const hit = KEYWORD_RULES.find(([re]) => re.test(text));
+        if (!hit) return;
+        const now = Date.now();
+        if (now - lastKeyWordAt < 1400) return;
+        lastKeyWordAt = now;
+        lastKeyWordText = text;
+        unlockSecret('keyword_select');
+
+        let x = window.innerWidth * 0.5;
+        let y = 110;
+        try {
+          const rect = sel.getRangeAt(0).getBoundingClientRect();
+          if (rect && (rect.width > 0 || rect.height > 0)) {
+            x = rect.left + rect.width * 0.5;
+            y = Math.max(88, rect.top - 18);
+          }
+        } catch (_) {}
+
+        document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
+        const tip = document.createElement('span');
+        tip.className = 'drop-bubble';
+        tip.textContent = hit[1];
+        tip.style.left = `${Math.max(150, Math.min(window.innerWidth - 150, x))}px`;
+        tip.style.top = `${Math.max(92, Math.min(window.innerHeight - 44, y))}px`;
+        document.body.appendChild(tip);
+        setTimeout(() => tip.remove(), 1420);
+      };
+
+      window.addEventListener('pointerup', () => setTimeout(checkKeywordSelection, 20), { passive: true });
+      window.addEventListener('keyup', (e) => {
+        if (e.shiftKey || e.key === 'Shift' || e.key.startsWith('Arrow')) {
+          setTimeout(checkKeywordSelection, 20);
+        }
+      });
+    })();
+
+    // 8) 已在页面最顶部时连点顶栏“Tealido幻末”悄悄闪换隐藏外号，2 秒后恢复原名
+    (() => {
+      const brandLink = document.getElementById('brandLink');
+      if (!brandLink) return;
+      const DEFAULT_BRAND = brandLink.textContent;
+      const NICKNAMES = ['一只野生的幻末', '苹果味幻末', '已经在最顶上啦O.o'];
+      let nickIdx = 0;
+      let restoreTimer = null;
+      let flashTimer = null;
+
+      const flashBrand = (text) => {
+        brandLink.classList.remove('is-flashing');
+        void brandLink.offsetWidth;
+        brandLink.textContent = text;
+        brandLink.classList.add('is-flashing');
+        clearTimeout(flashTimer);
+        flashTimer = setTimeout(() => brandLink.classList.remove('is-flashing'), 250);
+      };
+
+      brandLink.addEventListener('click', (e) => {
+        if (window.scrollY > 4) return;
+        e.preventDefault();
+        unlockSecret('brand_nick');
+        flashBrand(NICKNAMES[nickIdx % NICKNAMES.length]);
+        nickIdx += 1;
+        clearTimeout(restoreTimer);
+        restoreTimer = setTimeout(() => {
+          nickIdx = 0;
+          flashBrand(DEFAULT_BRAND);
+        }, 2000);
+      });
+    })();
+
+    // 9) 10 秒内连续刷新网页 3 次抓包（纯本地 sessionStorage，不影响正常访问）
+    (() => {
+      const RELOAD_KEY = 'tealido_reload_v1';
+      try {
+        const now = Date.now();
+        const raw = JSON.parse(sessionStorage.getItem(RELOAD_KEY) || '[]');
+        const recent = (Array.isArray(raw) ? raw : []).filter((ts) => typeof ts === 'number' && now - ts <= 10000);
+        recent.push(now);
+        if (recent.length >= 3) {
+          sessionStorage.removeItem(RELOAD_KEY);
+          unlockSecret('rapid_reload');
+          setTimeout(() => {
+            triggerPortraitSpeech('别一直按刷新啦！幻末刚站稳又被你重刷一遍TwT', window.innerWidth * 0.5, 110);
+          }, 360);
+        } else {
+          sessionStorage.setItem(RELOAD_KEY, JSON.stringify(recent));
+        }
+      } catch (_) {}
+    })();
+
+    // 10) 键盘盲打隐藏暗号（无需输入框）：敲 sleep 立刻哄小猫睡觉 / 敲 103 触发编号牌异常响应
+    (() => {
+      let typedBuffer = '';
+      let lastTypedAt = 0;
+      window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || isDossierOpen()) return;
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.key.length !== 1 || !/^[a-z0-9]$/i.test(e.key)) return;
+        const now = Date.now();
+        if (now - lastTypedAt > 2000) typedBuffer = '';
+        lastTypedAt = now;
+        typedBuffer = (typedBuffer + e.key.toLowerCase()).slice(-12);
+
+        if (typedBuffer.endsWith('sleep')) {
+          typedBuffer = '';
+          unlockSecret('secret_code');
+          forceCatNap();
+        } else if (typedBuffer.endsWith('103')) {
+          typedBuffer = '';
+          unlockSecret('secret_code');
+          bumpEyebrowBadge('异常响应中…');
+          triggerPortraitSpeech('谁在报我编号O.o', window.innerWidth * 0.5, 110);
+        }
+      });
     })();
   </script>
 </body>
