@@ -16,8 +16,10 @@
   <link id="siteFavicon" rel="icon" type="image/png" href="assets/favicon.png" />
   <meta name="description" content="Tealido幻末：异常报告#103：该域名已被不明生物单方面宣布占领O.o" />
   <meta name="keywords" content="Tealido, 幻末, 一只幻末, Tealido幻末, 一只野生的幻末" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="google-site-verification" content="h_dfPwPyRQ5TXyLkgpBdhDA0U9S4u-fpW-q91pnFVY" />
   <link rel="canonical" href="https://www.tealido.com/" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="https://www.tealido.com/sitemap.xml" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Tealido幻末" />
   <meta property="og:title" content="Tealido【幻末】 - 一只野生的幻末" />
@@ -28,6 +30,17 @@
   <meta name="twitter:title" content="Tealido【幻末】 - 一只野生的幻末" />
   <meta name="twitter:description" content="Tealido幻末：异常报告#103：该域名已被不明生物单方面宣布占领O.o" />
   <meta name="twitter:image" content="https://www.tealido.com/assets/tealido-normal.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Tealido【幻末】",
+    "alternateName": ["Tealido", "幻末", "Tealido幻末", "一只野生的幻末"],
+    "url": "https://www.tealido.com/",
+    "description": "Tealido幻末：异常报告#103：该域名已被不明生物单方面宣布占领O.o",
+    "inLanguage": "zh-CN"
+  }
+  </script>
   <title>Tealido【幻末】 - 一只野生的幻末</title>
   <style>
     /* 颜色与字幕描边样式：纯白字芯 + 较粗纯黑外描边 + 右下偏重硬紫边（不用 -webkit-text-stroke，避免 13 寸屏笔画交点黑点） */
@@ -119,11 +132,6 @@
     * { box-sizing: border-box; }
     ::selection {
       background: var(--purple);
-      color: #fff;
-      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
-    }
-    .scallion-word::selection {
-      background: #28c25a;
       color: #fff;
       text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
     }
@@ -1356,7 +1364,7 @@
         <div class="ticker-item">“只有笨蛋才会认为所有的幻末都是假的！”一只愚蠢的幻末如是说道。</div>
         <div class="ticker-item">温馨提示：如果连续吃太多冰淇淋，可能会导致幻末脑袋被冻住成为愚蠢的幻末</div>
         <div class="ticker-item">全球冰淇淋的数量正在快速减少。</div>
-        <div class="ticker-item">专家提醒：切勿将冰淇淋与<span class="scallion-word">大葱</span>同格存放，此举极易引发野生幻末的强烈应激反应</div>
+        <div class="ticker-item">专家提醒：切勿将冰淇淋与大葱同格存放，此举极易引发野生幻末的强烈应激反应</div>
         <div class="ticker-item">温馨提示：如遇正在捧着发光小灯泡的幻末，请勿出于好奇将其太阳反复点亮。</div>
       </div></div>
     </div>
@@ -5245,14 +5253,15 @@
         }
       };
 
-      // 划选页面任意处的「冰淇淋」（紫底）或「大葱」（葱绿底）后，立刻从选中位置弹出可拖动物体
+      // 划选页面任意处的「冰淇淋」（紫底）或桌面端「大葱」（葱绿底，手机端关闭大葱交互）后，立刻从选中位置弹出可拖动物体
+      const isDesktopScallionEnabled = () => !window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
       const tryPopIcecreamFromSelection = () => {
         if (isDossierOpen() || isAnyDragging()) return;
         const sel = window.getSelection();
         if (!sel || sel.isCollapsed || !sel.rangeCount) return;
         const text = sel.toString().trim();
         const hasIce = /冰淇淋/.test(text);
-        const hasScal = /大葱/.test(text);
+        const hasScal = isDesktopScallionEnabled() && /大葱/.test(text);
         if (text.length < 2 || text.length > 64 || (!hasIce && !hasScal)) return;
         const introEl = document.getElementById('introLine');
         if (introEl && sel.containsNode(introEl, true) && text.length > 36) return;
