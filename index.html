@@ -388,11 +388,14 @@
       82% { transform: translate(-2px, 0) rotate(-.6deg); }
     }
     main { position: relative; }
-    /* PC 端首屏按钮正下方「观察等级」（脑叶公司图鉴风：亮黄色 #f7fba4 + 当前等级罗马数字为主题紫色，需小猫摸一下版权后显示，30/50/70/90 解锁 1~4） */
+    /* PC 端首屏按钮正下方「观察等级」（脑叶公司图鉴风：亮黄色 #f7fba4 + 当前等级罗马数字为主题紫色，常驻显示；需把小猫拖到版权处后才解锁点击交互与档案卡片，30/50/70/90 解锁 1~4） */
     .observation-hud {
       display: inline-block;
       margin-top: 52px;
       user-select: none;
+      cursor: default;
+    }
+    .observation-hud.is-interactive {
       cursor: pointer;
     }
     .observation-hud[hidden] { display: none !important; }
@@ -402,7 +405,7 @@
       white-space: nowrap;
       transition: transform .22s ease, filter .22s ease;
     }
-    .observation-hud:hover .observation-hud-inner {
+    .observation-hud.is-interactive:hover .observation-hud-inner {
       transform: translateY(-1.5px) scale(1.02);
     }
     .observation-hud:focus-visible {
@@ -1448,7 +1451,7 @@
         <h1 class="headline" id="heroTitle">Tealido幻末</h1>
         <p class="hero-copy">异常报告#103：该域名已被不明生物单方面宣布占领<span id="heroFace" class="hero-face" role="button" tabindex="0" aria-label="点一下换表情">O.o</span></p>
         <div class="hero-actions"><a class="button primary" href="#profile">幻末图鉴</a><a class="button" href="#habits">生活习性</a></div>
-        <div class="observation-hud" id="observationHud" hidden role="button" tabindex="0" aria-label="观察等级，点击查看异常收集档案">
+        <div class="observation-hud" id="observationHud" aria-disabled="true" aria-label="观察等级（把小猫拖到左下角版权处后可点击查看档案）">
           <div class="observation-hud-inner">
             <div class="obs-romans" aria-hidden="true">
               <span class="obs-roman is-locked" data-obs-tier="1"><svg viewBox="0 0 6 30"><rect x="0.4" y="0" width="5.2" height="30"/></svg></span>
@@ -1601,26 +1604,26 @@
       ['multiverse_gravity', '平行宇宙跨窗传染零重力', '双开两个标签页，在一边按 G 去除重力看隔壁标签页一起浮起来'],
       ['laser_interact', '激光红点遛猫触发联动', '用激光小红点把小猫引到幻末、灯泡、卡片、图鉴或流星上触发联动'],
       ['throw_bounce', '把幻末或小猫甩飞撞墙', '拖起首页幻末立绘或顶栏小猫，加速往窗口边缘猛甩出去松手'],
-      ['portrait_throw_3', '连续弹飞幻末三次', '一口气连续把首页幻末立绘甩飞弹出去三次，看她委屈抗议'],
+      ['portrait_throw_3', '连续弹飞幻末三次', '一口气连续把首页幻末立绘甩飞弹出去三次，看幻末委屈抗议'],
       ['cat_sulky', '连续甩飞小猫三次哄好它', '连续把顶栏小猫甩飞三次惹它生气，再轻抚或右键呼噜哄好它'],
       ['cat_idle_visit', '挂机偶遇小猫偷溜去贴贴', '停在页面首屏静静发呆约 30 秒，偷看顶栏小猫自己溜去找幻末贴贴'],
       ['cat_long_meow', '按住 M 键超长拉丝喵呜', '按住键盘字母 M 不放，听顶栏小猫拉长喵叫直到没气'],
       ['text_drag_icecream', '从网页弹出「冰淇淋」喂给幻末或小猫', '划选页面里的“冰淇淋”让它弹出，直接拖到幻末图片或小猫身上松手'],
       ['cat_bat_icecream', '小猫两点一线拍飞冰淇淋', '把弹出的冰淇淋用小猫一爪子沿两点一线拍飞，甚至传球给幻末接住'],
       ['cat_ambush_icecream', '猫咪底下悬停 3 秒突袭拍飞', '把弹出的冰淇淋拖到顶栏小猫底下停满 3 秒，看小猫冲下来沿两点一线弹走'],
-      ['icecream_tease', '把冰淇淋放到幻末旁边馋她', '把冰淇淋放到幻末图片旁边（不放到她身上）、小猫没传进怀里或 6 秒消失，看她大喊艾斯库里慕'],
+      ['icecream_tease', '把冰淇淋放到幻末旁边馋 Tealido', '把冰淇淋放到幻末图片旁边（不放到 Tealido 身上）、小猫没传进怀里或 6 秒消失，看幻末大喊艾斯库里慕'],
       ['icecream_fear_sun', '往下拖冰淇淋吓得逃回页顶', '弹出冰淇淋后最初向下拖动，看它怕靠近太阳化掉直接冲回页顶并喊想被吃掉'],
       ['sun_melt_icecream', '太阳 5 档加速晒化半空冰淇淋', '把像素灯泡点到最亮太阳档，再把冰淇淋拖到半空看它 2 秒融化'],
       ['lamp_morse_sos', '用小灯泡敲出 SOS 摩斯电码', '对像素灯泡用左/右键或长/短按敲出 ··· --- ···（左右互换同样生效），闪三下白光召唤电台空投'],
       ['url_hash_theater', '抓包地址栏 # 后缀三秒小剧场', '触发彩蛋时留意浏览器网址栏末尾，看 #O.o → #o.O → #偷吃一口冰淇淋 → #装作无事发生 悄悄演完恢复干净网址'],
-      ['portrait_brain_freeze', '一分钟连喂三个冰淇淋脑袋冻住', '1 分钟内连续喂幻末吃满 3 个冰淇淋，把她冻成傻乎乎的笨蛋幻末（可用暖灯解冻）'],
-      ['scallion_panic', '抠出葱绿「大葱」吓跑幻末', '从幻末资讯里划选弹出葱绿色“大葱”靠近幻末看她磁铁般滑步逃跑，或撞上冰淇淋触发串味大爆炸'],
+      ['portrait_brain_freeze', '一分钟连喂三个冰淇淋脑袋冻住', '1 分钟内连续喂幻末吃满 3 个冰淇淋，把 Tealido 冻成傻乎乎的笨蛋幻末（可用暖灯解冻）'],
+      ['scallion_panic', '抠出葱绿「大葱」吓跑幻末', '从幻末资讯里划选弹出葱绿色“大葱”靠近幻末看 Tealido 磁铁般滑步逃跑，或撞上冰淇淋触发串味大爆炸'],
       ['lamp_lantern', '拎起像素小灯泡当手电筒', '按住像素小灯泡直接拖离灯座到处照明（照角落、暖幻末或烤化半空冰淇淋）'],
       ['music_box_stars', '数字键八音盒弹落流星雨', '按键盘数字键 1~6 弹奏像素八音盒，依次弹出 1 1 5 5 6 6 5 召唤五连流星雨'],
       ['night_card_check', '抱小猫去出没时间查岗', '把顶栏小猫抱到“出没时间”卡片上触发陪熬夜吐槽（深夜还会触发幻末 TwT）'],
       ['cat_catch_firefly', '抓到暗夜怕生小萤火虫', '关灯 0 档浮出小萤火虫时，拎小猫或用红点引小猫扑中它'],
       ['title_backspace', '按退格键偷偷删掉大标题', '在网页任意处连按键盘 Backspace 退格键，一格格删掉 Tealido幻末'],
-      ['portrait_backflip', '双击幻末立绘 360° 后空翻', '快速双击首页幻末立绘让她原地翻跟头（连翻 3 次变陀螺幻末）'],
+      ['portrait_backflip', '双击幻末立绘 360° 后空翻', '快速双击首页幻末立绘让 Tealido 原地翻跟头（连翻 3 次变陀螺幻末）'],
       ['window_quake', '晃动整个浏览器窗口地震', '桌面端拎着浏览器标题栏左右猛晃整个窗口，触发角落地震'],
       ['dark_fireflies', '关灯暗夜怕生的小萤火虫', '像素灯泡处在纯黑 0 档时，在星空里等小萤火虫浮出并用光标靠近它'],
       ['badge_click', '狂点 T-01-03 拆铭牌', '点击紫色编号牌 T-01-03（点 1 下显生日，连点 5 下触发乱码拆机）'],
@@ -1628,8 +1631,8 @@
       ['portrait_catch_star', '拎着幻末抓住流星', '流星划过夜空时，拎起首页幻末立绘去接住它'],
       ['charge_meteor', '长按夜空指尖放飞流星', '在空白暗紫夜空按住不放蓄力约 1 秒后松手，亲手放飞流星'],
       ['scroll_speeding', '狂刷滚轮电梯超速', '在页面里疯狂极速上下猛甩滚轮，把顶栏小猫甩晕'],
-      ['battery_watch', '设备低电量 / 插电感知', '在支持的浏览器里，设备电量低于 20% 或插上充电器时触发'],
-      ['mobile_landscape', '手机横屏世界歪斜抓包', '在手机或平板上将页面从竖屏旋转成横屏']
+      ['sleep_lights_out', '暗号 sleep 一键熄灯道晚安', '在网页任意处直接用键盘盲打 sleep，触发一键关灯、小猫打盹与晚安播报'],
+      ['cat_catch_shower', '猫猫流星捕手', '按数字键弹出 1155665 召唤五连流星雨，并用小猫（手拎或激光笔）一口气接满全部 5 颗流星']
     ];
     const SECRET_STORE_KEY = 'tealido_secrets_v1';
     const unlockedSecrets = new Set();
@@ -2113,10 +2116,11 @@
       return cachedStarChimeBuf;
     };
 
-    const playStarWishSound = () => {
+    const playStarWishSound = (pitchRate = 1) => {
       withAudio((ctx, out) => {
         const src = ctx.createBufferSource();
         src.buffer = getStarChimeBuffer(ctx);
+        if (pitchRate !== 1) src.playbackRate.value = pitchRate;
         src.connect(out);
         src.start(ctx.currentTime + 0.004);
       });
@@ -2492,7 +2496,7 @@
       let lastPokeAt = 0;
       const GRUMPY_AFTER = 10;
 
-      const showCatMeow = (text, playSound = true) => {
+      const showCatMeow = (text, playSound = true, durationMs = 1180) => {
         catButton.classList.remove('is-meowing');
         void catButton.offsetWidth;
         catButton.classList.add('is-meowing');
@@ -2503,6 +2507,9 @@
         const bubble = document.createElement('span');
         bubble.className = 'cat-meow-bubble';
         bubble.textContent = text;
+        if (durationMs !== 1180) {
+          bubble.style.animationDuration = `${(durationMs / 1000).toFixed(2)}s`;
+        }
         const catRect = catButton.getBoundingClientRect();
         if (catRect.bottom > window.innerHeight - 64) {
           bubble.style.top = '-28px';
@@ -2512,7 +2519,7 @@
           bubble.style.right = '6px';
         }
         catButton.appendChild(bubble);
-        setTimeout(() => bubble.remove(), 1180);
+        setTimeout(() => bubble.remove(), durationMs + 40);
 
         if (playSound) playMeow();
       };
@@ -3079,6 +3086,53 @@
         }
       });
 
+      const checkCatStarCatchOnly = (cRect, fromLaser = false) => {
+        const stars = document.querySelectorAll('.shooting-star');
+        if (!stars.length) return false;
+        const catCx = cRect.left + cRect.width * 0.5;
+        const catCy = cRect.top + cRect.height * 0.5;
+        let hitAny = false;
+        stars.forEach((starEl) => {
+          if (typeof starEl._catchByCat !== 'function') return;
+          const sr = starEl.getBoundingClientRect();
+          const starCx = sr.left + sr.width * 0.5;
+          const starCy = sr.top + sr.height * 0.5;
+          const hitStar = Math.abs(catCx - starCx) <= cRect.width * 0.5 + 32
+            && Math.abs(catCy - starCy) <= cRect.height * 0.5 + 32;
+          if (hitStar) {
+            const catchResult = starEl._catchByCat(fromLaser);
+            if (catchResult === false) return;
+            const customSpeech = catchResult && typeof catchResult === 'object' && catchResult.speech;
+            const muteMeow = Boolean(catchResult && typeof catchResult === 'object' && catchResult.muteMeow);
+            const bubbleDuration = (catchResult && typeof catchResult === 'object' && catchResult.bubbleDuration) || 1180;
+            showCatMeow(
+              customSpeech || (fromLaser ? '追红点顺便截胡一颗流星啦喵！快许愿UwU' : '帮主人抓住一颗流星啦喵！快许愿UwU'),
+              !muteMeow,
+              bubbleDuration
+            );
+            if (fromLaser) unlockSecret('laser_interact');
+            hitAny = true;
+          }
+        });
+        return hitAny;
+      };
+
+      let catDragStarRaf = null;
+      const startCatDragStarLoop = () => {
+        if (catDragStarRaf !== null) return;
+        const tick = () => {
+          if (!isCatDragging) {
+            catDragStarRaf = null;
+            return;
+          }
+          if (document.querySelector('.shooting-star')) {
+            checkCatStarCatchOnly(catButton.getBoundingClientRect(), false);
+          }
+          catDragStarRaf = requestAnimationFrame(tick);
+        };
+        catDragStarRaf = requestAnimationFrame(tick);
+      };
+
       const checkCatSceneInteractions = (cRect, nowMove, fromLaser = false) => {
         let triggered = false;
         const overlaps = (el) => {
@@ -3089,22 +3143,9 @@
         };
 
         // 0) 小猫拍住 / 激光追扑截胡划过的暗夜流星（判定范围与点击涟漪同等 64×64）
-        const catCx = cRect.left + cRect.width * 0.5;
-        const catCy = cRect.top + cRect.height * 0.5;
-        document.querySelectorAll('.shooting-star').forEach((starEl) => {
-          if (typeof starEl._catchByCat !== 'function') return;
-          const sr = starEl.getBoundingClientRect();
-          const starCx = sr.left + sr.width * 0.5;
-          const starCy = sr.top + sr.height * 0.5;
-          const hitStar = Math.abs(catCx - starCx) <= cRect.width * 0.5 + 32
-            && Math.abs(catCy - starCy) <= cRect.height * 0.5 + 32;
-          if (hitStar) {
-            starEl._catchByCat();
-            showCatMeow(fromLaser ? '追红点顺便截胡一颗流星啦喵！快许愿UwU' : '帮主人抓住一颗流星啦喵！快许愿UwU');
-            if (fromLaser) unlockSecret('laser_interact');
-            triggered = true;
-          }
-        });
+        if (checkCatStarCatchOnly(cRect, fromLaser)) {
+          triggered = true;
+        }
 
         // 0.5) 捕捉关灯 0 档暗夜里怕生的小萤火虫
         if (tryCatchFireflyAtRect(cRect)) {
@@ -3157,17 +3198,22 @@
           hitCatBadgeActive = false;
         }
 
-        // 3) 一爪子拍亮像素灯泡
+        // 3) 一爪子拍像素灯泡（开灯呼噜噜，关灯道晚安“好梦喵～”）
         const lampBtnEl = document.getElementById('lampButton');
         const hitLamp = overlaps(lampBtnEl);
         if (hitLamp && !hitLampActive && nowMove > catLampCooldownUntil) {
           hitLampActive = true;
           catLampCooldownUntil = nowMove + 1200;
           const wasBlown = isLampCurrentlyBlown();
+          const prevLampLevel = Number(document.body.dataset.lampLevel || '0');
           lampBtnEl.click();
+          const nextLampLevel = Number(document.body.dataset.lampLevel || '0');
           if (wasBlown || isLampCurrentlyBlown()) {
             showCatMeow('好烫！爪子要被熏黑了喵TwT');
             unlockSecret('cat_lamp_hot');
+          } else if (prevLampLevel > 0 && nextLampLevel === 0) {
+            showCatMeow('好梦喵～');
+            unlockSecret('cat_lamp');
           } else {
             triggerCatPurr(fromLaser ? '呼噜噜…顺手帮主人开灯啦喵UwU' : '呼噜噜…暖呼呼的喵UwU');
             unlockSecret('cat_lamp');
@@ -3356,6 +3402,7 @@
           isCatDragging = true;
           suppressCatClick = true;
           undockCat(catOriginX, catOriginY);
+          startCatDragStarLoop();
         }
         if (!isCatDragging) return;
 
@@ -5229,7 +5276,7 @@
         armMeltTimers(initialLifeMs, ignoreInitialSolar);
       };
 
-      // 弹出葱绿色底色「大葱」：拿着靠近幻末时她像同极磁铁一样滑步逃跑并喊「我正在吃冰淇淋TwT！！」，撞上冰淇淋直接串味大爆炸！
+      // 弹出葱绿色底色「大葱」：拿着靠近幻末时 Tealido 像同极磁铁一样滑步逃跑并喊「我正在吃冰淇淋TwT！！」，撞上冰淇淋直接串味大爆炸！
       const spawnDroppedScallion = (initX, initY, initialLifeMs = 6000, fromPopOut = true) => {
         const chip = document.createElement('span');
         chip.className = fromPopOut ? 'dropped-scallion is-popping' : 'dropped-scallion';
@@ -6424,6 +6471,20 @@
       lampMessage.textContent = getLampMessageForState();
     };
 
+    const turnOffLampForSleep = () => {
+      isLampBlown = false;
+      clearTimeout(lampOverheatRestoreTimer);
+      lamp.classList.remove('is-blown');
+      lampIndex = 0;
+      lamp.dataset.level = '0';
+      document.body.dataset.lampLevel = '0';
+      resetSunPortraitFlag();
+      setFaviconGlowing(false);
+      lampMessage.textContent = getLampMessageForState();
+      playLampSound();
+      broadcastMultiverse('lamp_sync', { level: 0, loop: lampLoop });
+    };
+
     // 像素灯泡摩斯电码监听：同时支持「鼠标左键 / 右键」与「短按(<220ms) / 长按(>=250ms)」两种情景，且对称兼容谁当 · 谁当 —（左3右3左3 / 右3左3右3 / 短3长3短3 / 长3短3长3 均可触发）！
     let lampPressDownAt = 0;
     let lampLastPressDur = 0;
@@ -7157,6 +7218,27 @@
       }
     };
 
+    const burstGoldPurpleFireworks = (cx = window.innerWidth * 0.5, cy = window.innerHeight * 0.36) => {
+      const colors = ['#ffe138', '#ffd000', '#fff4a8', '#d100ff', '#b44cff', '#ffffff'];
+      for (let i = 0; i < 24; i++) {
+        const spark = document.createElement('span');
+        spark.className = 'wish-spark';
+        const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.22;
+        const dist = 46 + Math.random() * 78;
+        const size = i % 3 === 0 ? 7 : 5;
+        spark.style.width = `${size}px`;
+        spark.style.height = `${size}px`;
+        spark.style.left = `${cx}px`;
+        spark.style.top = `${cy}px`;
+        spark.style.background = colors[i % colors.length];
+        spark.style.setProperty('--sx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+        spark.style.setProperty('--sy', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 700);
+      }
+      launchPartyPixels(36);
+    };
+
     window.party = () => {
       unlockSecret('console_cmd');
       unlockSecret('console_party');
@@ -7283,20 +7365,30 @@
         const found = SECRET_CATALOG.filter(([id]) => unlockedSecrets.has(id)).length;
         const realLevel = calcObservationLevel(found);
         const level = obsPreviewOverride !== null ? obsPreviewOverride : realLevel;
-        const shouldShow = isObsRevealedByCat || obsPreviewOverride !== null;
-
-        if (!shouldShow) {
-          obsHud.hidden = true;
-          prevObsLevel = level;
-          return;
-        }
+        const interactive = isObsRevealedByCat;
 
         obsHud.hidden = false;
+        obsHud.classList.toggle('is-interactive', interactive);
+        if (interactive) {
+          obsHud.setAttribute('role', 'button');
+          obsHud.setAttribute('tabindex', '0');
+          obsHud.removeAttribute('aria-disabled');
+        } else {
+          obsHud.removeAttribute('role');
+          obsHud.removeAttribute('tabindex');
+          obsHud.setAttribute('aria-disabled', 'true');
+        }
+
         obsNumEl.textContent = String(level);
-        obsHud.title = level > 0
-          ? `观察等级 ${level}（已收集 ${found} / ${total} 项隐藏异常 · 点击打开档案）`
-          : `观察等级 0（已收集 ${found} / ${total} 项隐藏异常，满 30 / 50 / 70 / 90 依次解锁 I ~ IV · 点击打开档案）`;
-        obsHud.setAttribute('aria-label', `观察等级 ${level}，已收集 ${found} 项隐藏异常，点击查看异常收集档案`);
+        if (interactive) {
+          obsHud.title = level > 0
+            ? `观察等级 ${level}（已收集 ${found} / ${total} 项隐藏异常 · 点击打开档案）`
+            : `观察等级 0（已收集 ${found} / ${total} 项隐藏异常，满 30 / 50 / 70 / 90 依次解锁 I ~ IV · 点击打开档案）`;
+          obsHud.setAttribute('aria-label', `观察等级 ${level}，已收集 ${found} 项隐藏异常，点击查看异常收集档案`);
+        } else {
+          obsHud.title = `观察等级 ${level}（已收集 ${found} / ${total} 项隐藏异常 · 把小猫拖到版权处后可点击打开档案）`;
+          obsHud.setAttribute('aria-label', `观察等级 ${level}，已收集 ${found} 项隐藏异常，把小猫拖到版权处后可点击查看异常收集档案`);
+        }
 
         obsRomans.forEach((el) => {
           const tier = Number(el.dataset.obsTier || 0);
@@ -7321,10 +7413,10 @@
       };
 
       revealObservationByCat = () => {
-        const wasHidden = !isObsRevealedByCat;
+        const wasLocked = !isObsRevealedByCat;
         isObsRevealedByCat = true;
         syncObservationHud(false);
-        if (wasHidden) triggerObsPulse();
+        if (wasLocked) triggerObsPulse();
       };
 
       setObservationPreview = (lvl) => {
@@ -7333,8 +7425,12 @@
       };
 
       if (obsHud) {
-        obsHud.addEventListener('click', () => openDossier());
+        obsHud.addEventListener('click', () => {
+          if (!isObsRevealedByCat) return;
+          openDossier();
+        });
         obsHud.addEventListener('keydown', (e) => {
+          if (!isObsRevealedByCat) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             openDossier();
@@ -7462,6 +7558,7 @@
         star.appendChild(core);
 
         const hasOrigin = Boolean(opts && typeof opts.x === 'number' && typeof opts.y === 'number');
+        const hasVector = Boolean(opts && typeof opts.dx === 'number' && typeof opts.dy === 'number');
         const startX = hasOrigin
           ? Math.max(24, Math.min(window.innerWidth - 24, opts.x))
           : Math.max(40, Math.random() * Math.max(120, window.innerWidth * 0.55));
@@ -7471,7 +7568,10 @@
 
         let dx;
         let dy;
-        if (hasOrigin) {
+        if (hasVector) {
+          dx = opts.dx;
+          dy = opts.dy;
+        } else if (hasOrigin) {
           const flyLeft = startX > window.innerWidth * 0.58;
           const distX = 260 + Math.random() * 200;
           dx = flyLeft ? -Math.min(startX - 24, distX) : Math.min(window.innerWidth - startX - 24, distX);
@@ -7484,7 +7584,7 @@
           dy = 110 + Math.random() * 140;
         }
         const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
-        const durSec = (1.9 + Math.random() * 0.65).toFixed(2);
+        const durSec = (opts && typeof opts.durSec === 'number' ? opts.durSec : (1.9 + Math.random() * 0.65)).toFixed(2);
 
         star.style.left = `${startX.toFixed(0)}px`;
         star.style.top = `${startY.toFixed(0)}px`;
@@ -7496,18 +7596,24 @@
         let caught = false;
         const lifeTimer = setTimeout(() => star.remove(), Math.ceil(parseFloat(durSec) * 1000) + 120);
 
-        star._catchByCat = () => {
-          if (caught) return;
+        star._catchByCat = (fromLaser = false) => {
+          if (caught) return false;
           caught = true;
           clearTimeout(lifeTimer);
           const sr = star.getBoundingClientRect();
           const cx = sr.left + sr.width * 0.5 || startX;
           const cy = sr.top + sr.height * 0.5 || startY;
           star.remove();
-          playStarWishSound();
+          const customResult = (opts && typeof opts.onCatCatch === 'function')
+            ? opts.onCatCatch(cx, cy, fromLaser)
+            : null;
+          if (!customResult || !customResult.skipDefaultSound) {
+            playStarWishSound();
+          }
           burstWishSparks(cx, cy);
           unlockSecret('shooting_star');
           unlockSecret('cat_catch_star');
+          return customResult || true;
         };
 
         star._catchByPortrait = () => {
@@ -7984,7 +8090,11 @@
         if (typedBuffer.endsWith('sleep')) {
           typedBuffer = '';
           unlockSecret('secret_code');
+          unlockSecret('sleep_lights_out');
+          turnOffLampForSleep();
           forceCatNap();
+          triggerPortraitSpeech('祝好梦UwU', window.innerWidth * 0.5, 110);
+          insertBreakingTicker('sleep', '晚安播报：已收到 sleep 暗号，全场熄灯，祝好梦UwU', true);
         } else if (typedBuffer.endsWith('103')) {
           typedBuffer = '';
           unlockSecret('secret_code');
@@ -8155,23 +8265,72 @@
       const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight'];
       let seq = [];
       let lastKeyAt = 0;
+      let upUpAt = 0;
+      let konamiScrollLockUntil = 0;
       let overdriveCooldownUntil = 0;
       let overdriveTimer = null;
 
+      const getKonamiPrefixLen = (arr) => {
+        for (let len = Math.min(arr.length, KONAMI.length); len >= 2; len--) {
+          let ok = true;
+          for (let i = 0; i < len; i++) {
+            if (arr[arr.length - len + i] !== KONAMI[i]) {
+              ok = false;
+              break;
+            }
+          }
+          if (ok) return len;
+        }
+        return 0;
+      };
+
       window.addEventListener('keydown', (e) => {
-        if (isDossierOpen() || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+        if (isDossierOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         if (!e.key.startsWith('Arrow')) {
           seq = [];
+          upUpAt = 0;
+          konamiScrollLockUntil = 0;
           return;
         }
         const now = Date.now();
-        if (now - lastKeyAt > 3000) seq = [];
+        if (e.repeat) {
+          if (now <= konamiScrollLockUntil) e.preventDefault();
+          return;
+        }
+        if (now - lastKeyAt > 3000) {
+          seq = [];
+          upUpAt = 0;
+          konamiScrollLockUntil = 0;
+        }
         lastKeyAt = now;
-        seq.push(e.key);
-        if (seq.length > KONAMI.length) seq.shift();
+
+        const endsWithUpUp = seq.length >= 2
+          && seq[seq.length - 2] === 'ArrowUp'
+          && seq[seq.length - 1] === 'ArrowUp';
+        const nextSeq = seq.concat(e.key).slice(-KONAMI.length);
+        const nextPrefixLen = getKonamiPrefixLen(nextSeq);
+
+        // 按完 ↑ ↑ 后 1 秒内再按 ↓ 以及后续秘籍方向键，阻止默认页面滚动
+        if (e.key === 'ArrowDown' && endsWithUpUp && now - upUpAt <= 1000) {
+          e.preventDefault();
+          konamiScrollLockUntil = now + 1000;
+        } else if (now <= konamiScrollLockUntil && nextPrefixLen >= 3) {
+          e.preventDefault();
+          konamiScrollLockUntil = now + 1000;
+        } else {
+          konamiScrollLockUntil = 0;
+        }
+
+        seq = nextSeq;
+        if (seq.length >= 2 && seq[seq.length - 2] === 'ArrowUp' && seq[seq.length - 1] === 'ArrowUp') {
+          upUpAt = now;
+        }
+
         if (seq.length === KONAMI.length && KONAMI.every((k, i) => seq[i] === k)) {
           seq = [];
+          upUpAt = 0;
+          konamiScrollLockUntil = 0;
           if (now < overdriveCooldownUntil) return;
           overdriveCooldownUntil = now + 4500;
           unlockSecret('konami_code');
@@ -8264,7 +8423,7 @@
       }, { passive: true });
     })();
 
-    // 16) 设备低电量 / 插电静默感知（零弹窗授权；不支持 Battery API 的浏览器自动静默忽略）
+    // 16) 设备低电量 / 插电静默感知（不占 100 项档案名额的隐藏惊喜；零弹窗授权，不支持 Battery API 的浏览器自动静默忽略）
     (() => {
       if (!navigator || typeof navigator.getBattery !== 'function') return;
       try {
@@ -8281,7 +8440,6 @@
             if (!battery.charging && typeof battery.level === 'number' && battery.level <= 0.2) {
               if (!warnedLow) {
                 warnedLow = true;
-                unlockSecret('battery_watch');
                 const lowLine = LOW_BATTERY_LINES[Math.random() < 0.5 ? 0 : 1];
                 insertBreakingTicker('battery', lowLine, true);
               }
@@ -8295,7 +8453,6 @@
           battery.addEventListener('chargingchange', () => {
             const nowCharging = Boolean(battery.charging);
             if (!lastCharging && nowCharging) {
-              unlockSecret('battery_watch');
               insertBreakingTicker('battery', '充电成功！幻末顺便蹭了一口电，尾巴又精神起来了UwU');
             }
             lastCharging = nowCharging;
@@ -8305,7 +8462,7 @@
       } catch (_) {}
     })();
 
-    // 17) 手机横屏抓包（仅在移动/触控端从竖屏切为横屏时静默吐槽）
+    // 17) 手机横屏抓包（不占 100 项档案名额的隐藏惊喜；仅在移动/触控端从竖屏切为横屏时静默吐槽）
     (() => {
       const isMobileViewport = () => window.matchMedia('(pointer: coarse)').matches
         || (navigator.maxTouchPoints > 0 && Math.min(window.screen.width, window.screen.height) <= 1024);
@@ -8326,7 +8483,6 @@
         const now = Date.now();
         if (now - lastOrientAt < 5000 || isDossierOpen()) return;
         lastOrientAt = now;
-        unlockSecret('mobile_landscape');
         const msg = LANDSCAPE_LINES[Math.random() < 0.5 ? 0 : 1];
         insertBreakingTicker('orient', msg);
         triggerPortraitSpeech(msg, window.innerWidth * 0.5, 108);
@@ -8865,13 +9021,71 @@
 
         if (melodyBuf.endsWith('1155665') && now > showerCooldownUntil) {
           melodyBuf = '';
-          showerCooldownUntil = now + 4500;
+          showerCooldownUntil = now + 5200;
           unlockSecret('music_box_stars');
-          [0, 210, 420, 630, 840].forEach((delay, idx) => {
+          const SHOWER_CHIME_RATES = [1.0, 1.122, 1.26, 1.498, 1.682];
+          const SHOWER_PROGRESS_LINES = [
+            '1/5 接住啦喵！',
+            '2/5！',
+            '3/5！',
+            '4/5 还差最后一颗喵！',
+            '五颗星星全接住啦喵！！全都搬进猫窝UwU'
+          ];
+          const showerState = { caught: 0, total: 5 };
+          const handleShowerCatCatch = (cx, cy) => {
+            showerState.caught += 1;
+            const n = Math.min(showerState.caught, showerState.total);
+            const pitchRate = SHOWER_CHIME_RATES[n - 1] || 1.682;
+            playStarWishSound(pitchRate);
+            if (n >= showerState.total) {
+              setTimeout(() => playStarWishSound(2.0), 90);
+              burstGoldPurpleFireworks(cx, cy);
+              unlockSecret('cat_catch_shower');
+              setTimeout(() => {
+                triggerPortraitSpeech('喂！分我一颗许愿要冰淇淋啊O.o', window.innerWidth * 0.5, 110);
+              }, 180);
+              return {
+                speech: SHOWER_PROGRESS_LINES[4],
+                skipDefaultSound: true,
+                muteMeow: false,
+                bubbleDuration: 2200
+              };
+            }
+            return {
+              speech: SHOWER_PROGRESS_LINES[n - 1],
+              skipDefaultSound: true,
+              muteMeow: true,
+              bubbleDuration: 1180
+            };
+          };
+          // 留出 480ms 起手前摇 + 每颗间隔 350ms，5 颗星从不同方位与倾角交错划过中上方夜空（滞空约 3.0s，兼具流星雨美感与顺滑可接性）
+          const SHOWER_ARCS = [
+            { xRatio: 0.09, y: 88, dxRatio: 0.60, dyRatio: 0.16, durSec: 3.00 },  // 左上缓斜长划 (~15°)
+            { xRatio: 0.26, y: 82, dxRatio: 0.36, dyRatio: 0.40, durSec: 3.00 },  // 中左陡降星轨 (~46°)
+            { xRatio: 0.85, y: 94, dxRatio: -0.56, dyRatio: 0.26, durSec: 3.05 }, // 右上反掠斜划 (~155°)
+            { xRatio: 0.10, y: 196, dxRatio: 0.62, dyRatio: 0.24, durSec: 3.00 }, // 左侧中段平掠 (~21°)
+            { xRatio: 0.70, y: 84, dxRatio: -0.38, dyRatio: 0.40, durSec: 3.05 }  // 中右陡落收尾 (~134°)
+          ];
+          [480, 830, 1180, 1530, 1880].forEach((delay, idx) => {
             setTimeout(() => {
-              const sx = window.innerWidth * (0.14 + idx * 0.16);
-              const sy = 86 + (idx % 2) * 38;
-              triggerShootingStar({ x: sx, y: sy });
+              const arc = SHOWER_ARCS[idx];
+              const vw = window.innerWidth;
+              const vh = window.innerHeight;
+              const sx = Math.max(32, Math.min(vw - 32, vw * arc.xRatio));
+              const sy = Math.min(vh * 0.46, arc.y);
+              const rawDx = vw * arc.dxRatio;
+              const dx = rawDx >= 0
+                ? Math.max(220, Math.min(vw - sx - 32, rawDx))
+                : -Math.max(220, Math.min(sx - 32, Math.abs(rawDx)));
+              const dy = Math.max(110, Math.min(vh - sy - 56, vh * arc.dyRatio));
+              triggerShootingStar({
+                x: sx,
+                y: sy,
+                dx,
+                dy,
+                durSec: arc.durSec,
+                onCatCatch: handleShowerCatCatch
+              });
             }, delay);
           });
           triggerPortraitSpeech('哇！！你用八音盒把星星弹下来了UwU', window.innerWidth * 0.5, 110);
