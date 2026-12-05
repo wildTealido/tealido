@@ -189,6 +189,26 @@
         radial-gradient(circle at 14% 28%, rgba(255, 212, 74, .11) 0%, transparent 46%);
       background-size: 46px 46px, 100% 100%, 100% 100%, 100% 100%;
     }
+    .midnight-stars {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .midnight-star {
+      position: absolute;
+      width: var(--ms-size, 3px);
+      height: var(--ms-size, 3px);
+      background: var(--ms-color, #efe2ff);
+      box-shadow: 0 0 6px rgba(226, 178, 255, .78), 0 0 12px rgba(209, 0, 255, .38);
+      opacity: .14;
+      animation: midnightStarBreath var(--ms-dur, 4.4s) ease-in-out var(--ms-delay, 0s) infinite;
+    }
+    @keyframes midnightStarBreath {
+      0%, 100% { opacity: .14; transform: scale(.85); }
+      50% { opacity: .88; transform: scale(1.18); }
+    }
     body[data-lamp-level="1"] .lamp-ambient { opacity: .18; }
     body[data-lamp-level="2"] .lamp-ambient { opacity: .38; }
     body[data-lamp-level="3"] .lamp-ambient { opacity: .64; }
@@ -1334,7 +1354,7 @@
     }
     .dossier-reset:hover { background: rgba(255, 50, 120, .2); color: #fff; }
     @media print {
-      .lamp-ambient, .dark-cursor-glow, .dossier-backdrop, .shooting-star, .cat-pawprint, .laser-dot, .sky-charge-ring, .icecream-flake, .dark-firefly, .dropped-icecream, .dropped-scallion, .music-note, .drop-bubble, .portrait-sulk, .cat-away-note, .observation-hud { display: none !important; }
+      .lamp-ambient, .midnight-stars, .dark-cursor-glow, .dossier-backdrop, .shooting-star, .cat-pawprint, .laser-dot, .sky-charge-ring, .icecream-flake, .dark-firefly, .dropped-icecream, .dropped-scallion, .music-note, .drop-bubble, .portrait-sulk, .cat-away-note, .observation-hud { display: none !important; }
       .print-secret {
         display: block;
         margin: 18px 0 0;
@@ -1350,8 +1370,15 @@
         break-inside: avoid;
       }
     }
-    @media (pointer: coarse), (max-width: 640px) {
-      .observation-hud { display: none !important; }
+    @media (max-width: 640px) {
+      .observation-hud {
+        margin-top: 28px;
+        max-width: 100%;
+      }
+      .obs-romans { gap: 16px; }
+      .obs-roman svg { height: 20px; }
+      .obs-label { margin-left: 20px; font-size: 17px; }
+      .obs-level-num { margin-left: 5px; font-size: 19px; }
     }
     @media (max-width: 900px) {
       .hero { grid-template-columns: 1fr; padding: 55px 0 70px; gap: 36px; }
@@ -1595,7 +1622,7 @@
       ['tab_peek', '切走标签页偷窥', '切去别的标签页再切回来，或者静止发呆 30 秒'],
       ['dossier_open', '翻开异常收集档案', '连续点左下角版权信息 5 下、把小猫拖到版权处，或在控制台输入 archive()'],
       ['shooting_star', '捕捉暗夜流星许愿', '盯紧暗紫星空，偶有紫白像素流星划过，眼疾手快点中它'],
-      ['cursor_swirl', '用光标画圈看晕幻末', '不用拖任何东西，用鼠标在页面原地快速连续画 3 个圈'],
+      ['cat_bat_scallion', '本喵一爪拍飞大葱！', '从幻末资讯里划选弹出绿色「大葱」后，拎起小猫或用激光笔引导小猫一爪子把它拍飞出屏幕'],
       ['theme_switch', '切换系统深浅色抓包', '打开页面时把系统或浏览器在深色/浅色模式间切换一下'],
       ['cat_nap', '偷看顶栏小猫打盹', '在页面里静静发呆满 60 秒不动鼠标和键盘'],
       ['keyword_select', '划词触发设定吐槽', '用鼠标单独划词选中页面里的「冰淇淋」「大葱」「蛞蝓猫」或「苹果」'],
@@ -1697,6 +1724,11 @@
     let isCompletingSecretWordM = () => false;
     let tryCatchFireflyAtRect = () => false;
     let tryBatIcecreamAtRect = () => false;
+    let tryBatScallionAtRect = () => false;
+    const isLateNightNow = () => {
+      const h = new Date().getHours();
+      return h >= 0 && h < 5;
+    };
     let triggerCatPounceIcecream = () => false;
     let airdropEmergencyIcecream = () => {};
     let meltIcecreamNearRect = () => false;
@@ -2875,6 +2907,12 @@
             showCatMeow('猫不能吃，但可以拍着玩喵！');
             unlockSecret('cat_bat_icecream');
           }
+          if (tryBatScallionAtRect(catButton.getBoundingClientRect(), Date.now())) {
+            showCatMeow('大葱滚远点喵！！');
+            setTimeout(() => {
+              triggerPortraitSpeech('好猫猫！！今晚加小鱼干UwU', window.innerWidth * 0.5, 110);
+            }, 160);
+          }
           if (Math.hypot(x - lastPawX, y - lastPawY) >= 64) {
             spawnCatPawprint(x + catWidth * 0.5, y + catHeight * 0.78, (Math.atan2(cvy, cvx) * 180) / Math.PI);
             lastPawX = x;
@@ -3180,6 +3218,16 @@
         if (tryBatIcecreamAtRect(cRect, nowMove)) {
           showCatMeow('猫不能吃，但可以拍着玩喵！');
           unlockSecret('cat_bat_icecream');
+          if (fromLaser) unlockSecret('laser_interact');
+          triggered = true;
+        }
+
+        // 0.85) 小猫（手拎或激光笔引导）一爪子把靠近的「大葱」拍飞出屏幕护驾，幻末立刻夸奖！
+        if (tryBatScallionAtRect(cRect, nowMove)) {
+          showCatMeow(fromLaser ? '追着红点一爪子把大葱拍飞啦喵！' : '大葱滚远点喵！！');
+          setTimeout(() => {
+            triggerPortraitSpeech('好猫猫！！今晚加小鱼干UwU', window.innerWidth * 0.5, 110);
+          }, 160);
           if (fromLaser) unlockSecret('laser_interact');
           triggered = true;
         }
@@ -3572,6 +3620,7 @@
       window.addEventListener('pointercancel', endCatDrag);
       window.addEventListener('blur', () => endCatDrag());
 
+      let midnightFirstPokeDone = false;
       catButton.addEventListener('click', () => {
         if (suppressCatClick || isCatWalking || isCatLaserChasing || isCatAway || isCatVisiting || isCatIdleVisiting || isCatPouncing) return;
         if (isCatSulky) {
@@ -3592,6 +3641,9 @@
           const isMobileCatTap = lastCatPointerType === 'touch'
             || (lastCatPointerType !== 'mouse' && window.matchMedia('(pointer: coarse)').matches);
           showCatMeow(isMobileCatTap ? 'PC端Google幻末可以体验完整版喵～' : '别戳了喵！');
+        } else if (!midnightFirstPokeDone && isLateNightNow()) {
+          midnightFirstPokeDone = true;
+          showCatMeow('这么晚还没睡喵?(');
         } else {
           const text = meowWords[meowCount % meowWords.length];
           meowCount += 1;
@@ -4970,6 +5022,27 @@
         return false;
       };
 
+      tryBatScallionAtRect = (catRect) => {
+        if (!activeScallionChips.size || !catRect) return false;
+        const catCx = catRect.left + catRect.width * 0.5;
+        const catCy = catRect.top + catRect.height * 0.5;
+        for (const ctrl of Array.from(activeScallionChips)) {
+          if (ctrl.isBusy()) continue;
+          const r = ctrl.el.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) continue;
+          const hit = !(catRect.right < r.left - 14 || catRect.left > r.right + 14
+            || catRect.bottom < r.top - 14 || catRect.top > r.bottom + 14);
+          if (hit) {
+            ctrl.batOutFromCat(catCx, catCy);
+            playBadgeBumpSound();
+            unlockSecret('scallion_panic');
+            unlockSecret('cat_bat_scallion');
+            return true;
+          }
+        }
+        return false;
+      };
+
       // 弹出/保留紫色选中态「冰淇淋」：选中后弹出（不玩 6 秒自动消失，若幻末在视野内则喊「啊！艾斯库里慕！！！」；太阳 5 档 2 秒晒化）；
       // 在页面下方轻微上拖直接快速滚顶，最初下拖则因怕靠近太阳化掉直接逃回页顶并附带「我想被吃掉……太阳……可怕(ｰ ｰ;)」；到顶后移动页面不再滚动，可自由喂幻末或和小猫玩！
       const spawnDroppedIcecream = (initX, initY, initialLifeMs = 6000, fromPopOut = false, initialWhisper = '', ignoreInitialSolar = false) => {
@@ -5322,19 +5395,72 @@
         let canJumpTop = false;
         let jumpedTop = false;
         let removed = false;
+        let isFlyingOff = false;
+        let flyRaf = null;
 
         const armTimers = (ms = 6000) => {
           clearTimeout(fadeTimer);
           clearTimeout(removeTimer);
           chip.classList.remove('is-melting');
           fadeTimer = setTimeout(() => {
-            if (ptrId !== null) return;
+            if (ptrId !== null || isFlyingOff) return;
             chip.classList.add('is-melting');
           }, Math.max(200, ms - 350));
           removeTimer = setTimeout(() => {
-            if (ptrId !== null) return;
+            if (ptrId !== null || isFlyingOff) return;
             cleanupScallion();
           }, ms);
+        };
+
+        const batOutFromCat = (catCx, catCy) => {
+          if (removed || isFlyingOff) return;
+          isFlyingOff = true;
+          clearTimeout(fadeTimer);
+          clearTimeout(removeTimer);
+          if (ptrId !== null) {
+            ptrId = null;
+            activeIcecreamChipDragging = false;
+          }
+          chip.classList.remove('is-dragging', 'is-melting');
+          chip.style.pointerEvents = 'none';
+
+          let vx = cx - catCx;
+          let vy = cy - catCy;
+          const mag = Math.hypot(vx, vy);
+          if (mag < 6) {
+            vx = cx >= window.innerWidth * 0.5 ? 1 : -1;
+            vy = -0.35;
+          } else {
+            vx /= mag;
+            vy /= mag;
+          }
+          // 稍微带一点上挑弧度，确保干脆利落拍飞出屏幕边缘
+          let spdX = vx * 1.85;
+          let spdY = (vy - 0.28) * 1.65;
+          if (Math.abs(spdX) < 0.85) spdX = (spdX >= 0 ? 1 : -1) * 1.25;
+          const spinDir = spdX >= 0 ? 1 : -1;
+          let angle = 0;
+          let prevT = performance.now();
+          const startT = prevT;
+
+          const stepFly = (now) => {
+            if (removed) return;
+            const dt = Math.min(32, Math.max(4, now - prevT));
+            prevT = now;
+            cx += spdX * dt;
+            cy += spdY * dt;
+            spdY += 0.0012 * dt;
+            angle += spinDir * 1.35 * dt;
+            chip.style.left = `${cx.toFixed(1)}px`;
+            chip.style.top = `${cy.toFixed(1)}px`;
+            chip.style.transform = `translate(-50%, -50%) rotate(${angle.toFixed(1)}deg)`;
+            if (cx < -90 || cx > window.innerWidth + 90 || cy < -90 || cy > window.innerHeight + 90 || now - startT > 780) {
+              cleanupScallion();
+              return;
+            }
+            flyRaf = requestAnimationFrame(stepFly);
+          };
+          flyRaf = requestAnimationFrame(stepFly);
         };
 
         const scalCtrl = {
@@ -5342,6 +5468,8 @@
           getX: () => cx,
           getY: () => cy,
           isRemoved: () => removed,
+          isBusy: () => removed || isFlyingOff,
+          batOutFromCat,
           cleanup: () => cleanupScallion()
         };
         activeScallionChips.add(scalCtrl);
@@ -5392,6 +5520,10 @@
           activeScallionChips.delete(scalCtrl);
           clearTimeout(fadeTimer);
           clearTimeout(removeTimer);
+          if (flyRaf !== null) {
+            cancelAnimationFrame(flyRaf);
+            flyRaf = null;
+          }
           if (ptrId !== null) {
             ptrId = null;
             activeIcecreamChipDragging = false;
@@ -7446,7 +7578,7 @@
 
         if (allowCelebrate && prevObsLevel >= 0 && level > prevObsLevel) {
           triggerObsPulse();
-          if (obsPreviewOverride === null && window.matchMedia('(pointer: fine)').matches) {
+          if (obsPreviewOverride === null) {
             const obsLines = {
               1: '观察等级 1 解锁！是谁在偷偷记录幻末的数据O.o',
               2: '观察等级 2！你已经摸清一半习性了喂(°ロ°)',
@@ -7779,7 +7911,6 @@
         swirlCooldownUntil = now + 3000;
         accumAngle = 0;
         lastAngle = null;
-        unlockSecret('cursor_swirl');
         triggerPortraitSwirlDizzy();
         triggerCatDizzyHop();
         document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
@@ -9144,6 +9275,40 @@
           playUrlHashTheater(['#♪1155665♫', '#一闪一闪亮晶晶', '#流星雨来啦UwU', '#装作无事发生'], true);
         }
       });
+    })();
+
+    // 23) 深夜 00:00–05:00 限定氛围：背景多出几颗微微呼吸的像素星（与顶栏小猫首次被戳深夜限定语音联动）
+    (() => {
+      if (!isLateNightNow()) return;
+      const layer = document.createElement('div');
+      layer.className = 'midnight-stars';
+      layer.id = 'midnightStars';
+      layer.setAttribute('aria-hidden', 'true');
+      const spots = [
+        [8, 14, 3, '#ffffff', 4.2, 0.0],
+        [19, 32, 2, '#f0d8ff', 5.1, 1.3],
+        [28, 12, 3, '#fff0b3', 3.9, 2.2],
+        [43, 21, 2, '#ffffff', 4.8, 0.7],
+        [58, 11, 3, '#e9c8ff', 4.4, 1.9],
+        [72, 26, 2, '#ffffff', 5.4, 0.4],
+        [86, 15, 3, '#fff0b3', 4.1, 2.8],
+        [92, 42, 2, '#f0d8ff', 4.9, 1.1],
+        [14, 68, 3, '#e9c8ff', 4.6, 2.4],
+        [78, 74, 2, '#ffffff', 5.2, 0.9],
+        [51, 84, 3, '#f0d8ff', 4.3, 1.6]
+      ];
+      spots.forEach(([leftPct, topPct, size, color, dur, delay]) => {
+        const star = document.createElement('span');
+        star.className = 'midnight-star';
+        star.style.left = `${leftPct}%`;
+        star.style.top = `${topPct}%`;
+        star.style.setProperty('--ms-size', `${size}px`);
+        star.style.setProperty('--ms-color', color);
+        star.style.setProperty('--ms-dur', `${dur}s`);
+        star.style.setProperty('--ms-delay', `${delay}s`);
+        layer.appendChild(star);
+      });
+      document.body.appendChild(layer);
     })();
   </script>
 </body>
