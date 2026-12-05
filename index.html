@@ -287,7 +287,10 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      touch-action: manipulation;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       flex: 0 0 auto;
       transition: transform .5s cubic-bezier(.22, 1.32, .36, 1);
     }
@@ -629,6 +632,10 @@
       pointer-events: none;
       box-shadow: 2px 2px 0 rgba(0, 0, 0, .65);
       animation: partyFall var(--dur, 2s) cubic-bezier(.16, .68, .28, 1) forwards;
+    }
+    .party-pixel.is-over-modal,
+    .wish-spark.is-over-modal {
+      z-index: 80;
     }
     .shooting-star {
       position: fixed;
@@ -1168,7 +1175,8 @@
     .dossier-brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 6px 10px;
       min-width: 0;
     }
     .dossier-id {
@@ -1193,6 +1201,19 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .dossier-thanks {
+      flex: 0 0 auto;
+      padding: 2px 8px;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      color: #ffef88;
+      background: rgba(255, 225, 56, .14);
+      border: 1px solid rgba(255, 233, 110, .48);
+      text-shadow: 0 0 8px rgba(255, 225, 56, .45);
+      white-space: nowrap;
+    }
+    .dossier-thanks[hidden] { display: none; }
     .dossier-close {
       flex: 0 0 auto;
       width: 32px;
@@ -1510,6 +1531,7 @@
         <div class="dossier-brand">
           <span class="dossier-id">T-01-03</span>
           <h2 class="dossier-title" id="dossierTitle">异常收集档案</h2>
+          <span class="dossier-thanks" id="dossierThanks" hidden>Thanks for playing!!! QwQ</span>
         </div>
         <button type="button" class="dossier-close" id="dossierClose" aria-label="关闭窗口">✕</button>
       </div>
@@ -1520,7 +1542,7 @@
             <span class="dossier-progress-count" id="dossierCount">0 / 100</span>
           </div>
           <div class="dossier-bar"><div class="dossier-bar-fill" id="dossierBarFill"></div></div>
-          <div class="dossier-complete-banner" id="dossierCompleteBanner" hidden>★ 全收集达成：你已经比幻末本人还了解这个网站了O.o</div>
+          <div class="dossier-complete-banner" id="dossierCompleteBanner" hidden>★ 全收集达成</div>
         </div>
         <div class="dossier-list" id="dossierList"></div>
         <div class="dossier-foot">
@@ -3047,8 +3069,8 @@
 
       catButton.addEventListener('pointerdown', (e) => {
         lastCatPointerType = e.pointerType || lastCatPointerType;
-        if (e.pointerType !== 'mouse' || e.button !== 0 || isCatWalking || isCatLaserChasing || isCatAway || isCatVisiting || isCatPouncing) return;
-        e.preventDefault();
+        if ((e.pointerType === 'mouse' && e.button !== 0) || !e.isPrimary || isCatWalking || isCatLaserChasing || isCatAway || isCatVisiting || isCatPouncing) return;
+        if (e.pointerType === 'mouse') e.preventDefault();
         stopCatThrow();
         stopCatIdleVisit();
         clearTimeout(catDockTimer);
@@ -3398,13 +3420,15 @@
         if (catPointerId === null || e.pointerId !== catPointerId) return;
         const dx = e.clientX - catStartX;
         const dy = e.clientY - catStartY;
-        if (!isCatDragging && Math.hypot(dx, dy) >= 6) {
+        const dragThreshold = e.pointerType === 'touch' ? 8 : 6;
+        if (!isCatDragging && Math.hypot(dx, dy) >= dragThreshold) {
           isCatDragging = true;
           suppressCatClick = true;
           undockCat(catOriginX, catOriginY);
           startCatDragStarLoop();
         }
         if (!isCatDragging) return;
+        if (e.pointerType !== 'mouse') e.preventDefault();
 
         const perfNow = performance.now();
         catVelSamples.push({ x: e.clientX, y: e.clientY, t: perfNow });
@@ -3541,6 +3565,9 @@
         }
       };
 
+      window.addEventListener('touchmove', (e) => {
+        if (isCatDragging) e.preventDefault();
+      }, { passive: false });
       window.addEventListener('pointerup', endCatDrag);
       window.addEventListener('pointercancel', endCatDrag);
       window.addEventListener('blur', () => endCatDrag());
@@ -7191,11 +7218,11 @@
       return '观测完成';
     };
 
-    const launchPartyPixels = (count = 44) => {
+    const launchPartyPixels = (count = 44, overModal = false) => {
       const colors = ['#d100ff', '#a04cff', '#ffe138', '#fff8b0', '#ffffff'];
       for (let i = 0; i < count; i++) {
         const p = document.createElement('span');
-        p.className = 'party-pixel';
+        p.className = overModal ? 'party-pixel is-over-modal' : 'party-pixel';
         const fromLeft = i % 2 === 0;
         const size = 6 + Math.floor(Math.random() * 5);
         const startX = fromLeft ? Math.random() * 140 : window.innerWidth - Math.random() * 140;
@@ -7218,11 +7245,11 @@
       }
     };
 
-    const burstGoldPurpleFireworks = (cx = window.innerWidth * 0.5, cy = window.innerHeight * 0.36) => {
+    const burstGoldPurpleFireworks = (cx = window.innerWidth * 0.5, cy = window.innerHeight * 0.36, overModal = false) => {
       const colors = ['#ffe138', '#ffd000', '#fff4a8', '#d100ff', '#b44cff', '#ffffff'];
       for (let i = 0; i < 24; i++) {
         const spark = document.createElement('span');
-        spark.className = 'wish-spark';
+        spark.className = overModal ? 'wish-spark is-over-modal' : 'wish-spark';
         const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.22;
         const dist = 46 + Math.random() * 78;
         const size = i % 3 === 0 ? 7 : 5;
@@ -7236,7 +7263,24 @@
         document.body.appendChild(spark);
         setTimeout(() => spark.remove(), 700);
       }
-      launchPartyPixels(36);
+      launchPartyPixels(36, overModal);
+    };
+
+    const launchDossierCompleteFireworks = () => {
+      const bursts = [
+        { delay: 0, xRatio: 0.24, yRatio: 0.24, rate: 1.26 },
+        { delay: 240, xRatio: 0.76, yRatio: 0.22, rate: 1.498 },
+        { delay: 480, xRatio: 0.50, yRatio: 0.16, rate: 1.682 }
+      ];
+      bursts.forEach(({ delay, xRatio, yRatio, rate }) => {
+        setTimeout(() => {
+          const cx = Math.max(48, Math.min(window.innerWidth - 48, window.innerWidth * xRatio));
+          const cy = Math.max(48, Math.min(window.innerHeight - 48, window.innerHeight * yRatio));
+          burstGoldPurpleFireworks(cx, cy, true);
+          playStarWishSound(rate);
+        }, delay);
+      });
+      setTimeout(() => playStarWishSound(2.0), 620);
     };
 
     window.party = () => {
@@ -7280,7 +7324,7 @@
         'color:#d8c4ee;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.75;'
       );
       if (found === total) {
-        logAbnormality('全收集达成', '★ 你已经比幻末本人还了解这个网站了O.o');
+        logAbnormality('T-01-03 档案', '★ 全收集达成');
       }
       return `${found}/${total}`;
     };
@@ -7292,6 +7336,7 @@
       const countEl = document.getElementById('dossierCount');
       const barFillEl = document.getElementById('dossierBarFill');
       const completeBanner = document.getElementById('dossierCompleteBanner');
+      const thanksEl = document.getElementById('dossierThanks');
       const listEl = document.getElementById('dossierList');
       const resetBtn = document.getElementById('dossierReset');
       if (!backdrop || !listEl) return;
@@ -7305,9 +7350,11 @@
         const total = SECRET_CATALOG.length;
         const found = SECRET_CATALOG.filter(([id]) => unlockedSecrets.has(id)).length;
         const pct = total ? Math.round((found / total) * 100) : 0;
+        const isComplete = total > 0 && found >= total;
         countEl.textContent = `${found} / ${total} (${pct}%)`;
         barFillEl.style.width = `${pct}%`;
-        completeBanner.hidden = found < total;
+        completeBanner.hidden = !isComplete;
+        if (thanksEl) thanksEl.hidden = !isComplete;
         listEl.innerHTML = '';
         const frag = document.createDocumentFragment();
         SECRET_CATALOG.forEach(([id, title, hint], idx) => {
@@ -7460,6 +7507,11 @@
         backdrop.hidden = false;
         unlockSecret('dossier_open');
         renderDossier();
+        const total = SECRET_CATALOG.length;
+        const found = SECRET_CATALOG.filter(([id]) => unlockedSecrets.has(id)).length;
+        if (total > 0 && found >= total) {
+          launchDossierCompleteFireworks();
+        }
       };
       triggerOpenDossier = openDossier;
 
