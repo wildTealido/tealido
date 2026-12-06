@@ -413,15 +413,33 @@
     main { position: relative; }
     /* PC 端首屏按钮正下方「观察等级」（脑叶公司图鉴风：亮黄色 #f7fba4 + 当前等级罗马数字为主题紫色，常驻显示；需把小猫拖到版权处后才解锁点击交互与档案卡片，30/50/70/90 解锁 1~4） */
     .observation-hud {
-      display: inline-block;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
       margin-top: 52px;
       user-select: none;
-      cursor: default;
-    }
-    .observation-hud.is-interactive {
       cursor: pointer;
     }
     .observation-hud[hidden] { display: none !important; }
+    .obs-locked-hint {
+      display: block;
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 900;
+      line-height: 1.4;
+      letter-spacing: .03em;
+      text-shadow: var(--stroke-body);
+      white-space: nowrap;
+    }
+    .obs-locked-hint[hidden] { display: none !important; }
+    .obs-locked-hint.is-popping {
+      animation: obsHintPop .24s cubic-bezier(.22, 1.28, .36, 1);
+    }
+    @keyframes obsHintPop {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .observation-hud-inner {
       display: inline-flex;
       align-items: center;
@@ -1497,6 +1515,7 @@
       .obs-roman svg { height: 20px; }
       .obs-label { margin-left: 20px; font-size: 17px; }
       .obs-level-num { margin-left: 5px; font-size: 19px; }
+      .obs-locked-hint { font-size: 12.5px; white-space: normal; }
     }
     @media (max-width: 900px) {
       .hero { grid-template-columns: 1fr; padding: 55px 0 70px; gap: 36px; }
@@ -1627,6 +1646,7 @@
             </div>
             <span class="obs-label">观察等级<span class="obs-level-num" id="obsLevelNum">0</span></span>
           </div>
+          <span class="obs-locked-hint" id="obsLockedHint" hidden aria-live="polite">上面的小猫或许知道怎么打开神秘档案(</span>
         </div>
       </div>
      <div class="portrait" id="portraitBox" aria-label="幻末 Tealido 像素立绘"><div class="portrait-stage" id="portraitStage"><img id="heroPortrait" src="assets/tealido-normal.png" alt="幻末（Tealido）像素立绘" /></div></div>
@@ -1724,8 +1744,8 @@
     // 隐藏彩蛋收集记录（仅供 F12 控制台 secrets() 查看，页面表面零痕迹）
     const SECRET_CATALOG = [
       ['cat_view_source', '"牛奶袋中装牛奶"', '把顶栏小猫拖到页脚右下角的「幻末酱赛高！」上，召唤带代码高亮的网页源代码面板'],
-      ['cat_grumpy', '连戳小猫 10 下', '连续一直戳左上角小猫会发生什么？'],
-      ['portrait_poke', '戳一戳幻末立绘', '点一下首页右侧的幻末试试'],
+      ['ascii_cat_wink', '牛奶袋中装装牛奶的牛奶袋', '打开网页源代码面板后，点击开头注释里的字符画小猫看它眨眼喵叫'],
+      ['paste_source_recursion', '牛奶袋中装装牛奶的牛奶袋装……装牛奶的牛奶袋……@w@', '复制本网页的源代码后，回到网页里按 Ctrl+V / Cmd+V 直接粘贴'],
       ['portrait_dizzy', '把幻末晃晕', '鼠标左键按住幻末立绘，然后快速左右晃动'],
       ['portrait_edge', '试图拽出网页', '按住幻末立绘一直往浏览器窗口边缘外面拽'],
       ['portrait_backflip', '笨末倒置', '鼠标按住拖动首页幻末立绘时按下 Shift 键，把 Tealido 倒过来拎着'],
@@ -1755,7 +1775,7 @@
       ['double_esc', '连按两下 Esc', '快速连按两下键盘左上角的 Esc'],
       ['bg_ripple', '点击星空点阵', '在网页空白的暗色背景上左键轻点一下'],
       ['footer_tricks', '页脚第四面墙吐槽', '滚到底继续滚 / 挤压窗口 / 缩放 / Ctrl+S / Ctrl+F'],
-      ['ascii_cat_wink', '源码里再藏一层互动', '打开网页源代码面板后，点击开头注释里的字符画小猫看它眨眼喵叫'],
+      ['cat_grumpy', '连戳小猫 10 下', '连续一直戳左上角小猫会发生什么？'],
       ['multiverse_icecream', '跨窗空投冰淇淋', '双开两个本网站标签页，把划选弹出的「冰淇淋」拖甩或让小猫拍过左右窗口边缘空投给隔壁宇宙'],
       ['corner_eyes', '没人的角落里的视线', '把鼠标停在“常出没于没人的角落”卡片上静静等 2 秒'],
       ['hero_face', '副标题颜文字变脸', '点一下副标题末尾那个 O.o'],
@@ -1853,6 +1873,8 @@
     let triggerShootingStar = () => false;
     let triggerOpenDossier = () => {};
     let triggerOpenSourceModal = () => {};
+    let triggerCloseSourceModal = () => {};
+    let lastSourceModalCopyAt = 0;
     let revealObservationByCat = () => {};
     let forceCatNap = () => {};
     let stopCatLaserForNap = () => {};
@@ -4982,7 +5004,6 @@
 
       heroPortrait.addEventListener('click', () => {
         if (suppressClick) return;
-        unlockSecret('portrait_poke');
         if (isPortraitBrainFrozen) {
           playBrainFreezeSound();
           const silly = FROZEN_SILLY_LINES[brainFreezeClickIdx % FROZEN_SILLY_LINES.length];
@@ -8051,6 +8072,7 @@
 
       const obsHud = document.getElementById('observationHud');
       const obsNumEl = document.getElementById('obsLevelNum');
+      const obsLockedHintEl = document.getElementById('obsLockedHint');
       const obsRomans = obsHud ? Array.from(obsHud.querySelectorAll('.obs-roman')) : [];
       const OBS_UNLOCK_STORE_KEY = 'tealido_obs_interactive_v1';
       let isObsRevealedByCat = false;
@@ -8060,6 +8082,28 @@
       let obsPreviewOverride = null;
       let prevObsLevel = -1;
       let obsPulseTimer = null;
+      let obsHintHideTimer = null;
+
+      const hideObsLockedHint = () => {
+        clearTimeout(obsHintHideTimer);
+        if (obsLockedHintEl) {
+          obsLockedHintEl.hidden = true;
+          obsLockedHintEl.classList.remove('is-popping');
+        }
+      };
+
+      const showObsLockedHint = () => {
+        if (!obsLockedHintEl) return;
+        obsLockedHintEl.hidden = false;
+        obsLockedHintEl.classList.remove('is-popping');
+        void obsLockedHintEl.offsetWidth;
+        obsLockedHintEl.classList.add('is-popping');
+        clearTimeout(obsHintHideTimer);
+        obsHintHideTimer = setTimeout(() => {
+          obsLockedHintEl.hidden = true;
+          obsLockedHintEl.classList.remove('is-popping');
+        }, 2800);
+      };
 
       const calcObservationLevel = (foundCount) => {
         if (foundCount >= 90) return 4;
@@ -8088,15 +8132,10 @@
 
         obsHud.hidden = false;
         obsHud.classList.toggle('is-interactive', interactive);
-        if (interactive) {
-          obsHud.setAttribute('role', 'button');
-          obsHud.setAttribute('tabindex', '0');
-          obsHud.removeAttribute('aria-disabled');
-        } else {
-          obsHud.removeAttribute('role');
-          obsHud.removeAttribute('tabindex');
-          obsHud.setAttribute('aria-disabled', 'true');
-        }
+        obsHud.setAttribute('role', 'button');
+        obsHud.setAttribute('tabindex', '0');
+        obsHud.removeAttribute('aria-disabled');
+        if (interactive) hideObsLockedHint();
 
         obsNumEl.textContent = String(level);
         if (interactive) {
@@ -8146,13 +8185,19 @@
 
       if (obsHud) {
         obsHud.addEventListener('click', () => {
-          if (!isObsRevealedByCat) return;
+          if (!isObsRevealedByCat) {
+            showObsLockedHint();
+            return;
+          }
           openDossier();
         });
         obsHud.addEventListener('keydown', (e) => {
-          if (!isObsRevealedByCat) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
+            if (!isObsRevealedByCat) {
+              showObsLockedHint();
+              return;
+            }
             openDossier();
           }
         });
@@ -8489,6 +8534,10 @@
       };
 
       triggerOpenSourceModal = openSourceModal;
+      triggerCloseSourceModal = closeSourceModal;
+      backdrop.addEventListener('copy', () => {
+        lastSourceModalCopyAt = Date.now();
+      });
 
       sliceEl.addEventListener('click', (e) => {
         const row = e.target && e.target.closest ? e.target.closest('.source-row.is-ascii-cat') : null;
@@ -8532,14 +8581,33 @@
       if (copyBtn) {
         copyBtn.addEventListener('click', async () => {
           if (!rawSourceText) return;
+          let copiedOk = false;
           try {
-            await navigator.clipboard.writeText(rawSourceText);
-            copyBtn.textContent = '已复制 ✓';
-            setTimeout(() => { copyBtn.textContent = '复制源码'; }, 1600);
-          } catch (_) {
-            copyBtn.textContent = '复制失败';
-            setTimeout(() => { copyBtn.textContent = '复制源码'; }, 1600);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(rawSourceText);
+              copiedOk = true;
+            }
+          } catch (_) {}
+          if (!copiedOk) {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = rawSourceText;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.left = '-9999px';
+              document.body.appendChild(ta);
+              ta.select();
+              copiedOk = document.execCommand('copy');
+              ta.remove();
+            } catch (_) {}
           }
+          if (copiedOk) {
+            lastSourceModalCopyAt = Date.now();
+            copyBtn.textContent = '已复制 ✓';
+          } else {
+            copyBtn.textContent = '复制失败';
+          }
+          setTimeout(() => { copyBtn.textContent = '复制源码'; }, 1600);
         });
       }
     })();
@@ -9243,11 +9311,22 @@
       window.addEventListener('beforeunload', leaveMultiverse);
     })();
 
-    // 12) Ctrl+V / Cmd+V 直接粘贴投喂幻末（纯本地浏览器读取剪贴板，绝不上传）
+    // 12) Ctrl+V / Cmd+V 直接粘贴投喂幻末（纯本地浏览器读取剪贴板，绝不上传；粘贴网页源代码时触发套娃第三重！）
     (() => {
       let lastPasteAt = 0;
+      const isPastedWebpageSource = (str) => {
+        if (!str) return false;
+        if (/<!doctype\s+html/i.test(str)) return true;
+        if (/<html[\s>]/i.test(str) && /<\/html>/i.test(str)) return true;
+        if (str.includes('抓到一只来翻源码的野生幻末') || str.includes('SECRET_CATALOG') || str.includes('sourceModalBackdrop') || str.includes('observationHud')) return true;
+        if (/<(head|body|style|script|header|main|section|footer)\b/i.test(str) && /(tealido|幻末)/i.test(str)) return true;
+        if (lastSourceModalCopyAt > 0 && Date.now() - lastSourceModalCopyAt < 600000 && str.length >= 24 && /[<>{};=]/.test(str)) return true;
+        return false;
+      };
+
       window.addEventListener('paste', (e) => {
-        if (isDossierOpen()) return;
+        const dossierEl = document.getElementById('dossierBackdrop');
+        if (dossierEl && !dossierEl.hidden) return;
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         const now = Date.now();
         if (now - lastPasteAt < 800) return;
@@ -9263,6 +9342,10 @@
         let msg = '';
         if (!text && hasFiles) {
           msg = '居然直接往网页里贴图片，能吃吗O.o';
+        } else if (isPastedWebpageSource(text)) {
+          triggerCloseSourceModal();
+          unlockSecret('paste_source_recursion');
+          msg = '你还想再建一个幻末站吗?(XD';
         } else if (/(葱|蒜|串味)/.test(text)) {
           msg = '呕！不要往我网页里粘贴串味的东西TwT';
         } else if (/(冰淇淋|雪糕|冰激凌|苹果|冰|ice|cream|apple)/i.test(text)) {
