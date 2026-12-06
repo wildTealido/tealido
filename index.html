@@ -809,6 +809,8 @@
       text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
       cursor: grab;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       touch-action: none;
       transform: translate(-50%, -50%);
       transition: opacity .35s ease, transform .18s ease;
@@ -849,6 +851,8 @@
       text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
       cursor: grab;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       touch-action: none;
       transform: translate(-50%, -50%);
       transition: opacity .35s ease, transform .18s ease;
@@ -1152,8 +1156,8 @@
     .ticker-label { flex: 0 0 auto; padding: 3px 9px; background: var(--purple); color: #fff; font-size: 15px; font-weight: 900; text-shadow: -1px -1px 0 var(--black), 1px -1px 0 var(--black), -1px 1px 0 var(--black), 1px 1px 0 var(--black); }
     .ticker-window { height: 66px; overflow: hidden; flex: 1; }
     .ticker-track { transition: transform .55s cubic-bezier(.2, .75, .25, 1); }
-    .ticker-item { height: 66px; display: flex; align-items: center; padding-left: calc(1em + 10px); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .03em; white-space: normal; user-select: none; }
-    .ticker-item.is-active { user-select: text; cursor: text; }
+    .ticker-item { height: 66px; display: flex; align-items: center; padding-left: calc(1em + 10px); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .03em; white-space: normal; user-select: none; -webkit-user-select: none; }
+    .ticker-item.is-active { user-select: text; -webkit-user-select: text; cursor: text; }
     footer { padding: 30px 0 50px; color: var(--muted); font-size: 13px; text-shadow: var(--stroke-compact); }
     .footer-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
     #copyrightText { flex: 0 0 auto; white-space: nowrap; }
@@ -1812,7 +1816,7 @@
       ['zero_gravity_sun', '零重力太空小太阳', '按 G 开启零重力后，把像素小灯泡拖离灯座松手，看它飘成缓慢自转的太空小太阳'],
       ['window_quake', '晃动整个浏览器窗口地震', '桌面端拎着浏览器标题栏左右猛晃整个窗口，触发角落地震'],
       ['dark_fireflies', '关灯暗夜怕生的小萤火虫', '像素灯泡处在纯黑 0 档时，在星空里等小萤火虫浮出并用光标靠近它'],
-      ['badge_click', '狂点 T-01-03 拆铭牌', '点击紫色编号牌 T-01-03（点 1 下显生日，连点 5 下触发乱码拆机）'],
+      ['badge_click', '狂点 T-01-03 拆铭牌', '点击紫色编号牌 T-01-03（连点 5 下触发乱码拆机）'],
       ['space_lamp_billiard', '零重力太空台球', '按 G 开启零重力把小灯泡拖出飘成太空小太阳后，用小猫（手拎、甩飞或激光笔）一爪子把它像台球一样拍飞'],
       ['portrait_catch_star', '拎着幻末抓住流星', '流星划过夜空时，拎起首页幻末立绘去接住它'],
       ['charge_meteor', '长按夜空指尖放飞流星', '在空白暗紫夜空按住不放蓄力约 1 秒后松手，亲手放飞流星'],
@@ -2347,10 +2351,10 @@
       }, duration);
     };
 
-    // 紫色 T-01-03 编号牌点击互动：点 1 下闪显生日 01月03日；连点 5 下触发乱码拆铭牌！
+    // 紫色 T-01-03 编号牌点击互动：点击切换提示词；连点 5 下触发乱码拆铭牌！
     if (eyebrowBadge) {
       eyebrowBadge.style.userSelect = 'none';
-      const BADGE_TAP_LINES = ['01月03日', '编号#103', '野生幻末', '别抠啦！'];
+      const BADGE_TAP_LINES = ['编号#103', '野生幻末', '别抠啦！'];
       let badgeClickStreak = 0;
       let lastBadgeClickAt = 0;
 
@@ -5656,15 +5660,21 @@
             activeIcecreamChipDragging = false;
           }
           window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('touchmove', onChipTouchMove);
           window.removeEventListener('pointerup', onUp);
           window.removeEventListener('pointercancel', onUp);
           chip.remove();
+        };
+
+        const onChipTouchMove = (ev) => {
+          if (chipPointerId !== null) ev.preventDefault();
         };
 
         chip.addEventListener('pointerdown', (ev) => {
           if (ev.pointerType === 'mouse' && ev.button !== 0) return;
           ev.preventDefault();
           ev.stopPropagation();
+          try { chip.setPointerCapture(ev.pointerId); } catch (_) {}
           stopFlight();
           clearMeltTimers();
           chipPointerId = ev.pointerId;
@@ -5681,6 +5691,7 @@
         });
 
         window.addEventListener('pointermove', onMove, { passive: true });
+        window.addEventListener('touchmove', onChipTouchMove, { passive: false });
         window.addEventListener('pointerup', onUp);
         window.addEventListener('pointercancel', onUp);
         armMeltTimers(initialLifeMs, ignoreInitialSolar);
@@ -5856,15 +5867,21 @@
             activeIcecreamChipDragging = false;
           }
           window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('touchmove', onScalTouchMove);
           window.removeEventListener('pointerup', onUp);
           window.removeEventListener('pointercancel', onUp);
           chip.remove();
+        };
+
+        const onScalTouchMove = (ev) => {
+          if (ptrId !== null) ev.preventDefault();
         };
 
         chip.addEventListener('pointerdown', (ev) => {
           if (ev.pointerType === 'mouse' && ev.button !== 0) return;
           ev.preventDefault();
           ev.stopPropagation();
+          try { chip.setPointerCapture(ev.pointerId); } catch (_) {}
           clearTimeout(fadeTimer);
           clearTimeout(removeTimer);
           chip.classList.remove('is-melting');
@@ -5878,6 +5895,7 @@
         });
 
         window.addEventListener('pointermove', onMove, { passive: true });
+        window.addEventListener('touchmove', onScalTouchMove, { passive: false });
         window.addEventListener('pointerup', onUp);
         window.addEventListener('pointercancel', onUp);
         armTimers(initialLifeMs);
@@ -5924,15 +5942,16 @@
         }
       };
 
-      // 划选页面任意处的「冰淇淋」（紫底）或桌面端「大葱」（葱绿底，手机端关闭大葱交互）后，立刻从选中位置弹出可拖动物体
-      const isDesktopScallionEnabled = () => !window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+      // 划选页面任意处的「冰淇淋」（紫底）或「大葱」（葱绿底，桌面端与移动端均支持）后，立刻从选中位置弹出可拖动物体
+      let isSelectionPointerDown = false;
+      let mobileSelPopTimer = null;
       const tryPopIcecreamFromSelection = () => {
         if (isDossierOpen() || isAnyDragging()) return;
         const sel = window.getSelection();
         if (!sel || sel.isCollapsed || !sel.rangeCount) return;
         const text = sel.toString().trim();
         const hasIce = /冰淇淋/.test(text);
-        const hasScal = isDesktopScallionEnabled() && /大葱/.test(text);
+        const hasScal = /大葱/.test(text);
         if (text.length < 2 || text.length > 64 || (!hasIce && !hasScal)) return;
         const introEl = document.getElementById('introLine');
         if (introEl && sel.containsNode(introEl, true) && text.length > 36) return;
@@ -5966,21 +5985,44 @@
         }
       };
 
-      window.addEventListener('pointerup', () => setTimeout(tryPopIcecreamFromSelection, 45), { passive: true });
-      window.addEventListener('mouseup', () => setTimeout(tryPopIcecreamFromSelection, 45), { passive: true });
+      window.addEventListener('pointerdown', () => { isSelectionPointerDown = true; }, { passive: true });
+      window.addEventListener('pointerup', () => {
+        isSelectionPointerDown = false;
+        setTimeout(tryPopIcecreamFromSelection, 45);
+      }, { passive: true });
+      window.addEventListener('pointercancel', () => { isSelectionPointerDown = false; }, { passive: true });
+      window.addEventListener('mouseup', () => {
+        isSelectionPointerDown = false;
+        setTimeout(tryPopIcecreamFromSelection, 45);
+      }, { passive: true });
+      window.addEventListener('touchend', () => {
+        isSelectionPointerDown = false;
+        setTimeout(tryPopIcecreamFromSelection, 65);
+      }, { passive: true });
+      document.addEventListener('selectionchange', () => {
+        clearTimeout(mobileSelPopTimer);
+        if (isSelectionPointerDown) return;
+        mobileSelPopTimer = setTimeout(() => {
+          if (!isSelectionPointerDown) tryPopIcecreamFromSelection();
+        }, 320);
+      });
       window.addEventListener('keyup', (e) => {
         if (e.shiftKey || e.key === 'Shift' || e.key.startsWith('Arrow')) {
           setTimeout(tryPopIcecreamFromSelection, 45);
         }
       });
 
+      let isDraggingScallionText = false;
       document.addEventListener('dragstart', (e) => {
         const selText = (window.getSelection()?.toString() || '').trim();
         let dtText = '';
         try { dtText = (e.dataTransfer && e.dataTransfer.getData('text/plain') || '').trim(); } catch (_) {}
         const text = dtText || selText;
-        if (text && /冰淇淋/.test(text)) {
-          isDraggingIcecreamText = true;
+        const hasIce = Boolean(text && /冰淇淋/.test(text));
+        const hasScal = Boolean(text && /大葱/.test(text));
+        if (hasIce || hasScal) {
+          isDraggingIcecreamText = hasIce;
+          isDraggingScallionText = !hasIce && hasScal;
           draggedIcecreamText = text;
           textDragMouseX = e.clientX || window.innerWidth * 0.5;
           textDragMouseY = e.clientY || window.innerHeight * 0.5;
@@ -5999,14 +6041,21 @@
       });
 
       document.addEventListener('dragend', () => {
-        if (isDraggingIcecreamText && textDragMouseX > 0 && textDragMouseY > 0) {
+        if ((isDraggingIcecreamText || isDraggingScallionText) && textDragMouseX > 0 && textDragMouseY > 0) {
           const sx = textDragMouseX;
           const sy = textDragMouseY;
           const feared = nativeDragFearedSun;
+          const wasScal = isDraggingScallionText;
+          isDraggingScallionText = false;
           resetTextDragState();
-          spawnDroppedIcecream(sx, sy, 6000, false, feared ? '我想被吃掉……太阳……可怕(ｰ ｰ;)' : '');
+          if (wasScal) {
+            spawnDroppedScallion(sx, sy, 6000, false);
+          } else {
+            spawnDroppedIcecream(sx, sy, 6000, false, feared ? '我想被吃掉……太阳……可怕(ｰ ｰ;)' : '');
+          }
           return;
         }
+        isDraggingScallionText = false;
         resetTextDragState();
       });
       window.addEventListener('blur', resetTextDragState);
@@ -6449,6 +6498,7 @@
     if (tickerBox) {
       tickerBox.addEventListener('mouseenter', () => { isTickerHovered = true; });
       tickerBox.addEventListener('mouseleave', () => { isTickerHovered = false; });
+      tickerBox.addEventListener('touchstart', () => { resetTickerInterval(); }, { passive: true });
     }
     const syncTicker = (instant = false) => {
       const items = ticker.children;
