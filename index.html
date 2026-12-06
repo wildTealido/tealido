@@ -559,7 +559,8 @@
       70% { transform: rotate(-3deg) translateX(-4px); }
       88% { transform: rotate(1.5deg) translateX(2px); }
     }
-    .portrait img { position: relative; z-index: 1; width: min(440px, 82vw); height: 500px; object-fit: contain; object-position: center bottom; filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 0 rgba(255, 228, 102, 0)); transition: filter .65s ease; animation: float 5s ease-in-out infinite; user-select: none; -webkit-user-drag: none; touch-action: manipulation; }
+    .portrait img { position: relative; z-index: 1; width: min(440px, 82vw); height: 500px; object-fit: contain; object-position: center bottom; transform-origin: center 54%; filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 0 rgba(255, 228, 102, 0)); transition: filter .65s ease, rotate .3s cubic-bezier(.22, 1.32, .36, 1); animation: float 5s ease-in-out infinite; user-select: none; -webkit-user-drag: none; touch-action: manipulation; }
+    .portrait-stage.is-inverted img { rotate: 180deg; }
     body[data-lamp-level="1"] .portrait img { filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 6px rgba(255, 214, 72, .15)); }
     body[data-lamp-level="2"] .portrait img { filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 12px rgba(255, 224, 90, .28)); }
     body[data-lamp-level="3"] .portrait img { filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 19px rgba(255, 234, 114, .44)); }
@@ -1441,6 +1442,8 @@
       white-space: pre;
     }
     .source-row:hover { background: rgba(209, 0, 255, .07); }
+    .source-row.is-ascii-cat { cursor: pointer; user-select: none; }
+    .source-row.is-ascii-cat.is-winking .gh-cm { color: #d2a8ff; transition: color .15s ease; }
     .source-ln {
       flex: 0 0 54px;
       padding-right: 12px;
@@ -1731,7 +1734,7 @@
       ['cat_edge', '小猫扒住网页边框', '按住左上角小猫一直往浏览器窗口边缘外面拽'],
       ['cat_dizzy', '把小猫晃晕', '鼠标左键拎起左上角小猫，快速左右猛甩'],
       ['cat_hotkey', '键盘一键吸猫', '在网页任意处直接按一下键盘字母 M'],
-      ['cat_walk', '召唤小猫出来巡逻', '在 F12 控制台试试输入 walk()'],
+      ['console_cmd', '控制台隐藏指令', '在 F12 控制台试试输入 walk()、feed() 或 observe()'],
       ['portrait_hold', '悬空拎太久抗议', '左键按住幻末立绘拖离原位，悬空拎着 4 秒以上不松手'],
       ['button_squish', '用幻末踩扁按钮', '拖着幻末立绘扫过首屏那两个按钮'],
       ['stay_3min', '陪伴发呆满三分钟', '在页面里陪幻末安静待满 3 分钟'],
@@ -1748,7 +1751,7 @@
       ['double_esc', '连按两下 Esc', '快速连按两下键盘左上角的 Esc'],
       ['bg_ripple', '点击星空点阵', '在网页空白的暗色背景上左键轻点一下'],
       ['footer_tricks', '页脚第四面墙吐槽', '滚到底继续滚 / 挤压窗口 / 缩放 / Ctrl+S / Ctrl+F'],
-      ['console_cmd', '控制台隐藏指令', '在 F12 控制台试试输入 feed() 或 observe()'],
+      ['ascii_cat_wink', '源码里再藏一层互动', '打开网页源代码面板后，点击开头注释里的字符画小猫看它眨眼喵叫'],
       ['multiverse_icecream', '跨窗空投冰淇淋', '双开两个本网站标签页，把划选弹出的「冰淇淋」拖甩或让小猫拍过左右窗口边缘空投给隔壁宇宙'],
       ['corner_eyes', '没人的角落里的视线', '把鼠标停在“常出没于没人的角落”卡片上静静等 2 秒'],
       ['hero_face', '副标题颜文字变脸', '点一下副标题末尾那个 O.o'],
@@ -1806,7 +1809,7 @@
       ['night_card_check', '抱小猫去出没时间查岗', '把顶栏小猫抱到“出没时间”卡片上触发陪熬夜吐槽（深夜还会触发幻末 TwT）'],
       ['cat_catch_firefly', '抓到暗夜怕生小萤火虫', '关灯 0 档浮出小萤火虫时，拎小猫或用红点引小猫扑中它'],
       ['title_backspace', '按退格键偷偷删掉大标题', '在网页任意处连按键盘 Backspace 退格键，一格格删掉 Tealido幻末'],
-      ['portrait_backflip', '双击幻末立绘 360° 后空翻', '快速双击首页幻末立绘让 Tealido 原地翻跟头（连翻 3 次变陀螺幻末）'],
+      ['portrait_backflip', '笨末倒置', '鼠标按住拖动首页幻末立绘时按下 Shift 键，把 Tealido 倒过来拎着'],
       ['window_quake', '晃动整个浏览器窗口地震', '桌面端拎着浏览器标题栏左右猛晃整个窗口，触发角落地震'],
       ['dark_fireflies', '关灯暗夜怕生的小萤火虫', '像素灯泡处在纯黑 0 档时，在星空里等小萤火虫浮出并用光标靠近它'],
       ['badge_click', '狂点 T-01-03 拆铭牌', '点击紫色编号牌 T-01-03（点 1 下显生日，连点 5 下触发乱码拆机）'],
@@ -1857,6 +1860,7 @@
     let triggerCatZeroGravity = () => {};
     let onZeroGravityRestoredForLamp = () => {};
     let triggerCatSpeech = () => {};
+    let playCatMeowSoundOnly = () => {};
     let isCompletingSecretWordM = () => false;
     let tryCatchFireflyAtRect = () => false;
     let tryBatIcecreamAtRect = () => false;
@@ -2574,6 +2578,7 @@
       const meowWords = ['喵~', '喵呜~', '咪~', '喵！', '咪呜~'];
       let meowCount = 0;
       let catAnimTimer = null;
+      playCatMeowSoundOnly = () => playMeow();
 
       const playMeow = () => {
         withAudio((audioCtx, out) => {
@@ -4565,10 +4570,47 @@
           maxDy: Math.max(40, window.innerHeight - pInitRect.bottom - 8)
         };
         try { heroPortrait.setPointerCapture(pointerId); } catch (_) {}
+        isPortraitShiftHeld = Boolean(e.shiftKey);
+        wasPortraitInvertedThisDrag = false;
+      });
+
+      let isPortraitShiftHeld = false;
+      let wasPortraitInvertedThisDrag = false;
+
+      const syncPortraitInvert = () => {
+        const shouldInvert = Boolean(isDragging && isPortraitShiftHeld);
+        portraitStage.classList.toggle('is-inverted', shouldInvert);
+        if (shouldInvert && !wasPortraitInvertedThisDrag) {
+          wasPortraitInvertedThisDrag = true;
+          playBadgeBumpSound();
+          showPortraitBubble('救命！！别把我倒过来拎着，脑子里的冰淇淋要洒出来了TwT');
+          unlockSecret('portrait_backflip');
+        }
+      };
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Shift') return;
+        isPortraitShiftHeld = true;
+        if (pointerId !== null && !isDragging) {
+          isDragging = true;
+          suppressClick = true;
+          portraitBox.style.setProperty('--px', '0');
+          portraitBox.style.setProperty('--py', '0');
+          portraitStage.classList.remove('is-poked', 'is-dizzy');
+          portraitStage.classList.add('is-dragging');
+        }
+        syncPortraitInvert();
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.key !== 'Shift') return;
+        isPortraitShiftHeld = false;
+        syncPortraitInvert();
       });
 
       heroPortrait.addEventListener('pointermove', (e) => {
         if (pointerId === null || e.pointerId !== pointerId) return;
+        isPortraitShiftHeld = Boolean(e.shiftKey);
         const dx = e.clientX - startX;
         const dy = e.clientY - startY;
         if (!isDragging && Math.hypot(dx, dy) >= 6) {
@@ -4578,7 +4620,9 @@
           portraitBox.style.setProperty('--py', '0');
           portraitStage.classList.remove('is-poked', 'is-dizzy');
           portraitStage.classList.add('is-dragging');
-          showPortraitBubble(pickPortraitDragLine());
+          if (!isPortraitShiftHeld) {
+            showPortraitBubble(pickPortraitDragLine());
+          }
           clearTimeout(holdTimer1);
           clearTimeout(holdTimer2);
           holdTimer1 = setTimeout(() => {
@@ -4592,6 +4636,7 @@
           }, 8500);
         }
         if (!isDragging) return;
+        syncPortraitInvert();
 
         const perfNow = performance.now();
         portraitVelSamples.push({ x: e.clientX, y: e.clientY, t: perfNow });
@@ -4715,6 +4760,9 @@
         pointerId = null;
         clearTimeout(holdTimer1);
         clearTimeout(holdTimer2);
+        isPortraitShiftHeld = false;
+        wasPortraitInvertedThisDrag = false;
+        portraitStage.classList.remove('is-inverted');
         heroButtons.forEach((btn) => btn.classList.remove('is-squished'));
         if (isDragging) {
           isDragging = false;
@@ -4962,7 +5010,6 @@
         lastBackflipAt = nowFlip;
         playBadgeBumpSound();
         playPortraitAnim('is-backflip', 600);
-        unlockSecret('portrait_backflip');
         if (backflipStreak >= 3) {
           backflipStreak = 0;
           showPortraitBubble('转晕了转晕了！再翻要变陀螺幻末了TwT');
@@ -7818,7 +7865,6 @@
 
     window.walk = () => {
       unlockSecret('console_cmd');
-      unlockSecret('cat_walk');
       if (!startCatWalk()) {
         logAbnormality('T-01-03 巡逻', '小猫已经在外面撒欢啦，等它回来再放它出去O.o');
         return '忙着呢喵';
@@ -8133,6 +8179,10 @@
       isDossierOpen = () => prevIsDossierOpen() || !backdrop.hidden;
 
       const ROW_H = 20;
+      const ASCII_CAT_FACES = ['( >.^ )', '( ^.^ )', '( -.- )', '( >.< )'];
+      let asciiCatWinkFace = '';
+      let asciiCatWinkIdx = 0;
+      let asciiCatWinkTimer = null;
       let rawSourceText = '';
       let srcLines = [];
       let srcModes = [];
@@ -8273,6 +8323,15 @@
         return hlHtml(line);
       };
 
+      const isAsciiCatLine = (idx) => (
+        idx >= 1 && idx <= 10
+        && srcModes[idx] === 'html-cm'
+        && !srcLines[idx].includes('<!--')
+        && !srcLines[idx].includes('-->')
+        && !srcLines[idx].includes('T-01-03')
+        && srcLines[idx].trim().length > 0
+      );
+
       const renderSourceSlice = () => {
         renderQueued = false;
         if (backdrop.hidden || !srcLines.length) return;
@@ -8283,7 +8342,15 @@
         sliceEl.style.transform = `translate3d(0, ${start * ROW_H}px, 0)`;
         let html = '';
         for (let i = start; i < end; i++) {
-          html += `<div class="source-row"><span class="source-ln">${i + 1}</span><span class="source-code">${renderLine(srcLines[i], srcModes[i])}</span></div>`;
+          const catRow = isAsciiCatLine(i);
+          let lineStr = srcLines[i];
+          if (catRow && asciiCatWinkFace && lineStr.includes('( o.o )')) {
+            lineStr = lineStr.replace('( o.o )', asciiCatWinkFace);
+          }
+          const cls = catRow
+            ? `source-row is-ascii-cat${asciiCatWinkFace ? ' is-winking' : ''}`
+            : 'source-row';
+          html += `<div class="${cls}"><span class="source-ln">${i + 1}</span><span class="source-code">${renderLine(lineStr, srcModes[i])}</span></div>`;
         }
         sliceEl.innerHTML = html;
       };
@@ -8325,6 +8392,21 @@
       };
 
       triggerOpenSourceModal = openSourceModal;
+
+      sliceEl.addEventListener('click', (e) => {
+        const row = e.target && e.target.closest ? e.target.closest('.source-row.is-ascii-cat') : null;
+        if (!row) return;
+        unlockSecret('ascii_cat_wink');
+        asciiCatWinkFace = ASCII_CAT_FACES[asciiCatWinkIdx % ASCII_CAT_FACES.length];
+        asciiCatWinkIdx += 1;
+        playCatMeowSoundOnly();
+        renderSourceSlice();
+        clearTimeout(asciiCatWinkTimer);
+        asciiCatWinkTimer = setTimeout(() => {
+          asciiCatWinkFace = '';
+          renderSourceSlice();
+        }, 850);
+      });
 
       viewport.addEventListener('scroll', queueRender, { passive: true });
       window.addEventListener('resize', queueRender, { passive: true });
