@@ -1154,7 +1154,9 @@
     .ticker-item { height: 66px; display: flex; align-items: center; padding-left: calc(1em + 10px); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .03em; white-space: normal; user-select: none; }
     .ticker-item.is-active { user-select: text; cursor: text; }
     footer { padding: 30px 0 50px; color: var(--muted); font-size: 13px; text-shadow: var(--stroke-compact); }
-    .footer-row { display: flex; justify-content: space-between; gap: 16px; }
+    .footer-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+    #copyrightText { flex: 0 0 auto; white-space: nowrap; }
+    .footer-slogan { text-align: right; }
     .print-secret { display: none; }
     .dossier-backdrop {
       position: fixed;
@@ -1334,7 +1336,7 @@
     .dossier-foot {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 12px;
       padding: 11px 18px;
       background: rgba(9, 6, 15, .94);
@@ -1353,8 +1355,117 @@
       cursor: pointer;
     }
     .dossier-reset:hover { background: rgba(255, 50, 120, .2); color: #fff; }
+    .source-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 62;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(6, 4, 12, .82);
+      backdrop-filter: blur(8px);
+    }
+    .source-backdrop[hidden] { display: none; }
+    .source-modal {
+      width: min(980px, 100%);
+      height: min(86vh, 780px);
+      display: flex;
+      flex-direction: column;
+      background: #0d0916;
+      color: #e6edf3;
+      border: 2px solid var(--purple);
+      box-shadow: 8px 8px 0 var(--black), 0 0 38px rgba(209, 0, 255, .3);
+      text-shadow: none;
+      animation: dossierIn .2s ease-out;
+    }
+    .source-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #2b0d44, #140b22);
+      border-bottom: 2px solid rgba(209, 0, 255, .45);
+      flex-wrap: wrap;
+    }
+    .source-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .source-btn {
+      padding: 4px 10px;
+      border: 1px solid rgba(234, 195, 255, .36);
+      background: rgba(20, 13, 34, .92);
+      color: #f3ecff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .14s ease;
+    }
+    .source-btn:hover { background: rgba(209, 0, 255, .28); border-color: var(--purple); }
+    .source-meta {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #c7b4e4;
+    }
+    .source-viewport {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      background: #0b0813;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 20px;
+      tab-size: 2;
+    }
+    .source-spacer {
+      position: relative;
+      min-width: 100%;
+    }
+    .source-slice {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      margin: 0;
+      padding: 0;
+    }
+    .source-row {
+      display: flex;
+      height: 20px;
+      line-height: 20px;
+      white-space: pre;
+    }
+    .source-row:hover { background: rgba(209, 0, 255, .07); }
+    .source-ln {
+      flex: 0 0 54px;
+      padding-right: 12px;
+      text-align: right;
+      color: #6e5f8c;
+      background: #100c1b;
+      border-right: 1px solid rgba(234, 195, 255, .12);
+      user-select: none;
+    }
+    .source-code {
+      padding: 0 14px;
+      color: #e6edf3;
+    }
+    /* GitHub Dark syntax palette */
+    .gh-cm { color: #8b949e; font-style: italic; }
+    .gh-tag { color: #7ee787; }
+    .gh-attr { color: #79c0ff; }
+    .gh-str { color: #a5d6ff; }
+    .gh-kw { color: #ff7b72; }
+    .gh-fn { color: #d2a8ff; }
+    .gh-num { color: #79c0ff; }
+    .gh-const { color: #ffa657; }
+    .gh-pun { color: #8b949e; }
     @media print {
-      .lamp-ambient, .midnight-stars, .dark-cursor-glow, .dossier-backdrop, .shooting-star, .cat-pawprint, .laser-dot, .sky-charge-ring, .icecream-flake, .dark-firefly, .dropped-icecream, .dropped-scallion, .music-note, .drop-bubble, .portrait-sulk, .cat-away-note, .observation-hud { display: none !important; }
+      .lamp-ambient, .midnight-stars, .dark-cursor-glow, .dossier-backdrop, .source-backdrop, .shooting-star, .cat-pawprint, .laser-dot, .sky-charge-ring, .icecream-flake, .dark-firefly, .dropped-icecream, .dropped-scallion, .music-note, .drop-bubble, .portrait-sulk, .cat-away-note, .observation-hud { display: none !important; }
       .print-secret {
         display: block;
         margin: 18px 0 0;
@@ -1430,12 +1541,12 @@
       .lamp-panel { width: 100%; }
       .ticker-window { height: 98px; }
       .ticker-item { height: 98px; font-size: 15px; }
-      .footer-row { display: block; }
-      .footer-row span { display: block; margin-top: 8px; }
+      .footer-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; font-size: 12px; }
+      .footer-slogan { max-width: 56%; text-align: right; }
       .drop-bubble { max-width: calc(100vw - 28px); white-space: normal; text-align: center; }
       .dossier-head { padding: 12px 14px; }
       .dossier-progress-wrap, .dossier-list { padding-left: 14px; padding-right: 14px; }
-      .dossier-foot { flex-direction: column; align-items: flex-start; padding: 10px 14px; }
+      .dossier-foot { flex-direction: column; align-items: flex-end; padding: 10px 14px; }
     }
   </style>
 </head>
@@ -1573,8 +1684,31 @@
         </div>
         <div class="dossier-list" id="dossierList"></div>
         <div class="dossier-foot">
-          <span>进度仅存本地浏览器 · 控制台也可输入 archive() 打开</span>
           <button type="button" class="dossier-reset" id="dossierReset">重置记录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="source-backdrop" id="sourceModalBackdrop" hidden role="dialog" aria-modal="true" aria-labelledby="sourceModalTitle">
+    <div class="source-modal">
+      <div class="source-head">
+        <div class="dossier-brand">
+          <span class="dossier-id">T-01-03</span>
+          <h2 class="dossier-title" id="sourceModalTitle">网页源代码 · index.html</h2>
+          <span class="source-meta" id="sourceLineCount">读取中...</span>
+        </div>
+        <div class="source-actions">
+          <button type="button" class="source-btn" data-src-jump="&lt;head&gt;">Head</button>
+          <button type="button" class="source-btn" data-src-jump="&lt;style&gt;">CSS</button>
+          <button type="button" class="source-btn" data-src-jump="&lt;body&gt;">Body</button>
+          <button type="button" class="source-btn" data-src-jump="&lt;script&gt;">Script</button>
+          <button type="button" class="source-btn" id="sourceCopyBtn">复制源码</button>
+          <button type="button" class="dossier-close" id="sourceModalClose" aria-label="关闭源码窗口">✕</button>
+        </div>
+      </div>
+      <div class="source-viewport" id="sourceViewport">
+        <div class="source-spacer" id="sourceSpacer">
+          <div class="source-slice" id="sourceSlice"></div>
         </div>
       </div>
     </div>
@@ -1582,12 +1716,12 @@
   <script>
     // 隐藏彩蛋收集记录（仅供 F12 控制台 secrets() 查看，页面表面零痕迹）
     const SECRET_CATALOG = [
-      ['cat_poke', '戳一戳小猫', '左上角那只小猫好像不只是普通图标'],
+      ['cat_view_source', '"牛奶袋中装牛奶"', '把顶栏小猫拖到页脚右下角的「幻末酱赛高！」上，召唤带代码高亮的网页源代码面板'],
       ['cat_grumpy', '连戳小猫 10 下', '连续一直戳左上角小猫会发生什么？'],
       ['portrait_poke', '戳一戳幻末立绘', '点一下首页右侧的幻末试试'],
       ['portrait_dizzy', '把幻末晃晕', '鼠标左键按住幻末立绘，然后快速左右晃动'],
       ['portrait_edge', '试图拽出网页', '按住幻末立绘一直往浏览器窗口边缘外面拽'],
-      ['badge_bump', '撞飞编号牌', '拖着幻末往紫色编号牌 T-01-03 上撞过去'],
+      ['zero_gravity_sun', '零重力太空小太阳', '按 G 开启零重力后，把像素小灯泡拖离灯座松手，看它飘成缓慢自转的太空小太阳'],
       ['cat_badge', '小猫拍歪编号牌', '拖着左上角小猫去撞紫色编号牌 T-01-03'],
       ['cat_cuddle', '幻末和小猫贴贴', '把幻末拖到左上角小猫那里，或者把小猫拖到幻末身上'],
       ['cat_lamp', '小猫拍亮小灯泡', '滑到灯泡处，把顶栏小猫拖下来拍一下像素灯泡'],
@@ -1615,7 +1749,7 @@
       ['bg_ripple', '点击星空点阵', '在网页空白的暗色背景上左键轻点一下'],
       ['footer_tricks', '页脚第四面墙吐槽', '滚到底继续滚 / 挤压窗口 / 缩放 / Ctrl+S / Ctrl+F'],
       ['console_cmd', '控制台隐藏指令', '在 F12 控制台试试输入 feed() 或 observe()'],
-      ['console_party', '控制台像素礼花', '在 F12 控制台试试输入 party()'],
+      ['multiverse_icecream', '跨窗空投冰淇淋', '双开两个本网站标签页，把划选弹出的「冰淇淋」拖甩或让小猫拍过左右窗口边缘空投给隔壁宇宙'],
       ['corner_eyes', '没人的角落里的视线', '把鼠标停在“常出没于没人的角落”卡片上静静等 2 秒'],
       ['hero_face', '副标题颜文字变脸', '点一下副标题末尾那个 O.o'],
       ['top_bump', '顶部撞天花板', '已经在页面最顶部时，试着继续往上猛滚轮 3 下'],
@@ -1636,7 +1770,7 @@
       ['rapid_reload', '10 秒内连刷网页 3 次', '在 10 秒内连续刷新页面 3 次试试'],
       ['cat_catch_star', '拎着小猫抓住暗夜流星', '流星划过夜空时，拎起顶栏小猫一爪子拍中它'],
       ['cat_anchor', '小猫接管幻末资讯台', '滑到页面底部，把顶栏小猫拖到紫色「幻末资讯」条上'],
-      ['title_bump', '拿幻末撞自己的大标题', '拖着首页幻末立绘撞向大字「Tealido幻末」'],
+      ['cat_poke', '戳一戳小猫', '左上角那只小猫好像不只是普通图标'],
       ['secret_code', '键盘盲打隐藏暗号', '在网页任意处直接用键盘盲打 sleep、103、icecream、apple 或 rainworld'],
       ['multiverse_tabs', '双开标签页时空分裂', '在浏览器里同时打开两个本网站标签页'],
       ['multiverse_sync', '平行宇宙隔空联动', '双开两个标签页时，在一边按灯泡或往边框外拽小猫看另一边反应'],
@@ -1711,6 +1845,7 @@
     let startCatWalk = () => false;
     let triggerShootingStar = () => false;
     let triggerOpenDossier = () => {};
+    let triggerOpenSourceModal = () => {};
     let revealObservationByCat = () => {};
     let forceCatNap = () => {};
     let stopCatLaserForNap = () => {};
@@ -1720,6 +1855,7 @@
     let triggerCatQuake = () => {};
     let triggerCatIcecreamDrop = () => {};
     let triggerCatZeroGravity = () => {};
+    let onZeroGravityRestoredForLamp = () => {};
     let triggerCatSpeech = () => {};
     let isCompletingSecretWordM = () => false;
     let tryCatchFireflyAtRect = () => false;
@@ -1742,6 +1878,7 @@
     const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
     let applyRemoteZeroGravity = () => {};
     let handleRemoteCatPortalIn = () => {};
+    let handleRemoteIcecreamPortalIn = () => {};
     let handleRemoteCatPortalReturn = () => {};
     let hasMultiversePeers = () => false;
     let applyRemoteLampSync = () => {};
@@ -3385,6 +3522,27 @@
           hitCatCopyrightActive = false;
         }
 
+        // 6.6) 小猫拖到页脚右下角「幻末酱赛高！」(#footerSlogan) -> 打开带 GitHub 语法高亮的实时网页源代码面板
+        const sloganTarget = document.getElementById('footerSlogan');
+        const hitSlogan = overlaps(sloganTarget);
+        if (hitSlogan && !catButton._hitSloganActive && nowMove > (catButton._sloganCooldownUntil || 0)) {
+          catButton._hitSloganActive = true;
+          catButton._sloganCooldownUntil = nowMove + 2200;
+          if (fromLaser) {
+            showCatMeow('追着红点翻出网页源代码啦喵O.o');
+            unlockSecret('laser_interact');
+            triggerOpenSourceModal();
+            triggered = true;
+          } else {
+            showCatMeow('抓到一只来翻源码的猫猫喵O.o');
+            endCatDrag();
+            triggerOpenSourceModal();
+            return 'opened_dossier';
+          }
+        } else if (!hitSlogan) {
+          catButton._hitSloganActive = false;
+        }
+
         // 6.8) 底部“幻末资讯”条 -> 猫猫主播强行插播新闻！
         const tickerTarget = document.querySelector('.ticker');
         const hitTicker = overlaps(tickerTarget);
@@ -4487,7 +4645,6 @@
             badgeHitCooldownUntil = nowMove + 1800;
             bumpEyebrowBadge('幻末警告！');
             showPortraitBubble('撞到编号牌了TwT');
-            unlockSecret('badge_bump');
           } else if (!hitBadge) {
             hitBadgeActive = false;
           }
@@ -4507,7 +4664,6 @@
             clearTimeout(titleBumpTimer);
             titleBumpTimer = setTimeout(() => heroTitle.classList.remove('is-bumped'), 400);
             showPortraitBubble('别拿我撞我自己的名字啦TwT');
-            unlockSecret('title_bump');
           } else if (!hitTitle) {
             hitTitleActive = false;
           }
@@ -5208,6 +5364,10 @@
             const maxX = Math.max(40, window.innerWidth - 40);
             const minY = 76;
             const maxY = Math.max(76, window.innerHeight - 30);
+            if (hasMultiversePeers() && ((cx <= minX && vx < -0.22) || (cx >= maxX && vx > 0.22))) {
+              sendIcecreamThroughPortal(cx <= minX ? 'left' : 'right', cx <= minX ? minX : maxX, cy);
+              return;
+            }
             if (cx <= minX) { cx = minX; vx = Math.abs(vx) * 0.8; spin *= -0.85; }
             else if (cx >= maxX) { cx = maxX; vx = -Math.abs(vx) * 0.8; spin *= -0.85; }
             if (cy <= minY) { cy = minY; vy = Math.abs(vy) * 0.8; }
@@ -5241,6 +5401,60 @@
           flyRaf = requestAnimationFrame(stepFly);
         };
 
+        const sendIcecreamThroughPortal = (side, x, y) => {
+          if (chipRemoved) return;
+          const yRatio = clamp(y / Math.max(1, window.innerHeight), 0.14, 0.84);
+          playStarWishSound(1.26);
+          burstIcecreamSparks(x, y, 6);
+          cleanupChip();
+          broadcastMultiverse('icecream_portal_send', { side, yRatio });
+          unlockSecret('multiverse_icecream');
+          triggerPortraitSpeech('诶？！我的冰淇淋穿到隔壁宇宙去啦O.o', x, y);
+        };
+
+        const launchPortalInbound = (initVx, initVy) => {
+          if (chipRemoved) return;
+          clearMeltTimers();
+          stopFlight();
+          isFlying = true;
+          let vx = initVx;
+          let vy = initVy;
+          let rot = 0;
+          const spin = (vx >= 0 ? 1 : -1) * 0.24;
+          let lastTs = performance.now();
+          const t0 = lastTs;
+
+          const stepIn = (now) => {
+            if (!isFlying || chipRemoved) return;
+            const dt = Math.min(32, Math.max(4, now - lastTs));
+            lastTs = now;
+            const drag = Math.pow(0.955, dt / 16);
+            vx *= drag;
+            vy *= drag;
+            cx = clamp(cx + vx * dt, 40, Math.max(40, window.innerWidth - 40));
+            cy = clamp(cy + vy * dt, 76, Math.max(76, window.innerHeight - 36));
+            rot += spin * dt;
+            chip.style.left = `${cx.toFixed(1)}px`;
+            chip.style.top = `${cy.toFixed(1)}px`;
+            chip.style.transform = `translate(-50%, -50%) rotate(${rot.toFixed(1)}deg)`;
+            if (isStrictlyOnPortrait(cx, cy)) {
+              const hitX = cx;
+              const hitY = cy;
+              cleanupChip();
+              feedIcecreamToPortrait(hitX, hitY, false);
+              return;
+            }
+            if (Math.hypot(vx, vy) < 0.08 || now - t0 > 950) {
+              stopFlight();
+              chip.style.transform = 'translate(-50%, -50%)';
+              armMeltTimers(6000);
+              return;
+            }
+            flyRaf = requestAnimationFrame(stepIn);
+          };
+          flyRaf = requestAnimationFrame(stepIn);
+        };
+
         const chipCtrl = {
           el: chip,
           batCooldownUntil: 0,
@@ -5250,6 +5464,7 @@
           isBusy: () => chipRemoved || chipPointerId !== null || chip.classList.contains('is-melting'),
           forceReleaseForPounce,
           batFromCat,
+          launchPortalInbound,
           cleanup: () => cleanupChip()
         };
         activeIcecreamChips.add(chipCtrl);
@@ -5273,6 +5488,9 @@
           }
         }, 100);
 
+        let chipVelSamples = [];
+        let lastChipPortalSide = null;
+
         const onMove = (ev) => {
           if (chipPointerId === null || ev.pointerId !== chipPointerId) return;
           cx = clamp(ev.clientX, 36, window.innerWidth - 36);
@@ -5282,6 +5500,16 @@
           syncWhisperSide();
           textDragMouseX = ev.clientX;
           textDragMouseY = ev.clientY;
+          const perfNowChip = performance.now();
+          chipVelSamples.push({ x: ev.clientX, y: ev.clientY, t: perfNowChip });
+          while (chipVelSamples.length > 2 && perfNowChip - chipVelSamples[0].t > 100) chipVelSamples.shift();
+          if (ev.clientX <= 22) {
+            lastChipPortalSide = 'left';
+          } else if (ev.clientX >= window.innerWidth - 22) {
+            lastChipPortalSide = 'right';
+          } else {
+            lastChipPortalSide = null;
+          }
 
           if (dragCanTriggerTop && !dragTriggeredTop) {
             const dy = ev.clientY - dragStartY;
@@ -5320,6 +5548,27 @@
 
           const dropX = cx;
           const dropY = cy;
+          let flingVx = 0;
+          if (chipVelSamples.length >= 2) {
+            const nowP = performance.now();
+            const fresh = chipVelSamples.filter((s) => nowP - s.t <= 120);
+            if (fresh.length >= 2) {
+              const first = fresh[0];
+              const last = fresh[fresh.length - 1];
+              const dt = Math.max(10, last.t - first.t);
+              flingVx = (last.x - first.x) / dt;
+            }
+          }
+          const portalSide = lastChipPortalSide
+            || (flingVx <= -0.68 && dropX <= window.innerWidth * 0.35 ? 'left'
+              : (flingVx >= 0.68 && dropX >= window.innerWidth * 0.65 ? 'right' : null));
+          chipVelSamples = [];
+          lastChipPortalSide = null;
+          if (portalSide && hasMultiversePeers()) {
+            sendIcecreamThroughPortal(portalSide, dropX, dropY);
+            return;
+          }
+
           const hitCat = isPointOnElement(dropX, dropY, catButton, 18) || isPointOnElement(dropX, dropY, catSlot, 18);
           const hitPortrait = !hitCat && isStrictlyOnPortrait(dropX, dropY);
           if (hitCat) {
@@ -5361,6 +5610,8 @@
           clearMeltTimers();
           chipPointerId = ev.pointerId;
           activeIcecreamChipDragging = true;
+          chipVelSamples = [{ x: ev.clientX, y: ev.clientY, t: performance.now() }];
+          lastChipPortalSide = null;
           dragStartY = ev.clientY;
           const scroller = document.scrollingElement || document.documentElement;
           dragCanTriggerTop = scroller.scrollTop > 4;
@@ -5374,6 +5625,23 @@
         window.addEventListener('pointerup', onUp);
         window.addEventListener('pointercancel', onUp);
         armMeltTimers(initialLifeMs, ignoreInitialSolar);
+        return chipCtrl;
+      };
+
+      // 平行宇宙跨窗接收隔壁标签页空投过来的「冰淇淋」
+      handleRemoteIcecreamPortalIn = (fromSide, yRatio = 0.35) => {
+        const enterFromRight = fromSide === 'left';
+        const startX = enterFromRight ? window.innerWidth - 38 : 38;
+        const startY = clamp((Number(yRatio) || 0.35) * window.innerHeight, 88, window.innerHeight - 72);
+        const ctrl = spawnDroppedIcecream(startX, startY, 6500, true, '', true);
+        if (ctrl && typeof ctrl.launchPortalInbound === 'function') {
+          ctrl.launchPortalInbound(enterFromRight ? -0.78 : 0.78, -0.06);
+        }
+        if (!document.hidden) playStarWishSound(1.42);
+        burstIcecreamSparks(startX, startY, 6);
+        triggerPortraitSpeech('咦？！隔壁宇宙空投了一口冰淇淋O.o', window.innerWidth * 0.5, 110);
+        unlockSecret('multiverse_sync');
+        unlockSecret('multiverse_icecream');
       };
 
       // 弹出葱绿色底色「大葱」：拿着靠近幻末时 Tealido 像同极磁铁一样滑步逃跑并喊「我正在吃冰淇淋TwT！！」，撞上冰淇淋直接串味大爆炸！
@@ -6421,51 +6689,58 @@
     let isFaviconCatAwayActive = false;
 
     const buildCatVisitingFavicon = () => {
-      const c = document.createElement('canvas');
-      c.width = 32;
-      c.height = 32;
-      const ctx = c.getContext('2d');
-      if (!ctx) return DEFAULT_FAVICON_HREF;
-      // 暗紫夜空小圆角底衬 + 从底边探头张望的白描边黑猫小脑袋与紫亮瞳孔
-      ctx.fillStyle = '#180e29';
-      ctx.beginPath();
-      ctx.arc(16, 16, 15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#d100ff';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      const srcSvg = document.querySelector('#catButton .cat-svg');
+      if (!srcSvg) return DEFAULT_FAVICON_HREF;
+      const clone = srcSvg.cloneNode(true);
+      clone.removeAttribute('class');
+      clone.removeAttribute('role');
+      clone.removeAttribute('aria-label');
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('viewBox', '5 6 52 59');
+      clone.setAttribute('width', '64');
+      clone.setAttribute('height', '64');
+      const eyeTrack = clone.querySelector('#catEyeTrack');
+      if (eyeTrack) {
+        eyeTrack.removeAttribute('id');
+        eyeTrack.removeAttribute('class');
+        eyeTrack.removeAttribute('style');
+      }
+      clone.querySelectorAll('.cat-eye').forEach((el) => {
+        el.removeAttribute('class');
+        el.removeAttribute('style');
+      });
+      // 还原顶栏小猫同款右下紫边阴影（#c400f5），保证转成 PNG 标签页图标时与页面内小猫完全一致
+      const stickerBase = clone.querySelector('g');
+      if (stickerBase) {
+        const purpleShadow = stickerBase.cloneNode(true);
+        purpleShadow.setAttribute('fill', '#c400f5');
+        purpleShadow.setAttribute('stroke', '#c400f5');
+        purpleShadow.setAttribute('transform', 'translate(2.2, 2.2)');
+        clone.insertBefore(purpleShadow, stickerBase);
+      }
+      const svgXml = new XMLSerializer().serializeToString(clone);
+      const svgDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgXml)}`;
 
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.moveTo(6, 28);
-      ctx.lineTo(7, 8);
-      ctx.lineTo(13, 14);
-      ctx.lineTo(19, 14);
-      ctx.lineTo(25, 8);
-      ctx.lineTo(26, 28);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = '#09070d';
-      ctx.beginPath();
-      ctx.moveTo(8, 28);
-      ctx.lineTo(8.8, 11);
-      ctx.lineTo(13.4, 15.6);
-      ctx.lineTo(18.6, 15.6);
-      ctx.lineTo(23.2, 11);
-      ctx.lineTo(24, 28);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = '#f2beff';
-      ctx.fillRect(11, 19, 3, 4);
-      ctx.fillRect(18, 19, 3, 4);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(11, 19, 1.5, 1.5);
-      ctx.fillRect(18, 19, 1.5, 1.5);
-      ctx.fillStyle = '#ff9ec7';
-      ctx.fillRect(15, 23, 2, 1.6);
-      return c.toDataURL('image/png');
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 64;
+          c.height = 64;
+          const ctx = c.getContext('2d');
+          if (ctx) {
+            ctx.clearRect(0, 0, 64, 64);
+            ctx.drawImage(img, 0, 0, 64, 64);
+            catAwayFaviconUrl = c.toDataURL('image/png');
+            if (isFaviconCatAwayActive && siteFavicon) {
+              siteFavicon.type = 'image/png';
+              siteFavicon.href = catAwayFaviconUrl;
+            }
+          }
+        } catch (_) {}
+      };
+      img.src = svgDataUrl;
+      return svgDataUrl;
     };
 
     const buildFallbackSunFavicon = () => {
@@ -6496,9 +6771,11 @@
       if (!siteFavicon) return;
       if (isFaviconCatAwayActive) {
         if (!catAwayFaviconUrl) catAwayFaviconUrl = buildCatVisitingFavicon();
+        siteFavicon.type = catAwayFaviconUrl.startsWith('data:image/svg') ? 'image/svg+xml' : 'image/png';
         siteFavicon.href = catAwayFaviconUrl;
         return;
       }
+      siteFavicon.type = 'image/png';
       if (isFaviconGlowActive) {
         if (glowingFaviconUrl) {
           siteFavicon.href = glowingFaviconUrl;
@@ -6836,22 +7113,40 @@
     let lampDragStartY = 0;
     let lampOriginX = 0;
     let lampOriginY = 0;
+    let lampCurrX = 0;
+    let lampCurrY = 0;
+    let lampVelSamples = [];
     let isLampDragging = false;
+    let isLampSpaceDrifting = false;
+    let lampSpaceRaf = null;
     let lampDockTimer = null;
     let lampHitCorner = false;
     let lampHitPortrait = false;
+    let spaceSunSpeechDone = false;
     const prevIsDraggingForLamp = isAnyDragging;
     isAnyDragging = () => prevIsDraggingForLamp() || isLampDragging;
 
+    const stopLampSpaceDrift = () => {
+      isLampSpaceDrifting = false;
+      if (lampSpaceRaf !== null) {
+        cancelAnimationFrame(lampSpaceRaf);
+        lampSpaceRaf = null;
+      }
+    };
+
     const undockLamp = (x, y) => {
+      stopLampSpaceDrift();
       clearTimeout(lampDockTimer);
       lampButton.classList.remove('is-lantern-docking');
       lampButton.classList.add('is-lantern-floating');
       if (lampButton.parentNode !== document.body) document.body.appendChild(lampButton);
+      lampCurrX = x;
+      lampCurrY = y;
       lampButton.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     };
 
     const dockLampSmooth = () => {
+      stopLampSpaceDrift();
       if (!lampSlot) return;
       const sr = lampSlot.getBoundingClientRect();
       lampButton.classList.add('is-lantern-docking');
@@ -6861,18 +7156,83 @@
         lampButton.classList.remove('is-lantern-floating', 'is-lantern-docking');
         lampButton.style.transform = '';
         if (lampButton.parentNode !== lampSlot) lampSlot.appendChild(lampButton);
+        if (!isLampBlown) lampMessage.textContent = getLampMessageForState();
       }, 330);
+    };
+
+    const startLampSpaceDrift = (startX, startY, initVx = 0, initVy = 0) => {
+      stopLampSpaceDrift();
+      isLampSpaceDrifting = true;
+      let x = clamp(startX, 6, Math.max(6, window.innerWidth - 98));
+      let y = clamp(startY, 6, Math.max(6, window.innerHeight - 98));
+      let vx = clamp(initVx * 0.42, -0.32, 0.32);
+      let vy = clamp(initVy * 0.42, -0.28, 0.28);
+      if (Math.hypot(vx, vy) < 0.05) {
+        vx = (Math.random() > 0.5 ? 1 : -1) * 0.085;
+        vy = -0.055;
+      }
+      let rot = 0;
+      let spin = (vx >= 0 ? 1 : -1) * 0.045;
+      let lastTs = performance.now();
+
+      const stepSpaceLamp = (now) => {
+        if (!isLampSpaceDrifting) return;
+        if (!document.body.classList.contains('is-zero-gravity')) {
+          dockLampSmooth();
+          return;
+        }
+        const dt = Math.min(34, Math.max(4, now - lastTs));
+        lastTs = now;
+        const maxX = Math.max(6, window.innerWidth - 98);
+        const maxY = Math.max(6, window.innerHeight - 98);
+        x += vx * dt;
+        y += vy * dt;
+        rot += spin * dt;
+
+        if (x <= 6) { x = 6; vx = Math.abs(vx); spin = Math.abs(spin); }
+        else if (x >= maxX) { x = maxX; vx = -Math.abs(vx); spin = -Math.abs(spin); }
+        if (y <= 6) { y = 6; vy = Math.abs(vy); }
+        else if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
+
+        // 太空微弱阻尼，同时保持最低缓慢漂浮速度
+        const speed = Math.hypot(vx, vy);
+        if (speed > 0.10) {
+          const damp = Math.pow(0.994, dt / 16);
+          vx *= damp;
+          vy *= damp;
+        }
+        lampCurrX = x;
+        lampCurrY = y;
+        lampButton.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+
+        if (!isLampBlown && lampIndex >= 1) {
+          meltIcecreamNearRect(lampButton.getBoundingClientRect());
+        }
+        lampSpaceRaf = requestAnimationFrame(stepSpaceLamp);
+      };
+      lampSpaceRaf = requestAnimationFrame(stepSpaceLamp);
+    };
+
+    onZeroGravityRestoredForLamp = () => {
+      spaceSunSpeechDone = false;
+      if (isLampSpaceDrifting || (lampButton.classList.contains('is-lantern-floating') && !isLampDragging)) {
+        dockLampSmooth();
+      }
     };
 
     lampButton.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey)) return;
       e.preventDefault();
+      stopLampSpaceDrift();
       lampDragPtrId = e.pointerId;
       lampDragStartX = e.clientX;
       lampDragStartY = e.clientY;
+      lampVelSamples = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
       const r = lampButton.getBoundingClientRect();
       lampOriginX = r.left;
       lampOriginY = r.top;
+      lampCurrX = r.left;
+      lampCurrY = r.top;
       isLampDragging = false;
       lampHitCorner = false;
       lampHitPortrait = false;
@@ -6904,6 +7264,11 @@
 
       const lx = clamp(lampOriginX + dx, 6, window.innerWidth - 98);
       const ly = clamp(lampOriginY + dy, 6, window.innerHeight - 98);
+      lampCurrX = lx;
+      lampCurrY = ly;
+      const perfNowL = performance.now();
+      lampVelSamples.push({ x: e.clientX, y: e.clientY, t: perfNowL });
+      while (lampVelSamples.length > 2 && perfNowL - lampVelSamples[0].t > 100) lampVelSamples.shift();
       lampButton.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
 
       const scroller = document.scrollingElement || document.documentElement;
@@ -6954,12 +7319,41 @@
       }
     }, { passive: true });
 
+    const releaseFloatingLamp = () => {
+      if (document.body.classList.contains('is-zero-gravity')) {
+        let vx = 0;
+        let vy = 0;
+        if (lampVelSamples.length >= 2) {
+          const nowP = performance.now();
+          const fresh = lampVelSamples.filter((s) => nowP - s.t <= 120);
+          if (fresh.length >= 2) {
+            const first = fresh[0];
+            const last = fresh[fresh.length - 1];
+            const dt = Math.max(10, last.t - first.t);
+            vx = (last.x - first.x) / dt;
+            vy = (last.y - first.y) / dt;
+          }
+        }
+        lampVelSamples = [];
+        startLampSpaceDrift(lampCurrX, lampCurrY, vx, vy);
+        unlockSecret('zero_gravity_sun');
+        if (!isLampBlown) lampMessage.textContent = '小灯泡飘进太空变成迷你太阳啦O.o';
+        if (!spaceSunSpeechDone) {
+          spaceSunSpeechDone = true;
+          triggerPortraitSpeech('小灯泡变成太空迷你太阳飘起来啦O.o', lampCurrX + 46, lampCurrY);
+        }
+      } else {
+        lampVelSamples = [];
+        dockLampSmooth();
+      }
+    };
+
     const endLampPointer = (ev) => {
       if (lampDragPtrId !== null && (!ev || ev.pointerId === undefined || ev.pointerId === lampDragPtrId)) {
         lampDragPtrId = null;
         if (isLampDragging) {
           isLampDragging = false;
-          dockLampSmooth();
+          releaseFloatingLamp();
           setTimeout(() => { suppressNextLampClick = false; }, 80);
           return;
         }
@@ -6971,7 +7365,7 @@
       if (isLampDragging) {
         lampDragPtrId = null;
         isLampDragging = false;
-        dockLampSmooth();
+        releaseFloatingLamp();
         setTimeout(() => { suppressNextLampClick = false; }, 80);
         return;
       }
@@ -7417,7 +7811,6 @@
 
     window.party = () => {
       unlockSecret('console_cmd');
-      unlockSecret('console_party');
       launchPartyPixels(44);
       logAbnormality('T-01-03 派对', '★ 像素礼花已发射！幻末酱赛高！');
       return '🎉';
@@ -7516,7 +7909,11 @@
       const obsHud = document.getElementById('observationHud');
       const obsNumEl = document.getElementById('obsLevelNum');
       const obsRomans = obsHud ? Array.from(obsHud.querySelectorAll('.obs-roman')) : [];
+      const OBS_UNLOCK_STORE_KEY = 'tealido_obs_interactive_v1';
       let isObsRevealedByCat = false;
+      try {
+        isObsRevealedByCat = localStorage.getItem(OBS_UNLOCK_STORE_KEY) === '1';
+      } catch (_) {}
       let obsPreviewOverride = null;
       let prevObsLevel = -1;
       let obsPulseTimer = null;
@@ -7594,6 +7991,7 @@
       revealObservationByCat = () => {
         const wasLocked = !isObsRevealedByCat;
         isObsRevealedByCat = true;
+        try { localStorage.setItem(OBS_UNLOCK_STORE_KEY, '1'); } catch (_) {}
         syncObservationHud(false);
         if (wasLocked) triggerObsPulse();
       };
@@ -7625,6 +8023,11 @@
       syncObservationHud(false);
 
       window.addEventListener('storage', (e) => {
+        if (e.key === OBS_UNLOCK_STORE_KEY) {
+          isObsRevealedByCat = e.newValue === '1';
+          syncObservationHud(false);
+          return;
+        }
         if (e.key !== SECRET_STORE_KEY) return;
         unlockedSecrets.clear();
         try {
@@ -7682,7 +8085,10 @@
         unlockedSecrets.clear();
         isObsRevealedByCat = false;
         obsPreviewOverride = null;
-        try { localStorage.removeItem(SECRET_STORE_KEY); } catch (_) {}
+        try {
+          localStorage.removeItem(SECRET_STORE_KEY);
+          localStorage.removeItem(OBS_UNLOCK_STORE_KEY);
+        } catch (_) {}
         syncObservationHud(false);
         renderDossier();
       });
@@ -7710,6 +8116,253 @@
         logAbnormality('T-01-03 档案', '已展开站内异常收集档案面板');
         return '📂';
       };
+    })();
+
+    // 站内隐藏「实时网页源代码查看面板」（把顶栏小猫拖到页脚「幻末酱赛高！」上召唤，实时读取当前最新源码并按 GitHub Dark 配色高亮）
+    (() => {
+      const backdrop = document.getElementById('sourceModalBackdrop');
+      const closeBtn = document.getElementById('sourceModalClose');
+      const viewport = document.getElementById('sourceViewport');
+      const spacer = document.getElementById('sourceSpacer');
+      const sliceEl = document.getElementById('sourceSlice');
+      const countEl = document.getElementById('sourceLineCount');
+      const copyBtn = document.getElementById('sourceCopyBtn');
+      if (!backdrop || !viewport || !spacer || !sliceEl) return;
+
+      const prevIsDossierOpen = isDossierOpen;
+      isDossierOpen = () => prevIsDossierOpen() || !backdrop.hidden;
+
+      const ROW_H = 20;
+      let rawSourceText = '';
+      let srcLines = [];
+      let srcModes = [];
+      let renderQueued = false;
+
+      const escHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const JS_KW = new Set([
+        'const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while', 'do',
+        'switch', 'case', 'break', 'continue', 'default', 'new', 'try', 'catch', 'finally',
+        'throw', 'async', 'await', 'typeof', 'instanceof', 'in', 'of', 'void', 'delete',
+        'class', 'extends', 'super', 'import', 'export', 'from', 'this', 'true', 'false',
+        'null', 'undefined'
+      ]);
+
+      const indexSource = (code) => {
+        rawSourceText = code;
+        srcLines = code.split('\n');
+        srcModes = new Array(srcLines.length);
+        let mode = 'html';
+        let inHtmlCm = false;
+        let inCssCm = false;
+        for (let i = 0; i < srcLines.length; i++) {
+          const line = srcLines[i];
+          if (inHtmlCm) {
+            srcModes[i] = 'html-cm';
+            if (line.includes('-->')) inHtmlCm = false;
+            continue;
+          }
+          if (mode === 'css') {
+            if (/<\/style>/i.test(line)) {
+              srcModes[i] = 'html';
+              mode = 'html';
+              inCssCm = false;
+              continue;
+            }
+            if (inCssCm) {
+              srcModes[i] = 'css-cm';
+              if (line.includes('*/')) inCssCm = false;
+              continue;
+            }
+            srcModes[i] = 'css';
+            const openIdx = line.indexOf('/*');
+            if (openIdx !== -1 && line.indexOf('*/', openIdx + 2) === -1) inCssCm = true;
+            continue;
+          }
+          if (mode === 'js') {
+            if (/<\/script>/i.test(line)) {
+              srcModes[i] = 'html';
+              mode = 'html';
+              continue;
+            }
+            srcModes[i] = 'js';
+            continue;
+          }
+          srcModes[i] = 'html';
+          const cmOpen = line.indexOf('<!--');
+          if (cmOpen !== -1 && line.indexOf('-->', cmOpen + 4) === -1) {
+            inHtmlCm = true;
+            srcModes[i] = 'html-cm';
+          } else if (/<style\b[^>]*>/i.test(line) && !/<\/style>/i.test(line)) {
+            mode = 'css';
+          } else if (/<script\b(?![^>]*ld\+json)[^>]*>/i.test(line) && !/<\/script>/i.test(line)) {
+            mode = 'js';
+          }
+        }
+        spacer.style.height = `${srcLines.length * ROW_H}px`;
+        if (countEl) countEl.textContent = `${srcLines.length} 行`;
+      };
+
+      const hlHtml = (line) => line.replace(
+        /(<!--[\s\S]*?-->|<!--[\s\S]*$|<!doctype[^>]*>|<\/?[A-Za-z][A-Za-z0-9:-]*|\s[A-Za-z_:][A-Za-z0-9_.:-]*\s*=|"[^"]*"|'[^']*'|\/?>)/gi,
+        (m) => {
+          if (m.startsWith('<!--')) return `<span class="gh-cm">${escHtml(m)}</span>`;
+          if (/^<!doctype/i.test(m)) return `<span class="gh-kw">${escHtml(m)}</span>`;
+          if (m.startsWith('</') || (m.startsWith('<') && !m.startsWith('<!--'))) {
+            const p = m.startsWith('</') ? '&lt;/' : '&lt;';
+            const tag = escHtml(m.replace(/^<\/?/, ''));
+            return `<span class="gh-pun">${p}</span><span class="gh-tag">${tag}</span>`;
+          }
+          if (m === '>' || m === '/>') return `<span class="gh-pun">${escHtml(m)}</span>`;
+          if (m.startsWith('"') || m.startsWith("'")) return `<span class="gh-str">${escHtml(m)}</span>`;
+          if (m.endsWith('=')) {
+            const lead = m.match(/^\s*/)[0];
+            const attr = escHtml(m.slice(lead.length, -1));
+            return `${lead}<span class="gh-attr">${attr}</span><span class="gh-pun">=</span>`;
+          }
+          return escHtml(m);
+        }
+      );
+
+      const hlCss = (line) => {
+        const re = /(\/\*[\s\S]*?\*\/|\/\*[\s\S]*$|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|@[a-z-]+|!important|#[0-9a-fA-F]{3,8}\b|\b\d+(?:\.\d+)?(?:px|rem|em|vh|vw|%|s|ms|deg|fr)?\b|[a-zA-Z_-][a-zA-Z0-9_-]*(?=\s*:)|[.#][a-zA-Z_-][a-zA-Z0-9_-]*)/g;
+        let out = '';
+        let last = 0;
+        let match;
+        while ((match = re.exec(line)) !== null) {
+          if (match.index > last) out += escHtml(line.slice(last, match.index));
+          const m = match[0];
+          if (m.startsWith('/*')) out += `<span class="gh-cm">${escHtml(m)}</span>`;
+          else if (m.startsWith('"') || m.startsWith("'")) out += `<span class="gh-str">${escHtml(m)}</span>`;
+          else if (m.startsWith('@') || m === '!important') out += `<span class="gh-kw">${escHtml(m)}</span>`;
+          else if (m.startsWith('#') && /^#[0-9a-fA-F]{3,8}$/.test(m)) out += `<span class="gh-const">${escHtml(m)}</span>`;
+          else if (m.startsWith('.') || m.startsWith('#')) out += `<span class="gh-fn">${escHtml(m)}</span>`;
+          else if (/^\d/.test(m)) out += `<span class="gh-num">${escHtml(m)}</span>`;
+          else out += `<span class="gh-attr">${escHtml(m)}</span>`;
+          last = re.lastIndex;
+        }
+        if (last < line.length) out += escHtml(line.slice(last));
+        return out;
+      };
+
+      const hlJs = (line) => {
+        const re = /(\/\/.*$|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][A-Za-z0-9_$]*\b(?=\s*\()|\b[A-Za-z_$][A-Za-z0-9_$]*\b)/g;
+        let out = '';
+        let last = 0;
+        let match;
+        while ((match = re.exec(line)) !== null) {
+          if (match.index > last) out += escHtml(line.slice(last, match.index));
+          const m = match[0];
+          if (m.startsWith('//') || m.startsWith('/*')) out += `<span class="gh-cm">${escHtml(m)}</span>`;
+          else if (m.startsWith('"') || m.startsWith("'") || m.startsWith('`')) out += `<span class="gh-str">${escHtml(m)}</span>`;
+          else if (/^\d/.test(m)) out += `<span class="gh-num">${escHtml(m)}</span>`;
+          else if (JS_KW.has(m)) out += `<span class="gh-kw">${escHtml(m)}</span>`;
+          else if (line[re.lastIndex] === '(') out += `<span class="gh-fn">${escHtml(m)}</span>`;
+          else if (/^[A-Z][A-Z0-9_]{2,}$/.test(m)) out += `<span class="gh-const">${escHtml(m)}</span>`;
+          else out += escHtml(m);
+          last = re.lastIndex;
+        }
+        if (last < line.length) out += escHtml(line.slice(last));
+        return out;
+      };
+
+      const renderLine = (line, mode) => {
+        if (!line) return ' ';
+        if (mode === 'html-cm' || mode === 'css-cm') return `<span class="gh-cm">${escHtml(line)}</span>`;
+        if (mode === 'css') return hlCss(line);
+        if (mode === 'js') return hlJs(line);
+        return hlHtml(line);
+      };
+
+      const renderSourceSlice = () => {
+        renderQueued = false;
+        if (backdrop.hidden || !srcLines.length) return;
+        const st = viewport.scrollTop;
+        const vh = viewport.clientHeight || 560;
+        const start = Math.max(0, Math.floor(st / ROW_H) - 10);
+        const end = Math.min(srcLines.length, Math.ceil((st + vh) / ROW_H) + 14);
+        sliceEl.style.transform = `translate3d(0, ${start * ROW_H}px, 0)`;
+        let html = '';
+        for (let i = start; i < end; i++) {
+          html += `<div class="source-row"><span class="source-ln">${i + 1}</span><span class="source-code">${renderLine(srcLines[i], srcModes[i])}</span></div>`;
+        }
+        sliceEl.innerHTML = html;
+      };
+
+      const queueRender = () => {
+        if (renderQueued) return;
+        renderQueued = true;
+        requestAnimationFrame(renderSourceSlice);
+      };
+
+      const loadLatestSource = async () => {
+        if (countEl) countEl.textContent = '同步最新源码中...';
+        try {
+          const res = await fetch(window.location.href, {
+            cache: 'no-store',
+            headers: { 'X-Source-View': '1' }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          if (text && text.length > 100) {
+            indexSource(text);
+            renderSourceSlice();
+            return;
+          }
+        } catch (_) {}
+        indexSource(`<!doctype html>\n${document.documentElement.outerHTML}`);
+        renderSourceSlice();
+      };
+
+      const openSourceModal = () => {
+        backdrop.hidden = false;
+        unlockSecret('cat_view_source');
+        viewport.scrollTop = 0;
+        loadLatestSource();
+      };
+
+      const closeSourceModal = () => {
+        backdrop.hidden = true;
+      };
+
+      triggerOpenSourceModal = openSourceModal;
+
+      viewport.addEventListener('scroll', queueRender, { passive: true });
+      window.addEventListener('resize', queueRender, { passive: true });
+      if (closeBtn) closeBtn.addEventListener('click', closeSourceModal);
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeSourceModal();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !backdrop.hidden) {
+          e.preventDefault();
+          closeSourceModal();
+        }
+      });
+
+      backdrop.querySelectorAll('[data-src-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const needle = btn.getAttribute('data-src-jump') || '';
+          const idx = srcLines.findIndex((l) => l.includes(needle));
+          if (idx >= 0) {
+            viewport.scrollTop = Math.max(0, idx * ROW_H - 40);
+            queueRender();
+          }
+        });
+      });
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          if (!rawSourceText) return;
+          try {
+            await navigator.clipboard.writeText(rawSourceText);
+            copyBtn.textContent = '已复制 ✓';
+            setTimeout(() => { copyBtn.textContent = '复制源码'; }, 1600);
+          } catch (_) {
+            copyBtn.textContent = '复制失败';
+            setTimeout(() => { copyBtn.textContent = '复制源码'; }, 1600);
+          }
+        });
+      }
     })();
 
     // 1) 暗夜深空偶发像素流星 + 眼疾手快点击许愿彩蛋（控制台亦可输入 meteor() 立刻召唤）
@@ -8370,6 +9023,9 @@
           handleRemoteCatPortalIn(msg.side, msg.yRatio);
         } else if (msg.type === 'cat_portal_return') {
           handleRemoteCatPortalReturn();
+        } else if (msg.type === 'icecream_portal_send') {
+          unlockSecret('multiverse_sync');
+          handleRemoteIcecreamPortalIn(msg.side, msg.yRatio);
         } else if (msg.type === 'gravity_sync') {
           applyRemoteZeroGravity(Boolean(msg.active));
         }
@@ -9063,6 +9719,7 @@
           }
         } else if (!nextActive && isZeroGravity) {
           isZeroGravity = false;
+          onZeroGravityRestoredForLamp();
           if (!fromRemote) {
             broadcastMultiverse('gravity_sync', { active: false });
           } else {
