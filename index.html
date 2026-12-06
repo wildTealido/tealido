@@ -1724,13 +1724,13 @@
       ['portrait_poke', '戳一戳幻末立绘', '点一下首页右侧的幻末试试'],
       ['portrait_dizzy', '把幻末晃晕', '鼠标左键按住幻末立绘，然后快速左右晃动'],
       ['portrait_edge', '试图拽出网页', '按住幻末立绘一直往浏览器窗口边缘外面拽'],
-      ['zero_gravity_sun', '零重力太空小太阳', '按 G 开启零重力后，把像素小灯泡拖离灯座松手，看它飘成缓慢自转的太空小太阳'],
+      ['portrait_backflip', '笨末倒置', '鼠标按住拖动首页幻末立绘时按下 Shift 键，把 Tealido 倒过来拎着'],
       ['cat_badge', '小猫拍歪编号牌', '拖着左上角小猫去撞紫色编号牌 T-01-03'],
       ['cat_cuddle', '幻末和小猫贴贴', '把幻末拖到左上角小猫那里，或者把小猫拖到幻末身上'],
       ['cat_lamp', '小猫拍亮小灯泡', '滑到灯泡处，把顶栏小猫拖下来拍一下像素灯泡'],
       ['cat_corner', '小猫闯进没人的角落', '滑到生活习性处，把顶栏小猫拖进“没人的角落”卡片'],
       ['cat_diet', '小猫偷闻冰淇淋卡片', '滑到生活习性处，把顶栏小猫拖到“饮食习惯”卡片上'],
-      ['cat_dig', '小猫刨出图鉴机密', '滑到幻末图鉴处，把顶栏小猫拖到“数据异常”或“机密”上'],
+      ['cat_dig', '刨出幻末图鉴与天气机密', '滑过/点击幻末图鉴里的“？？？”，或把顶栏小猫拖到图鉴黑幕上刨出机密'],
       ['cat_edge', '小猫扒住网页边框', '按住左上角小猫一直往浏览器窗口边缘外面拽'],
       ['cat_dizzy', '把小猫晃晕', '鼠标左键拎起左上角小猫，快速左右猛甩'],
       ['cat_hotkey', '键盘一键吸猫', '在网页任意处直接按一下键盘字母 M'],
@@ -1809,11 +1809,11 @@
       ['night_card_check', '抱小猫去出没时间查岗', '把顶栏小猫抱到“出没时间”卡片上触发陪熬夜吐槽（深夜还会触发幻末 TwT）'],
       ['cat_catch_firefly', '抓到暗夜怕生小萤火虫', '关灯 0 档浮出小萤火虫时，拎小猫或用红点引小猫扑中它'],
       ['title_backspace', '按退格键偷偷删掉大标题', '在网页任意处连按键盘 Backspace 退格键，一格格删掉 Tealido幻末'],
-      ['portrait_backflip', '笨末倒置', '鼠标按住拖动首页幻末立绘时按下 Shift 键，把 Tealido 倒过来拎着'],
+      ['zero_gravity_sun', '零重力太空小太阳', '按 G 开启零重力后，把像素小灯泡拖离灯座松手，看它飘成缓慢自转的太空小太阳'],
       ['window_quake', '晃动整个浏览器窗口地震', '桌面端拎着浏览器标题栏左右猛晃整个窗口，触发角落地震'],
       ['dark_fireflies', '关灯暗夜怕生的小萤火虫', '像素灯泡处在纯黑 0 档时，在星空里等小萤火虫浮出并用光标靠近它'],
       ['badge_click', '狂点 T-01-03 拆铭牌', '点击紫色编号牌 T-01-03（点 1 下显生日，连点 5 下触发乱码拆机）'],
-      ['weather_hover', '观测喜欢的天气', '把鼠标轻轻滑过或轻点幻末图鉴里的“？？？”'],
+      ['space_lamp_billiard', '零重力太空台球', '按 G 开启零重力把小灯泡拖出飘成太空小太阳后，用小猫（手拎、甩飞或激光笔）一爪子把它像台球一样拍飞'],
       ['portrait_catch_star', '拎着幻末抓住流星', '流星划过夜空时，拎起首页幻末立绘去接住它'],
       ['charge_meteor', '长按夜空指尖放飞流星', '在空白暗紫夜空按住不放蓄力约 1 秒后松手，亲手放飞流星'],
       ['scroll_speeding', '狂刷滚轮电梯超速', '在页面里疯狂极速上下猛甩滚轮，把顶栏小猫甩晕'],
@@ -1859,6 +1859,7 @@
     let triggerCatIcecreamDrop = () => {};
     let triggerCatZeroGravity = () => {};
     let onZeroGravityRestoredForLamp = () => {};
+    let tryBatSpaceLampByCat = () => false;
     let triggerCatSpeech = () => {};
     let playCatMeowSoundOnly = () => {};
     let isCompletingSecretWordM = () => false;
@@ -3055,6 +3056,14 @@
               triggerPortraitSpeech('好猫猫！！今晚加小鱼干UwU', window.innerWidth * 0.5, 110);
             }, 160);
           }
+          if (Date.now() > catLampCooldownUntil && tryBatSpaceLampByCat(catButton.getBoundingClientRect())) {
+            catLampCooldownUntil = Date.now() + 550;
+            const lampBtnThrow = document.getElementById('lampButton');
+            if (lampBtnThrow) lampBtnThrow.click();
+            const nextLvl = Number(document.body.dataset.lampLevel || '0');
+            showCatMeow(nextLvl === 0 ? '太空台球熄灯进袋喵～' : '太空台球一杆进洞喵！');
+            unlockSecret('cat_lamp');
+          }
           if (Math.hypot(x - lastPawX, y - lastPawY) >= 64) {
             spawnCatPawprint(x + catWidth * 0.5, y + catHeight * 0.78, (Math.atan2(cvy, cvx) * 180) / Math.PI);
             lastPawX = x;
@@ -3410,12 +3419,13 @@
           hitCatBadgeActive = false;
         }
 
-        // 3) 一爪子拍像素灯泡（开灯呼噜噜，关灯道晚安“好梦喵～”）
+        // 3) 一爪子拍像素灯泡（零重力悬空时变太空台球一爪拍飞并切档；常规开灯呼噜噜，关灯“好梦喵～”）
         const lampBtnEl = document.getElementById('lampButton');
         const hitLamp = overlaps(lampBtnEl);
         if (hitLamp && !hitLampActive && nowMove > catLampCooldownUntil) {
           hitLampActive = true;
-          catLampCooldownUntil = nowMove + 1200;
+          const wasSpaceBilliard = tryBatSpaceLampByCat(cRect);
+          catLampCooldownUntil = nowMove + (wasSpaceBilliard ? 520 : 1200);
           const wasBlown = isLampCurrentlyBlown();
           const prevLampLevel = Number(document.body.dataset.lampLevel || '0');
           lampBtnEl.click();
@@ -3423,6 +3433,9 @@
           if (wasBlown || isLampCurrentlyBlown()) {
             showCatMeow('好烫！爪子要被熏黑了喵TwT');
             unlockSecret('cat_lamp_hot');
+          } else if (wasSpaceBilliard) {
+            showCatMeow(nextLampLevel === 0 ? '太空台球熄灯进袋喵～' : '太空台球一杆进洞喵！');
+            unlockSecret('cat_lamp');
           } else if (prevLampLevel > 0 && nextLampLevel === 0) {
             showCatMeow('好梦喵～');
             unlockSecret('cat_lamp');
@@ -3496,7 +3509,6 @@
           revealAllSecretTags();
           showCatMeow(fromLaser ? '追红点顺便刨出图鉴机密啦喵！' : '帮主人刨出来啦喵！');
           unlockSecret('cat_dig');
-          unlockSecret('weather_hover');
           unlockSecret('tail_hover');
           unlockSecret('flavor_hover');
           if (fromLaser) unlockSecret('laser_interact');
@@ -6658,7 +6670,7 @@
       };
 
       const markTagSecret = () => {
-        if (tag.id === 'secretWeather') unlockSecret('weather_hover');
+        if (tag.id === 'secretWeather') unlockSecret('cat_dig');
         if (tag.id === 'secretTail') unlockSecret('tail_hover');
         if (tag.id === 'secretFlavor') unlockSecret('flavor_hover');
       };
@@ -7207,19 +7219,20 @@
       }, 330);
     };
 
-    const startLampSpaceDrift = (startX, startY, initVx = 0, initVy = 0) => {
+    const startLampSpaceDrift = (startX, startY, initVx = 0, initVy = 0, maxInitSpeed = 0.32, isBilliard = false) => {
       stopLampSpaceDrift();
       isLampSpaceDrifting = true;
       let x = clamp(startX, 6, Math.max(6, window.innerWidth - 98));
       let y = clamp(startY, 6, Math.max(6, window.innerHeight - 98));
-      let vx = clamp(initVx * 0.42, -0.32, 0.32);
-      let vy = clamp(initVy * 0.42, -0.28, 0.28);
+      let vx = clamp(initVx * 0.42, -maxInitSpeed, maxInitSpeed);
+      let vy = clamp(initVy * 0.42, -maxInitSpeed, maxInitSpeed);
       if (Math.hypot(vx, vy) < 0.05) {
         vx = (Math.random() > 0.5 ? 1 : -1) * 0.085;
         vy = -0.055;
       }
       let rot = 0;
-      let spin = (vx >= 0 ? 1 : -1) * 0.045;
+      let spin = (vx >= 0 ? 1 : -1) * (isBilliard ? 0.22 : 0.045);
+      let wallHitSoundPlayed = false;
       let lastTs = performance.now();
 
       const stepSpaceLamp = (now) => {
@@ -7236,17 +7249,24 @@
         y += vy * dt;
         rot += spin * dt;
 
-        if (x <= 6) { x = 6; vx = Math.abs(vx); spin = Math.abs(spin); }
-        else if (x >= maxX) { x = maxX; vx = -Math.abs(vx); spin = -Math.abs(spin); }
-        if (y <= 6) { y = 6; vy = Math.abs(vy); }
-        else if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
+        let hitCushion = false;
+        if (x <= 6) { x = 6; vx = Math.abs(vx) * 0.92; spin = Math.abs(spin) * 0.9; hitCushion = true; }
+        else if (x >= maxX) { x = maxX; vx = -Math.abs(vx) * 0.92; spin = -Math.abs(spin) * 0.9; hitCushion = true; }
+        if (y <= 6) { y = 6; vy = Math.abs(vy) * 0.92; hitCushion = true; }
+        else if (y >= maxY) { y = maxY; vy = -Math.abs(vy) * 0.92; hitCushion = true; }
+        if (isBilliard && hitCushion && !wallHitSoundPlayed) {
+          wallHitSoundPlayed = true;
+          playBadgeBumpSound();
+        }
 
-        // 太空微弱阻尼，同时保持最低缓慢漂浮速度
+        // 太空台球与微弱阻尼，高速击球先顺滑减速，最后保持太空微漂速度
         const speed = Math.hypot(vx, vy);
         if (speed > 0.10) {
-          const damp = Math.pow(0.994, dt / 16);
+          const damp = Math.pow(speed > 0.35 ? 0.986 : 0.994, dt / 16);
           vx *= damp;
           vy *= damp;
+          spin *= Math.pow(0.992, dt / 16);
+          if (Math.abs(spin) < 0.045) spin = (spin >= 0 ? 1 : -1) * 0.045;
         }
         lampCurrX = x;
         lampCurrY = y;
@@ -7258,6 +7278,33 @@
         lampSpaceRaf = requestAnimationFrame(stepSpaceLamp);
       };
       lampSpaceRaf = requestAnimationFrame(stepSpaceLamp);
+    };
+
+    tryBatSpaceLampByCat = (catRect) => {
+      if (!isLampSpaceDrifting || !document.body.classList.contains('is-zero-gravity') || !catRect) return false;
+      const lr = lampButton.getBoundingClientRect();
+      if (lr.width <= 0 || lr.height <= 0) return false;
+      const hit = !(catRect.right < lr.left - 10 || catRect.left > lr.right + 10
+        || catRect.bottom < lr.top - 10 || catRect.top > lr.bottom + 10);
+      if (!hit) return false;
+      const catCx = catRect.left + catRect.width * 0.5;
+      const catCy = catRect.top + catRect.height * 0.5;
+      const lampCx = lr.left + lr.width * 0.5;
+      const lampCy = lr.top + lr.height * 0.5;
+      let dx = lampCx - catCx;
+      let dy = lampCy - catCy;
+      const mag = Math.hypot(dx, dy);
+      if (mag < 4) {
+        dx = lampCx >= window.innerWidth * 0.5 ? -1 : 1;
+        dy = -0.35;
+      } else {
+        dx /= mag;
+        dy /= mag;
+      }
+      playBadgeBumpSound();
+      startLampSpaceDrift(lampCurrX, lampCurrY, dx * 2.4, dy * 2.4, 1.05, true);
+      unlockSecret('space_lamp_billiard');
+      return true;
     };
 
     onZeroGravityRestoredForLamp = () => {
