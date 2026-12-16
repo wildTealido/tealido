@@ -165,7 +165,7 @@
     body {
       margin: 0;
       color: var(--white);
-      background: #100b17;
+      background: #1d0c2d;
       font-family: var(--font-main);
       font-weight: 700;
       line-height: 1.7;
@@ -173,7 +173,17 @@
       -webkit-font-smoothing: antialiased;
       text-shadow: var(--stroke-body);
     }
-    body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: radial-gradient(circle at 85% 5%, #621783 0, transparent 27%), radial-gradient(circle at 7% 75%, #28134d 0, transparent 32%), linear-gradient(135deg, #08070c, #1b1025 56%, #0a080e); }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 12% 16%, rgba(225, 38, 60, .26) 0, transparent 36%),
+        radial-gradient(circle at 58% 48%, rgba(144, 38, 198, .28) 0, transparent 50%),
+        radial-gradient(circle at 98% 92%, rgba(28, 152, 82, .08) 0, transparent 22%),
+        linear-gradient(125deg, #430d20 0%, #240e38 42%, #1d0c32 86%, #162222 100%);
+    }
     body::after { content: ""; position: fixed; inset: 0; z-index: -1; opacity: .18; pointer-events: none; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 46px 46px; }
     .lamp-ambient {
       position: fixed;
@@ -948,6 +958,8 @@
     }
     body.is-zero-gravity .cat-svg,
     body.is-zero-gravity .button,
+    body.is-zero-gravity .xmas-greeting,
+    body.is-zero-gravity .xmas-gift-btn:not(.is-dragging),
     body.is-zero-gravity .portrait-stage:not(.is-dragging) {
       transition: filter .65s ease, border-color .65s ease, box-shadow .65s ease;
     }
@@ -1574,6 +1586,552 @@
       .dossier-progress-wrap, .dossier-list { padding-left: 14px; padding-right: 14px; }
       .dossier-foot { flex-direction: column; align-items: flex-end; padding: 10px 14px; }
     }
+    /* ========== 圣诞节专属主题（暖白雪底 + 全站白边 + 全年落雪 + 12/15–1/5 图鉴旁像素圣诞树 + 白色积雪灯线五色彩灯） ========== */
+    .xmas-snow-canvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .xmas-lights,
+    .xmas-greeting,
+    .xmas-tree-wrap {
+      display: none;
+    }
+    body.is-christmas {
+      --purple: #e1263c;
+      --purple-edge: #c91c30;
+      --violet: #1ea857;
+      background: #1d0c2d;
+      --stroke-body-purple:
+        -1px -1px 0 #000,
+         1px -1px 0 #000,
+        -1px  1px 0 #000,
+         1px  1px 0 #000,
+         0   -1px 0 #000,
+         0    1px 0 #000,
+        -1px  0   0 #000,
+         1px  0   0 #000,
+        -2px -2px 0 #000,
+         2px -2px 0 #000,
+        -2px  2px 0 #000,
+         2px  2px 0 #000,
+         0   -2px 0 #000,
+         0    2px 0 #000,
+        -2px  0   0 #000,
+         2px  0   0 #000,
+         3px -1px 0 #c400f5,
+         3.5px 0   0 #c400f5,
+         3.5px 1.5px 0 #c400f5,
+         3.5px 3px 0 #c400f5,
+        -1px  3px 0 #c400f5,
+         0    3.5px 0 #c400f5,
+         1.5px 3.5px 0 #c400f5,
+         3px  3.5px 0 #c400f5,
+         2px  2px 2px rgba(209, 0, 255, .55);
+      --stroke-headline-purple:
+        -1.5px -1.5px 0 #000,
+         1.5px -1.5px 0 #000,
+        -1.5px  1.5px 0 #000,
+         1.5px  1.5px 0 #000,
+         0     -1.5px 0 #000,
+         0      1.5px 0 #000,
+        -1.5px  0     0 #000,
+         1.5px  0     0 #000,
+        -3px   -3px   0 #000,
+         3px   -3px   0 #000,
+        -3px    3px   0 #000,
+         3px    3px   0 #000,
+         0     -3px   0 #000,
+         0      3px   0 #000,
+        -3px    0     0 #000,
+         3px    0     0 #000,
+        -3px   -1.5px 0 #000,
+         3px   -1.5px 0 #000,
+        -3px    1.5px 0 #000,
+         3px    1.5px 0 #000,
+        -1.5px -3px   0 #000,
+         1.5px -3px   0 #000,
+        -1.5px  3px   0 #000,
+         1.5px  3px   0 #000,
+         5px   -1.5px 0 #c400f5,
+         5.5px  0     0 #c400f5,
+         5.5px  2px   0 #c400f5,
+         5.5px  4px   0 #c400f5,
+        -1.5px  5px   0 #c400f5,
+         0      5.5px 0 #c400f5,
+         2px    5.5px 0 #c400f5,
+         4px    5.5px 0 #c400f5,
+         5.5px  5.5px 0 #c400f5,
+         3px    3px   3px rgba(209, 0, 255, .55);
+      --stroke-body:
+        -1px -1px 0 #000,
+         1px -1px 0 #000,
+        -1px  1px 0 #000,
+         1px  1px 0 #000,
+         0   -1px 0 #000,
+         0    1px 0 #000,
+        -1px  0   0 #000,
+         1px  0   0 #000,
+        -2px -2px 0 #000,
+         2px -2px 0 #000,
+        -2px  2px 0 #000,
+         2px  2px 0 #000,
+         0   -2px 0 #000,
+         0    2px 0 #000,
+        -2px  0   0 #000,
+         2px  0   0 #000,
+         3px -1px 0 #c91c30,
+         3.5px 0   0 #c91c30,
+         3.5px 1.5px 0 #c91c30,
+         3.5px 3px 0 #c91c30,
+        -1px  3px 0 #c91c30,
+         0    3.5px 0 #c91c30,
+         1.5px 3.5px 0 #c91c30,
+         3px  3.5px 0 #c91c30,
+         2px  2px 2px rgba(225, 38, 60, .48);
+      --stroke-headline:
+        -1.5px -1.5px 0 #000,
+         1.5px -1.5px 0 #000,
+        -1.5px  1.5px 0 #000,
+         1.5px  1.5px 0 #000,
+         0     -1.5px 0 #000,
+         0      1.5px 0 #000,
+        -1.5px  0     0 #000,
+         1.5px  0     0 #000,
+        -3px   -3px   0 #000,
+         3px   -3px   0 #000,
+        -3px    3px   0 #000,
+         3px    3px   0 #000,
+         0     -3px   0 #000,
+         0      3px   0 #000,
+        -3px    0     0 #000,
+         3px    0     0 #000,
+        -3px   -1.5px 0 #000,
+         3px   -1.5px 0 #000,
+        -3px    1.5px 0 #000,
+         3px    1.5px 0 #000,
+        -1.5px -3px   0 #000,
+         1.5px -3px   0 #000,
+        -1.5px  3px   0 #000,
+         1.5px  3px   0 #000,
+         5px   -1.5px 0 #c91c30,
+         5.5px  0     0 #c91c30,
+         5.5px  2px   0 #c91c30,
+         5.5px  4px   0 #c91c30,
+        -1.5px  5px   0 #c91c30,
+         0      5.5px 0 #c91c30,
+         2px    5.5px 0 #c91c30,
+         4px    5.5px 0 #c91c30,
+         5.5px  5.5px 0 #c91c30,
+         3px    3px   3px rgba(225, 38, 60, .48);
+      --stroke-compact:
+        -1px -1px 0 #000,
+         1px -1px 0 #000,
+        -1px  1px 0 #000,
+         1px  1px 0 #000,
+        -1.5px 0  0 #000,
+         1.5px 0  0 #000,
+         0  -1.5px 0 #000,
+         0   1.5px 0 #000,
+         2.5px 0   0 #c91c30,
+         2.5px 1.5px 0 #c91c30,
+         0   2.5px 0 #c91c30,
+         1.5px 2.5px 0 #c91c30,
+         2.5px 2.5px 0 #c91c30;
+    }
+    /* Tealido幻末 与 幻末资讯 保留经典紫色字边/配色 */
+    body.is-christmas #brandLink {
+      text-shadow: var(--stroke-body-purple);
+    }
+    body.is-christmas #heroTitle {
+      text-shadow: var(--stroke-headline-purple);
+    }
+    body.is-christmas .ticker-label {
+      background: #d100ff;
+      border: 2px solid #ffffff;
+    }
+    body.is-christmas .ticker-item {
+      text-shadow: var(--stroke-body-purple);
+    }
+    body.is-christmas::before {
+      background:
+        radial-gradient(circle at 12% 16%, rgba(225, 38, 60, .26) 0, transparent 36%),
+        radial-gradient(circle at 58% 48%, rgba(144, 38, 198, .28) 0, transparent 50%),
+        radial-gradient(circle at 98% 92%, rgba(28, 152, 82, .08) 0, transparent 22%),
+        linear-gradient(125deg, #430d20 0%, #240e38 42%, #1d0c32 86%, #162222 100%);
+    }
+    body.is-christmas::after {
+      opacity: .22;
+      background-image: radial-gradient(#ffffff 1.1px, transparent 1.1px);
+    }
+    body.is-christmas .dark-cursor-glow {
+      background: radial-gradient(circle 220px at var(--mx, -999px) var(--my, -999px), rgba(225, 38, 60, .12) 0%, rgba(180, 64, 255, .10) 48%, rgba(30, 168, 87, .04) 85%, transparent 100%);
+    }
+    /* 除字体外整体元素统一加上一圈霜白描边，底色以红 → 紫为主、右侧点缀微弱圣诞绿 */
+    body.is-christmas header {
+      background: linear-gradient(90deg, rgba(82, 17, 37, .88) 0%, rgba(44, 18, 66, .88) 48%, rgba(32, 13, 52, .88) 88%, rgba(20, 40, 34, .88) 100%);
+      border-bottom: 2px solid rgba(255, 255, 255, .92);
+      box-shadow: 0 2px 16px rgba(0, 0, 0, .34);
+    }
+    body.is-christmas .eyebrow {
+      border: 2px solid #ffffff;
+    }
+    body.is-christmas .button {
+      border: 2px solid #ffffff;
+    }
+    body.is-christmas .button:not(.primary) {
+      background: #147a3f;
+    }
+    body.is-christmas .button:not(.primary):hover {
+      background: #1b944e;
+    }
+    body.is-christmas .portrait::before {
+      background: rgba(124, 42, 184, .30);
+      border: 2px solid rgba(255, 255, 255, .92);
+    }
+    body.is-christmas .portrait::after {
+      border: 2px solid rgba(255, 255, 255, .82);
+      opacity: .56;
+    }
+    body.is-christmas .portrait img {
+      filter: drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff) drop-shadow(0 -2px 0 #ffffff) drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 0 rgba(255, 228, 102, 0));
+    }
+    body.is-christmas[data-lamp-level="1"] .portrait img { filter: drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff) drop-shadow(0 -2px 0 #ffffff) drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 6px rgba(255, 214, 72, .15)); }
+    body.is-christmas[data-lamp-level="2"] .portrait img { filter: drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff) drop-shadow(0 -2px 0 #ffffff) drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 12px rgba(255, 224, 90, .28)); }
+    body.is-christmas[data-lamp-level="3"] .portrait img { filter: drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff) drop-shadow(0 -2px 0 #ffffff) drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 19px rgba(255, 234, 114, .44)); }
+    body.is-christmas[data-lamp-level="4"] .portrait img { filter: drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff) drop-shadow(0 -2px 0 #ffffff) drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 28px rgba(255, 244, 146, .66)); }
+    body.is-christmas .pixel-lamp[data-level="0"] {
+      filter: drop-shadow(1.5px 0 0 rgba(255, 255, 255, .92)) drop-shadow(-1.5px 0 0 rgba(255, 255, 255, .92)) drop-shadow(0 1.5px 0 rgba(255, 255, 255, .92)) drop-shadow(0 -1.5px 0 rgba(255, 255, 255, .92));
+    }
+    body.is-christmas .card {
+      background: linear-gradient(135deg, rgba(82, 17, 37, .88) 0%, rgba(44, 18, 66, .88) 52%, rgba(30, 14, 50, .88) 88%, rgba(20, 42, 34, .88) 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, .52), 0 0 14px rgba(255, 255, 255, .10);
+    }
+    body.is-christmas .card-number {
+      color: #ff475c;
+    }
+    body.is-christmas .lamp-panel {
+      background: linear-gradient(135deg, #521125 0%, #2c1242 50%, #210f38 88%, #152b24 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 7px 7px 0 #c91c30, 0 0 18px rgba(255, 255, 255, .12);
+    }
+    body.is-christmas .ticker {
+      background: linear-gradient(90deg, #521125 0%, #2c1242 48%, #210f38 88%, #152b24 100%);
+      border-top: 3px solid #e1263c;
+      border-bottom: 3px solid #1ea857;
+      box-shadow: 0 3px 16px rgba(0, 0, 0, .34);
+    }
+    body.is-christmas .dossier-modal,
+    body.is-christmas .source-modal {
+      background: linear-gradient(150deg, #240915 0%, #170a27 56%, #130b22 90%, #0f1d19 100%);
+      border: 2px solid rgba(255, 255, 255, .92);
+    }
+    body.is-christmas .dossier-head,
+    body.is-christmas .source-head {
+      background: linear-gradient(90deg, #521125 0%, #2c1242 50%, #210f38 88%, #152b24 100%);
+      border-bottom: 2px solid rgba(255, 255, 255, .78);
+    }
+    body.is-christmas .dossier-id,
+    body.is-christmas .dossier-close,
+    body.is-christmas .dossier-bar,
+    body.is-christmas .source-btn {
+      border-color: rgba(255, 255, 255, .88);
+    }
+    body.is-christmas .dossier-item {
+      border: 1.5px solid rgba(255, 255, 255, .44);
+    }
+    body.is-christmas .dossier-item.is-unlocked {
+      border-color: rgba(255, 255, 255, .92);
+    }
+    body.is-christmas .xmas-lights {
+      display: block;
+      position: fixed;
+      top: 70px;
+      left: 0;
+      right: 0;
+      height: 44px;
+      z-index: 4;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .xmas-lights-svg {
+      display: block;
+      width: 100%;
+      height: 44px;
+      overflow: visible;
+    }
+    .xmas-wire {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 3px rgba(255, 255, 255, .82));
+    }
+    .xmas-bulb {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: xmasTwinkle var(--tw-dur, 2.2s) ease-in-out var(--tw-delay, 0s) infinite;
+    }
+    .xmas-bulb-yellow {
+      fill: #ffe042;
+      filter: drop-shadow(0 0 6px rgba(255, 224, 66, .95)) drop-shadow(0 0 12px rgba(255, 210, 40, .68));
+    }
+    .xmas-bulb-green {
+      fill: #2ce86d;
+      filter: drop-shadow(0 0 6px rgba(44, 232, 109, .95)) drop-shadow(0 0 12px rgba(28, 198, 86, .68));
+    }
+    .xmas-bulb-red {
+      fill: #ff2e44;
+      filter: drop-shadow(0 0 6px rgba(255, 46, 68, .95)) drop-shadow(0 0 12px rgba(225, 38, 60, .68));
+    }
+    .xmas-bulb-purple {
+      fill: #d64dff;
+      filter: drop-shadow(0 0 6px rgba(214, 77, 255, .95)) drop-shadow(0 0 12px rgba(185, 46, 255, .72));
+    }
+    .xmas-bulb-blue {
+      fill: #38b6ff;
+      filter: drop-shadow(0 0 6px rgba(56, 182, 255, .95)) drop-shadow(0 0 12px rgba(32, 148, 255, .72));
+    }
+    @keyframes xmasTwinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .42; transform: scale(.86); }
+    }
+    .hero-badge-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    body.is-christmas .xmas-greeting {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 13px;
+      background: #147a3f;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 4px 4px 0 #c91c30;
+      font-family: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", var(--font-main);
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+      user-select: none;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, filter .2s ease;
+    }
+    body.is-christmas .xmas-greeting:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 #c91c30;
+    }
+    body.is-christmas .xmas-greeting:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 #c91c30;
+    }
+    body.is-christmas .xmas-greeting:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 3px;
+    }
+    body.is-christmas.is-xmas-music-playing .xmas-greeting {
+      box-shadow: 4px 4px 0 #c91c30, 0 0 14px rgba(255, 224, 66, .68);
+    }
+    body.is-christmas.is-xmas-music-playing .xmas-bulb {
+      animation-duration: .85s !important;
+    }
+    .profile-layout {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 36px;
+    }
+    .profile-main {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .xmas-tree-stage {
+      display: none;
+      position: relative;
+      flex: 0 0 auto;
+      width: 162px;
+    }
+    body.has-xmas-tree .xmas-tree-stage {
+      display: block;
+    }
+    body.has-xmas-tree .xmas-tree-wrap {
+      display: block;
+      width: 162px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      filter: drop-shadow(4px 5px 0 rgba(0, 0, 0, .52));
+    }
+    body.has-xmas-tree .xmas-tree-wrap:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 6px;
+    }
+    .xmas-gift-btn {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      width: 34px;
+      height: 36px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+      z-index: 3;
+      overflow: visible;
+      transition: transform .16s ease, opacity .24s ease;
+    }
+    .xmas-gift-btn:hover {
+      transform: scale(1.08);
+    }
+    .xmas-gift-btn.is-floating {
+      position: fixed;
+      left: 0;
+      top: 0;
+      right: auto;
+      bottom: auto;
+      z-index: 47;
+      transform: translate(-50%, -50%);
+      transition: opacity .24s ease;
+    }
+    .xmas-gift-btn.is-floating:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+    .xmas-gift-btn.is-dragging,
+    .xmas-gift-btn.is-dragging:hover {
+      cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.14);
+      transition: none;
+    }
+    .xmas-gift-btn.is-received {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(.5);
+    }
+    .xmas-gift-btn.is-respawning {
+      animation: xmasGiftPop .32s cubic-bezier(.22, 1.38, .36, 1);
+    }
+    @keyframes xmasGiftPop {
+      0% { opacity: 0; transform: scale(.55) translateY(8px); }
+      68% { opacity: 1; transform: scale(1.1) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .xmas-gift-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, .62));
+    }
+    body.is-christmas .xmas-gift-svg {
+      filter: drop-shadow(1px 0 0 #ffffff) drop-shadow(-1px 0 0 #ffffff) drop-shadow(0 1px 0 #ffffff) drop-shadow(0 -1px 0 #ffffff) drop-shadow(2px 3px 0 rgba(0, 0, 0, .62));
+    }
+    .xmas-tree-wrap .xmas-bulb {
+      animation: none !important;
+      transform: none !important;
+      filter: none !important;
+    }
+    .xmas-tree-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    .xmas-tree-star {
+      fill: #ffd824;
+      transition: fill .18s ease;
+    }
+    .xmas-tree-star-glow {
+      fill: rgba(255, 224, 66, .48);
+      transition: opacity .18s ease;
+    }
+    body.has-xmas-tree:not(.is-christmas) .xmas-tree-star {
+      fill: #6e6552;
+    }
+    body.has-xmas-tree:not(.is-christmas) .xmas-tree-star-glow {
+      opacity: 0;
+    }
+    @media (max-width: 900px) {
+      body.is-christmas main {
+        padding-top: 42px;
+      }
+      .profile-layout {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 22px;
+      }
+    }
+    @media (max-width: 760px) {
+      body.is-christmas .headline {
+        text-shadow:
+          -1px -1px 0 #000,
+           1px -1px 0 #000,
+          -1px  1px 0 #000,
+           1px  1px 0 #000,
+          -2px -2px 0 #000,
+           2px -2px 0 #000,
+          -2px  2px 0 #000,
+           2px  2px 0 #000,
+           0   -2px 0 #000,
+           0    2px 0 #000,
+          -2px  0   0 #000,
+           2px  0   0 #000,
+           3.5px -1px 0 #c91c30,
+           4px    0   0 #c91c30,
+           4px    2px 0 #c91c30,
+          -1px    3.5px 0 #c91c30,
+           0      4px 0 #c91c30,
+           2px    4px 0 #c91c30,
+           4px    4px 0 #c91c30,
+           2px    2px 2px rgba(225, 38, 60, .48);
+      }
+      body.is-christmas #heroTitle.headline {
+        text-shadow:
+          -1px -1px 0 #000,
+           1px -1px 0 #000,
+          -1px  1px 0 #000,
+           1px  1px 0 #000,
+          -2px -2px 0 #000,
+           2px -2px 0 #000,
+          -2px  2px 0 #000,
+           2px  2px 0 #000,
+           0   -2px 0 #000,
+           0    2px 0 #000,
+          -2px  0   0 #000,
+           2px  0   0 #000,
+           3.5px -1px 0 #c400f5,
+           4px    0   0 #c400f5,
+           4px    2px 0 #c400f5,
+          -1px    3.5px 0 #c400f5,
+           0      4px 0 #c400f5,
+           2px    4px 0 #c400f5,
+           4px    4px 0 #c400f5,
+           2px    2px 2px rgba(209, 0, 255, .55);
+      }
+      body.is-christmas main {
+        padding-top: 38px;
+      }
+      body.is-christmas .xmas-lights { top: 70px; height: 36px; }
+      body.is-christmas .xmas-greeting { font-size: 13px; padding: 2px 10px; }
+    }
+    @media print {
+      .xmas-snow-canvas, .xmas-lights, .xmas-tree-stage, .xmas-gift-btn { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -1629,10 +2187,15 @@
     </div>
     <div class="links"><a href="#profile">幻末图鉴</a><a href="#habits">生活习性</a></div>
   </nav></div></header>
+  <canvas id="xmasSnowCanvas" class="xmas-snow-canvas" aria-hidden="true"></canvas>
+  <div id="xmasLights" class="xmas-lights" aria-hidden="true"></div>
   <main id="top">
     <div class="wrap hero">
       <div>
-        <div class="eyebrow" id="eyebrowBadge" role="button" tabindex="0" aria-label="T-01-03 异常编号牌">T-01-03</div>
+        <div class="hero-badge-row">
+          <div class="eyebrow" id="eyebrowBadge" role="button" tabindex="0" aria-label="T-01-03 异常编号牌">T-01-03</div>
+          <button type="button" class="xmas-greeting" id="xmasGreeting" aria-label="Merry Christmas">Merry Christmas</button>
+        </div>
         <h1 class="headline" id="heroTitle">Tealido幻末</h1>
         <p class="hero-copy">异常报告#103：该域名已被不明生物单方面宣布占领<span id="heroFace" class="hero-face" role="button" tabindex="0" aria-label="点一下换表情">O.o</span></p>
         <div class="hero-actions"><a class="button primary" href="#profile">幻末图鉴</a><a class="button" href="#habits">生活习性</a></div>
@@ -1649,9 +2212,82 @@
           <span class="obs-locked-hint" id="obsLockedHint" hidden aria-live="polite">上面的小猫或许知道怎么打开神秘档案(</span>
         </div>
       </div>
-     <div class="portrait" id="portraitBox" aria-label="幻末 Tealido 像素立绘"><div class="portrait-stage" id="portraitStage"><img id="heroPortrait" src="assets/tealido-normal.png" alt="幻末（Tealido）像素立绘" /></div></div>
+     <div class="portrait" id="portraitBox" aria-label="幻末 Tealido 像素立绘">
+       <div class="portrait-stage" id="portraitStage"><img id="heroPortrait" src="assets/tealido-normal.png" alt="幻末（Tealido）像素立绘" /></div>
+     </div>
     </div>
-<section id="profile"><div class="wrap"><h2 class="headline section-title">幻末图鉴</h2><p class="profile-facts">喜欢的天气：<button type="button" id="secretWeather" class="secret-tag" data-secret="冰淇淋雨天" aria-live="polite">？？？</button><br />尾巴长度：<button type="button" id="secretTail" class="secret-tag" data-secret="似乎会受到外界观测的影响(0_x)" aria-live="polite">数据异常</button><br />喜欢的冰淇淋口味：<button type="button" id="secretFlavor" class="secret-tag" data-secret="反正不是冰箱里的串味冰淇淋" aria-live="polite">机密</button></p><p id="introLine" class="intro-line">由于幻末极为神秘，图鉴暂未更新。</p></div></section>
+<section id="profile"><div class="wrap profile-layout"><div class="profile-main"><h2 class="headline section-title">幻末图鉴</h2><p class="profile-facts">喜欢的天气：<button type="button" id="secretWeather" class="secret-tag" data-secret="冰淇淋雨天" aria-live="polite">？？？</button><br />尾巴长度：<button type="button" id="secretTail" class="secret-tag" data-secret="似乎会受到外界观测的影响(0_x)" aria-live="polite">数据异常</button><br />喜欢的冰淇淋口味：<button type="button" id="secretFlavor" class="secret-tag" data-secret="反正不是冰箱里的串味冰淇淋" aria-live="polite">机密</button></p><p id="introLine" class="intro-line">由于幻末极为神秘，图鉴暂未更新。</p></div><div class="xmas-tree-stage" id="xmasTreeStage"><button type="button" class="xmas-tree-wrap" id="xmasTree" aria-pressed="true" aria-label="切换圣诞主题">
+         <svg class="xmas-tree-svg" viewBox="0 0 48 64" shape-rendering="crispEdges">
+           <!-- 顶部金黄像素星星（仅亮/暗切换，静止无动画） -->
+           <g class="xmas-tree-star-glow">
+             <rect x="22" y="1" width="4" height="10" />
+             <rect x="19" y="4" width="10" height="4" />
+             <rect x="21" y="3" width="6" height="6" />
+           </g>
+           <g class="xmas-tree-star">
+             <rect x="23" y="2" width="2" height="8" />
+             <rect x="20" y="5" width="8" height="2" />
+             <rect x="22" y="4" width="4" height="4" />
+           </g>
+           <!-- 树干 -->
+           <rect x="21" y="50" width="6" height="8" fill="#6b3e26" />
+           <rect x="22" y="50" width="2" height="8" fill="#8b5435" />
+           <!-- 第一层树冠（深松绿 + 翠绿亮部） -->
+           <rect x="21" y="10" width="6" height="3" fill="#188c48" />
+           <rect x="18" y="13" width="12" height="4" fill="#136b37" />
+           <rect x="15" y="17" width="18" height="4" fill="#1ca354" />
+           <!-- 第二层树冠 -->
+           <rect x="16" y="21" width="16" height="3" fill="#136b37" />
+           <rect x="12" y="24" width="24" height="5" fill="#188c48" />
+           <rect x="9" y="29" width="30" height="4" fill="#1ea857" />
+           <!-- 第三层树冠 -->
+           <rect x="11" y="33" width="26" height="3" fill="#115e30" />
+           <rect x="7" y="36" width="34" height="5" fill="#188c48" />
+           <rect x="4" y="41" width="40" height="5" fill="#1fa855" />
+           <!-- 第四层底部枝叶 -->
+           <rect x="6" y="46" width="36" height="4" fill="#136b37" />
+           <rect x="2" y="48" width="44" height="3" fill="#188c48" />
+           <!-- 纯白像素积雪点缀 -->
+           <g fill="#ffffff">
+             <rect x="21" y="10" width="6" height="1.5" />
+             <rect x="15" y="17" width="4" height="2" />
+             <rect x="29" y="17" width="4" height="2" />
+             <rect x="9" y="29" width="5" height="2" />
+             <rect x="34" y="29" width="5" height="2" />
+             <rect x="4" y="41" width="6" height="2" />
+             <rect x="38" y="41" width="6" height="2" />
+             <rect x="2" y="48" width="5" height="2" />
+             <rect x="41" y="48" width="5" height="2" />
+             <!-- 底部雪堆 -->
+             <rect x="4" y="57" width="40" height="4" />
+             <rect x="8" y="55" width="32" height="2" />
+             <rect x="14" y="54" width="20" height="2" />
+           </g>
+           <!-- 树上黄、绿、红、紫、蓝五色静态彩灯 -->
+           <rect class="xmas-bulb xmas-bulb-red" x="22" y="14" width="3" height="3" />
+           <rect class="xmas-bulb xmas-bulb-yellow" x="17" y="18" width="3" height="3" />
+           <rect class="xmas-bulb xmas-bulb-purple" x="27" y="18" width="3" height="3" />
+           <rect class="xmas-bulb xmas-bulb-blue" x="15" y="25" width="3" height="3" />
+           <rect class="xmas-bulb xmas-bulb-red" x="23" y="26" width="3" height="3" />
+           <rect class="xmas-bulb xmas-bulb-green" x="30" y="25" width="3" height="3" />
+           <rect class="xmas-bulb xmas-bulb-purple" x="12" y="36" width="3" height="3" />
+           <rect class="xmas-bulb xmas-bulb-yellow" x="21" y="37" width="3" height="3" />
+           <rect class="xmas-bulb xmas-bulb-blue" x="31" y="36" width="3" height="3" />
+           <rect class="xmas-bulb xmas-bulb-green" x="9" y="44" width="3" height="3" />
+           <rect class="xmas-bulb xmas-bulb-red" x="19" y="45" width="3" height="3" />
+           <rect class="xmas-bulb xmas-bulb-purple" x="28" y="44" width="3" height="3" />
+           <rect class="xmas-bulb xmas-bulb-blue" x="36" y="44" width="3" height="3" />
+         </svg>
+       </button><button type="button" class="xmas-gift-btn" id="xmasGift" aria-label="可拖动的圣诞礼物">
+         <svg class="xmas-gift-svg" viewBox="0 0 12 12" shape-rendering="crispEdges">
+           <rect x="3" y="1" width="2" height="2" fill="#ffffff" />
+           <rect x="7" y="1" width="2" height="2" fill="#ffffff" />
+           <rect x="5" y="2" width="2" height="1" fill="#ffe042" />
+           <rect x="1" y="3" width="10" height="8" fill="#e1263c" />
+           <rect x="5" y="3" width="2" height="8" fill="#ffffff" />
+           <rect x="1" y="6" width="10" height="2" fill="#ffffff" />
+         </svg>
+       </button></div></div></section>
  <section id="habits"><div class="wrap"><h2 class="headline section-title">幻末的生活习性</h2><div class="grid">
    <article class="card" id="cornerCard"><div class="card-number">栖息地</div><p>常出没于没人的角落</p><span class="corner-eyes" aria-hidden="true">O.o</span></article>
       <article class="card" id="nightCard"><div class="card-number">出没时间</div><p>多于夜晚进行活动（肯定不是因为睡不着TwT</p></article>
@@ -1883,6 +2519,8 @@
     let triggerCatSpeeding = () => {};
     let triggerCatQuake = () => {};
     let triggerCatIcecreamDrop = () => {};
+    let triggerCatGiftDrop = () => {};
+    let triggerPortraitGiftDrop = () => {};
     let triggerCatZeroGravity = () => {};
     let onZeroGravityRestoredForLamp = () => {};
     let tryBatSpaceLampByCat = () => false;
@@ -1989,18 +2627,31 @@
       }
     };
 
+    const unlockSharedAudio = () => {
+      const ctx = getSharedAudioCtx();
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    };
+    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((evt) => {
+      window.addEventListener(evt, unlockSharedAudio, { passive: true, capture: true });
+    });
+
     const withAudio = (fn) => {
       if (isAudioMuted) return;
       const ctx = getSharedAudioCtx();
       if (!ctx || !sharedAudioOut) return;
-      const run = () => {
+      const queuedAt = performance.now();
+      const run = (fromResume = false) => {
         if (isAudioMuted) return;
+        if (fromResume && performance.now() - queuedAt > 220) return;
         try { fn(ctx, sharedAudioOut); } catch (_) {}
       };
       if (ctx.state === 'suspended') {
-        ctx.resume().then(run).catch(() => {});
+        ctx.resume().then(() => run(true)).catch(() => {});
       } else {
-        run();
+        run(false);
       }
     };
 
@@ -2261,11 +2912,11 @@
         osc1.frequency.setValueAtTime(freq, now);
         osc2.frequency.setValueAtTime(freq * 2, now);
         g1.gain.setValueAtTime(0.0001, now);
-        g1.gain.linearRampToValueAtTime(0.042, now + 0.005);
-        g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+        g1.gain.linearRampToValueAtTime(0.13, now + 0.005);
+        g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.44);
         g2.gain.setValueAtTime(0.0001, now);
-        g2.gain.linearRampToValueAtTime(0.014, now + 0.004);
-        g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        g2.gain.linearRampToValueAtTime(0.042, now + 0.004);
+        g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.20);
         osc1.connect(g1);
         osc2.connect(g2);
         g1.connect(out);
@@ -2274,6 +2925,72 @@
         osc2.start(now);
         osc1.stop(now + 0.44);
         osc2.stop(now + 0.20);
+      });
+    };
+
+    const playGiftTealidoSound = () => {
+      withAudio((ctx, out) => {
+        const base = ctx.currentTime + 0.004;
+        [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((freq, idx) => {
+          const t0 = base + idx * 0.072;
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const g1 = ctx.createGain();
+          const g2 = ctx.createGain();
+          osc1.type = 'sine';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(freq, t0);
+          osc2.frequency.setValueAtTime(freq * 2, t0);
+          g1.gain.setValueAtTime(0.0001, t0);
+          g1.gain.linearRampToValueAtTime(0.13, t0 + 0.006);
+          g1.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+          g2.gain.setValueAtTime(0.0001, t0);
+          g2.gain.linearRampToValueAtTime(0.04, t0 + 0.005);
+          g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+          osc1.connect(g1);
+          osc2.connect(g2);
+          g1.connect(out);
+          g2.connect(out);
+          osc1.start(t0);
+          osc2.start(t0);
+          osc1.stop(t0 + 0.44);
+          osc2.stop(t0 + 0.20);
+        });
+      });
+    };
+
+    const playGiftCatSound = () => {
+      withAudio((ctx, out) => {
+        const base = ctx.currentTime + 0.004;
+        // 清脆小铃铛 + 开心上扬喵啾
+        [1318.5, 1568.0, 2093.0].forEach((freq, idx) => {
+          const t0 = base + idx * 0.055;
+          const bell = ctx.createOscillator();
+          const g = ctx.createGain();
+          bell.type = 'sine';
+          bell.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.095, t0 + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+          bell.connect(g);
+          g.connect(out);
+          bell.start(t0);
+          bell.stop(t0 + 0.24);
+        });
+        const chirpStart = base + 0.14;
+        const chirp = ctx.createOscillator();
+        const cg = ctx.createGain();
+        chirp.type = 'triangle';
+        chirp.frequency.setValueAtTime(620, chirpStart);
+        chirp.frequency.exponentialRampToValueAtTime(980, chirpStart + 0.09);
+        chirp.frequency.exponentialRampToValueAtTime(760, chirpStart + 0.21);
+        cg.gain.setValueAtTime(0.0001, chirpStart);
+        cg.gain.linearRampToValueAtTime(0.11, chirpStart + 0.014);
+        cg.gain.exponentialRampToValueAtTime(0.0001, chirpStart + 0.23);
+        chirp.connect(cg);
+        cg.connect(out);
+        chirp.start(chirpStart);
+        chirp.stop(chirpStart + 0.25);
       });
     };
 
@@ -2834,6 +3551,10 @@
       triggerCatIcecreamDrop = () => {
         consumeCatJustWoke();
         showCatMeow('猫不能吃冰的喵…主人自己吃吧TwT');
+      };
+      triggerCatGiftDrop = () => {
+        consumeCatJustWoke();
+        showCatMeow('谢谢喵～');
       };
       triggerCatZeroGravity = (active, playSound = true) => {
         if (!active || isCatAway || isCatVisiting) return;
@@ -4551,6 +5272,9 @@
       };
       triggerPortraitSwirlDizzy = () => {
         if (!isDragging) playPortraitAnim('is-dizzy', 540);
+      };
+      triggerPortraitGiftDrop = () => {
+        if (!isDragging) playPortraitAnim('is-poked', 420);
       };
       triggerPortraitSpeech = (text, fallbackX = window.innerWidth * 0.5, fallbackY = 104) => {
         if (window.scrollY < window.innerHeight * 0.65 && window.innerWidth > 680) {
@@ -9864,6 +10588,7 @@
           ['.links a', 'compact'],
           ['#catButton .cat-svg', 'cat'],
           ['#eyebrowBadge', 'normal'],
+          ['#xmasGreeting', 'normal'],
           ['#heroTitle', 'large'],
           ['.hero-copy', 'normal'],
           ['.hero-actions .button', 'normal'],
@@ -9874,6 +10599,8 @@
           ['#profile .section-title', 'large'],
           ['.profile-facts', 'normal'],
           ['#introLine', 'normal'],
+          ['#xmasTree', 'large'],
+          ['#xmasGift', 'gift'],
           ['#habits .section-title', 'large'],
           ['#habits .card', 'large'],
           ['#habits .card-number', 'sub'],
@@ -9894,10 +10621,11 @@
             seen.add(el);
             const isSub = kind === 'sub' || kind === 'compact';
             const isCat = kind === 'cat';
+            const isGift = kind === 'gift';
             const ax = isSub ? (6 + Math.random() * 8) : (14 + Math.random() * 14);
             const ay = isSub ? (5 + Math.random() * 7) : (12 + Math.random() * 14);
-            const lift = isCat ? -10 : (isSub ? -(3 + Math.random() * 5) : -(8 + Math.random() * 10));
-            const ar = isCat ? (6 + Math.random() * 4) : (isSub ? (1.4 + Math.random() * 2.0) : (2.6 + Math.random() * 3.8));
+            const lift = isCat ? -10 : (isGift ? -(12 + Math.random() * 10) : (isSub ? -(3 + Math.random() * 5) : -(8 + Math.random() * 10)));
+            const ar = (isCat || isGift) ? (6 + Math.random() * 4) : (isSub ? (1.4 + Math.random() * 2.0) : (2.6 + Math.random() * 3.8));
             list.push({
               el,
               kind,
@@ -9920,6 +10648,7 @@
       const clearGravityTransforms = () => {
         gravItems.forEach((item) => {
           if (item.kind === 'portrait' && portraitStage && portraitStage.classList.contains('is-dragging')) return;
+          if (item.kind === 'gift' && (item.el.classList.contains('is-dragging') || item.el.classList.contains('is-received'))) return;
           if (item.el === lampButton && lampButton.classList.contains('is-lantern-floating')) return;
           item.el.style.transform = '';
           item.el.style.willChange = '';
@@ -9942,12 +10671,17 @@
         for (const item of gravItems) {
           if (item.kind === 'portrait' && portraitStage && portraitStage.classList.contains('is-dragging')) continue;
           if (item.kind === 'cat' && catButton && (catButton.classList.contains('is-floating') || catButton.classList.contains('is-sulky'))) continue;
+          if (item.kind === 'gift' && (item.el.classList.contains('is-dragging') || item.el.classList.contains('is-received'))) continue;
           if (item.el === lampButton && lampButton.classList.contains('is-lantern-floating')) continue;
           const x = Math.sin(gravTime * item.fx + item.px) * item.ax * ease;
           const y = (item.lift + Math.cos(gravTime * item.fy + item.py) * item.ay) * ease;
           const rot = Math.sin(gravTime * item.fr + item.pr) * item.ar * ease;
           item.el.style.willChange = 'transform';
-          item.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+          if (item.kind === 'gift' && item.el.classList.contains('is-floating')) {
+            item.el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+          } else {
+            item.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+          }
         }
 
         if (!isZeroGravity && gravWeight <= 0.001) {
@@ -10066,7 +10800,11 @@
       });
     })();
 
-    // 22) 数字键 1~6 像素八音盒：弹奏 Do Re Mi Fa Sol La 飘起音符，弹出 1 1 5 5 6 6 5（小星星）召唤五连流星雨！
+    let startXmasJingleBells = () => {};
+    let stopXmasJingleBells = () => {};
+    let isXmasJinglePlaying = () => false;
+
+    // 22) 数字键 1~7 像素八音盒：弹奏 Do Re Mi Fa Sol La Si 飘起音符，弹出 1 1 5 5 6 6 5（小星星）召唤五连流星雨；圣诞模式下弹出 333 333 3512 3 自动续奏完整《Jingle Bells》！
     (() => {
       const NOTE_FREQS = {
         '1': 523.25,
@@ -10074,12 +10812,35 @@
         '3': 659.25,
         '4': 698.46,
         '5': 783.99,
-        '6': 880.00
+        '6': 880.00,
+        '7': 987.77
       };
+      const JINGLE_PART_A = [
+        ['3', 260], ['3', 260], ['3', 520],
+        ['3', 260], ['3', 260], ['3', 520],
+        ['3', 260], ['5', 260], ['1', 360], ['2', 160],
+        ['3', 780]
+      ];
+      const JINGLE_REST = [
+        ['4', 260], ['4', 260], ['4', 360], ['4', 160],
+        ['4', 260], ['3', 260], ['3', 260], ['3', 130], ['3', 130],
+        ['3', 260], ['2', 260], ['2', 260], ['3', 260],
+        ['2', 520], ['5', 520],
+        ['3', 260], ['3', 260], ['3', 520],
+        ['3', 260], ['3', 260], ['3', 520],
+        ['3', 260], ['5', 260], ['1', 360], ['2', 160],
+        ['3', 780],
+        ['4', 260], ['4', 260], ['4', 360], ['4', 160],
+        ['4', 260], ['3', 260], ['3', 260], ['3', 130], ['3', 130],
+        ['5', 260], ['5', 260], ['4', 260], ['2', 260],
+        ['1', 880]
+      ];
       const NOTE_GLYPHS = ['♪', '♫'];
       let melodyBuf = '';
       let lastNoteAt = 0;
       let showerCooldownUntil = 0;
+      let jingleTimers = [];
+      let jinglePlaying = false;
 
       const spawnMusicNoteVisual = (idx) => {
         const note = document.createElement('span');
@@ -10107,6 +10868,43 @@
         setTimeout(() => note.remove(), 960);
       };
 
+      stopXmasJingleBells = () => {
+        jingleTimers.forEach((id) => clearTimeout(id));
+        jingleTimers = [];
+        jinglePlaying = false;
+        document.body.classList.remove('is-xmas-music-playing');
+      };
+
+      isXmasJinglePlaying = () => jinglePlaying;
+
+      startXmasJingleBells = (restOnly = false) => {
+        stopXmasJingleBells();
+        if (!document.body.classList.contains('is-christmas')) return;
+        unlockSharedAudio();
+        const seq = restOnly ? JINGLE_REST : JINGLE_PART_A.concat(JINGLE_REST);
+        jinglePlaying = true;
+        document.body.classList.add('is-xmas-music-playing');
+        let t = restOnly ? 440 : 40;
+        seq.forEach(([key, dur], idx) => {
+          const timerId = setTimeout(() => {
+            if (!document.body.classList.contains('is-christmas')) {
+              stopXmasJingleBells();
+              return;
+            }
+            const f = NOTE_FREQS[key];
+            if (f) {
+              playMusicBoxNote(f);
+              spawnMusicNoteVisual(Number(key) + idx);
+            }
+          }, t);
+          jingleTimers.push(timerId);
+          t += dur;
+        });
+        jingleTimers.push(setTimeout(() => {
+          stopXmasJingleBells();
+        }, t + 260));
+      };
+
       window.addEventListener('keydown', (e) => {
         if (isDossierOpen() || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
         if (e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable)) return;
@@ -10116,10 +10914,16 @@
         const now = Date.now();
         if (now - lastNoteAt > 3600) melodyBuf = '';
         lastNoteAt = now;
-        melodyBuf = (melodyBuf + e.key).slice(-14);
+        melodyBuf = (melodyBuf + e.key).slice(-20);
 
         playMusicBoxNote(freq);
         spawnMusicNoteVisual(Number(e.key) || 1);
+
+        if (document.body.classList.contains('is-christmas') && melodyBuf.endsWith('33333335123')) {
+          melodyBuf = '';
+          startXmasJingleBells(true);
+          return;
+        }
 
         if (melodyBuf.endsWith('1155665') && now > showerCooldownUntil) {
           melodyBuf = '';
@@ -10228,6 +11032,361 @@
         layer.appendChild(star);
       });
       document.body.appendChild(layer);
+    })();
+
+    // 24) 全年飘雪画布 + 圣诞节限定主题（每年北京时间 12 月 15 日至次年 1 月 5 日显示图鉴旁可切换像素圣诞树、彩灯与暖白圣诞主题）
+    (() => {
+      // 全年飘雪粒子画布（零阻塞交互，切走标签页自动暂停省电）
+      const snowCanvas = document.getElementById('xmasSnowCanvas');
+      let initSnow = () => {};
+      if (snowCanvas && snowCanvas.getContext) {
+        const ctx = snowCanvas.getContext('2d');
+        let sw = 0;
+        let sh = 0;
+        let flakes = [];
+        initSnow = () => {
+          sw = window.innerWidth;
+          sh = window.innerHeight;
+          const dpr = Math.min(2, window.devicePixelRatio || 1);
+          snowCanvas.width = Math.floor(sw * dpr);
+          snowCanvas.height = Math.floor(sh * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const targetCount = sw <= 640 ? 42 : 70;
+          if (!flakes.length) {
+            for (let i = 0; i < targetCount; i++) {
+              flakes.push({
+                x: Math.random() * sw,
+                y: Math.random() * sh,
+                size: i % 5 === 0 ? 4 : (i % 2 === 0 ? 3 : 2),
+                vy: 0.45 + Math.random() * 0.95,
+                vx: (Math.random() - 0.5) * 0.35,
+                phase: Math.random() * Math.PI * 2,
+                alpha: 0.42 + Math.random() * 0.52,
+                isCross: i % 6 === 0
+              });
+            }
+          }
+        };
+        initSnow();
+        window.addEventListener('resize', initSnow, { passive: true });
+
+        let snowLast = performance.now();
+        const tickSnow = (now) => {
+          const dt = Math.min(48, Math.max(8, now - snowLast)) / 16.67;
+          snowLast = now;
+          if (!document.hidden) {
+            ctx.clearRect(0, 0, sw, sh);
+            for (let i = 0; i < flakes.length; i++) {
+              const f = flakes[i];
+              f.phase += 0.018 * dt;
+              f.x += (f.vx + Math.sin(f.phase) * 0.38) * dt;
+              f.y += f.vy * dt;
+              if (f.y > sh + 10) {
+                f.y = -8;
+                f.x = Math.random() * sw;
+              }
+              if (f.x < -10) f.x = sw + 8;
+              else if (f.x > sw + 10) f.x = -8;
+              ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
+              if (f.isCross) {
+                const px = Math.round(f.x);
+                const py = Math.round(f.y);
+                ctx.fillRect(px - 2, py, 5, 1.5);
+                ctx.fillRect(px, py - 2, 1.5, 5);
+              } else {
+                ctx.fillRect(Math.round(f.x), Math.round(f.y), f.size, f.size);
+              }
+            }
+          }
+          requestAnimationFrame(tickSnow);
+        };
+        requestAnimationFrame(tickSnow);
+      }
+
+      const isChristmasSeason = () => {
+        const bj = new Date(Date.now() + 8 * 3600 * 1000);
+        const m = bj.getUTCMonth() + 1;
+        const d = bj.getUTCDate();
+        return (m === 12 && d >= 15) || (m === 1 && d <= 5);
+      };
+      if (!isChristmasSeason()) return;
+
+      let xmasEnabled = true;
+      document.body.classList.add('has-xmas-tree', 'is-christmas');
+
+      const xmasTreeBtn = document.getElementById('xmasTree');
+      let lastGiftInteractAt = 0;
+      const toggleChristmasMode = () => {
+        xmasEnabled = !xmasEnabled;
+        document.body.classList.toggle('is-christmas', xmasEnabled);
+        if (xmasTreeBtn) xmasTreeBtn.setAttribute('aria-pressed', xmasEnabled ? 'true' : 'false');
+        if (xmasEnabled) {
+          startXmasJingleBells(false);
+        } else {
+          stopXmasJingleBells();
+        }
+      };
+      if (xmasTreeBtn) {
+        xmasTreeBtn.setAttribute('aria-pressed', 'true');
+        xmasTreeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (e.target && e.target.closest && e.target.closest('#xmasGift')) return;
+          if (Date.now() - lastGiftInteractAt < 260) return;
+          toggleChristmasMode();
+        });
+      }
+
+      // 树旁可拖动圣诞礼物（逻辑同冰淇淋：上拖直接快速滚到最顶部，下拖滚回页顶并说「我不想变成没用的礼物qwq」，点击礼物不触发切换也不弹回原位；送小猫喵一声说「谢谢喵～」，送幻末说「放在尾巴上正合适UwU」）
+      const xmasGiftBtn = document.getElementById('xmasGift');
+      const xmasTreeStage = document.getElementById('xmasTreeStage');
+      let isGiftDragging = false;
+      const prevIsDraggingForGift = isAnyDragging;
+      isAnyDragging = () => prevIsDraggingForGift() || isGiftDragging;
+
+      if (xmasGiftBtn && xmasTreeStage) {
+        let giftPointerId = null;
+        let giftX = 0;
+        let giftY = 0;
+        let giftStartX = 0;
+        let giftStartY = 0;
+        let giftMoved = false;
+        let giftCanTriggerDir = false;
+        let giftTriggeredDir = false;
+        let giftWhisperEl = null;
+        let giftRespawnTimer = null;
+        let giftFloating = false;
+        let giftReceived = false;
+
+        const clearGiftTimers = () => {
+          clearTimeout(giftRespawnTimer);
+          giftRespawnTimer = null;
+        };
+
+        const syncGiftWhisperSide = () => {
+          if (!giftWhisperEl) return;
+          giftWhisperEl.classList.toggle('is-left', giftX > window.innerWidth - 260);
+        };
+
+        const showGiftWhisper = (msg) => {
+          if (giftReceived) return;
+          if (!giftWhisperEl) {
+            giftWhisperEl = document.createElement('span');
+            giftWhisperEl.className = 'icecream-whisper';
+            xmasGiftBtn.appendChild(giftWhisperEl);
+          }
+          giftWhisperEl.textContent = msg;
+          syncGiftWhisperSide();
+        };
+
+        const clearGiftWhisper = () => {
+          if (giftWhisperEl) {
+            giftWhisperEl.remove();
+            giftWhisperEl = null;
+          }
+        };
+
+        const dockGiftHome = (animatePop = false) => {
+          clearGiftTimers();
+          clearGiftWhisper();
+          giftFloating = false;
+          giftReceived = false;
+          xmasGiftBtn.classList.remove('is-floating', 'is-dragging', 'is-received', 'is-respawning');
+          xmasGiftBtn.style.left = '';
+          xmasGiftBtn.style.top = '';
+          xmasGiftBtn.style.transform = '';
+          if (xmasGiftBtn.parentElement !== xmasTreeStage) {
+            xmasTreeStage.appendChild(xmasGiftBtn);
+          }
+          if (animatePop) {
+            void xmasGiftBtn.offsetWidth;
+            xmasGiftBtn.classList.add('is-respawning');
+            setTimeout(() => xmasGiftBtn.classList.remove('is-respawning'), 360);
+          }
+        };
+
+        const burstGiftSparks = (fx, fy, colors) => {
+          for (let i = 0; i < 10; i++) {
+            const s = document.createElement('span');
+            s.className = 'wish-spark';
+            const angle = (Math.PI * 2 * i) / 10;
+            const dist = 22 + Math.random() * 28;
+            s.style.left = `${fx}px`;
+            s.style.top = `${fy}px`;
+            s.style.background = colors[i % colors.length];
+            s.style.setProperty('--sx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+            s.style.setProperty('--sy', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 660);
+          }
+        };
+
+        const hitRectWithPad = (x, y, el, pad = 20) => {
+          if (!el) return false;
+          const r = el.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) return false;
+          return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+        };
+
+        const placeFloatingGift = (x, y) => {
+          giftX = clamp(x, 22, window.innerWidth - 22);
+          giftY = clamp(y, 24, window.innerHeight - 24);
+          xmasGiftBtn.style.left = `${giftX}px`;
+          xmasGiftBtn.style.top = `${giftY}px`;
+          syncGiftWhisperSide();
+        };
+
+        const onGiftTouchMove = (ev) => {
+          if (giftPointerId !== null) ev.preventDefault();
+        };
+
+        const onGiftMove = (ev) => {
+          if (giftPointerId === null || ev.pointerId !== giftPointerId) return;
+          const dx = ev.clientX - giftStartX;
+          const dy = ev.clientY - giftStartY;
+          if (!giftMoved) {
+            if (Math.hypot(dx, dy) < 4) return;
+            giftMoved = true;
+            if (!giftFloating) {
+              giftFloating = true;
+              document.body.appendChild(xmasGiftBtn);
+              xmasGiftBtn.classList.add('is-floating');
+            }
+            xmasGiftBtn.style.transform = '';
+            xmasGiftBtn.classList.add('is-dragging');
+          }
+          lastGiftInteractAt = Date.now();
+          placeFloatingGift(ev.clientX, ev.clientY);
+
+          if (giftCanTriggerDir && !giftTriggeredDir) {
+            const scroller = document.scrollingElement || document.documentElement;
+            if (dy <= -12) {
+              giftTriggeredDir = true;
+              giftCanTriggerDir = false;
+              clearGiftWhisper();
+              if (scroller.scrollTop > 4) {
+                quickScrollToTop(300);
+              }
+            } else if (dy >= 12) {
+              giftTriggeredDir = true;
+              giftCanTriggerDir = false;
+              if (scroller.scrollTop > 4) {
+                quickScrollToTop(300);
+              }
+              showGiftWhisper('我不想变成没用的礼物qwq');
+            }
+          }
+        };
+
+        const onGiftUp = (ev) => {
+          if (giftPointerId === null || (ev && ev.pointerId !== undefined && ev.pointerId !== giftPointerId)) return;
+          giftPointerId = null;
+          isGiftDragging = false;
+          lastGiftInteractAt = Date.now();
+          xmasGiftBtn.classList.remove('is-dragging');
+          window.removeEventListener('pointermove', onGiftMove);
+          window.removeEventListener('touchmove', onGiftTouchMove);
+          window.removeEventListener('pointerup', onGiftUp);
+          window.removeEventListener('pointercancel', onGiftUp);
+
+          // 仅点击（未拖动）：既不触发圣诞树切换，也不把已拖出的礼物弹回原位
+          if (!giftMoved) return;
+
+          const catBtnEl = document.getElementById('catButton');
+          const catSlotEl = document.getElementById('catSlot');
+          const portraitImgEl = document.getElementById('heroPortrait');
+          const hitCat = hitRectWithPad(giftX, giftY, catBtnEl, 24) || hitRectWithPad(giftX, giftY, catSlotEl, 24);
+          const hitPortrait = !hitCat && hitRectWithPad(giftX, giftY, portraitImgEl, 12);
+
+          if (hitCat) {
+            giftReceived = true;
+            clearGiftWhisper();
+            xmasGiftBtn.classList.add('is-received');
+            triggerCatGiftDrop();
+            const cr = (catBtnEl || catSlotEl).getBoundingClientRect();
+            burstGiftSparks(cr.left + cr.width * 0.5, cr.top + cr.height * 0.5, ['#ffe042', '#ffffff', '#ff2e44', '#38b6ff']);
+            giftRespawnTimer = setTimeout(() => dockGiftHome(true), 2200);
+          } else if (hitPortrait) {
+            giftReceived = true;
+            clearGiftWhisper();
+            xmasGiftBtn.classList.add('is-received');
+            triggerPortraitSpeech('放在尾巴上正合适UwU', giftX, giftY);
+            burstGiftSparks(giftX, giftY, ['#ffffff', '#ffe042', '#e1263c', '#d64dff']);
+            giftRespawnTimer = setTimeout(() => dockGiftHome(true), 2200);
+          }
+        };
+
+        xmasGiftBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          lastGiftInteractAt = Date.now();
+        });
+        xmasGiftBtn.addEventListener('dblclick', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          lastGiftInteractAt = Date.now();
+        });
+        xmasGiftBtn.addEventListener('pointerdown', (ev) => {
+          if (giftReceived || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          lastGiftInteractAt = Date.now();
+          unlockSharedAudio();
+          clearGiftTimers();
+          giftPointerId = ev.pointerId;
+          isGiftDragging = true;
+          giftStartX = ev.clientX;
+          giftStartY = ev.clientY;
+          giftMoved = false;
+          giftCanTriggerDir = true;
+          giftTriggeredDir = false;
+          try { xmasGiftBtn.setPointerCapture(ev.pointerId); } catch (_) {}
+          window.addEventListener('pointermove', onGiftMove);
+          window.addEventListener('touchmove', onGiftTouchMove, { passive: false });
+          window.addEventListener('pointerup', onGiftUp);
+          window.addEventListener('pointercancel', onGiftUp);
+        });
+      }
+
+      const xmasGreetingBtn = document.getElementById('xmasGreeting');
+      if (xmasGreetingBtn) {
+        xmasGreetingBtn.addEventListener('click', () => {
+          if (!xmasEnabled) return;
+          if (isXmasJinglePlaying()) {
+            stopXmasJingleBells();
+          } else {
+            startXmasJingleBells(false);
+          }
+        });
+      }
+
+      // 顶部白色积雪绳 + 黄 / 绿 / 红 / 紫 / 蓝 五色串联彩灯
+      const lightsHost = document.getElementById('xmasLights');
+      const renderLightsStrand = () => {
+        if (!lightsHost) return;
+        const w = Math.max(320, window.innerWidth);
+        const h = 44;
+        const spacing = w <= 640 ? 40 : 48;
+        const count = Math.ceil(w / spacing) + 1;
+        const colors = ['yellow', 'green', 'red', 'purple', 'blue'];
+        let wireD = `M 0 6`;
+        let bulbsSvg = '';
+        for (let i = 0; i < count; i++) {
+          const x1 = i * spacing;
+          const x2 = (i + 1) * spacing;
+          const midX = (x1 + x2) * 0.5;
+          wireD += ` Q ${midX.toFixed(1)} 20 ${x2.toFixed(1)} 6`;
+          const bx = midX;
+          const by = 14;
+          const col = colors[i % colors.length];
+          const dur = (1.75 + (i % 5) * 0.22).toFixed(2);
+          const delay = ((i % 7) * 0.24).toFixed(2);
+          bulbsSvg += `<rect x="${(bx - 2).toFixed(1)}" y="${(by - 2).toFixed(1)}" width="4" height="4" fill="#ffffff" stroke="rgba(96,68,88,.42)" stroke-width="0.6"/>`;
+          bulbsSvg += `<ellipse class="xmas-bulb xmas-bulb-${col}" style="--tw-dur:${dur}s;--tw-delay:${delay}s" cx="${bx.toFixed(1)}" cy="${(by + 6).toFixed(1)}" rx="4.2" ry="6.2"/>`;
+        }
+        lightsHost.innerHTML = `<svg class="xmas-lights-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path class="xmas-wire" d="${wireD}"/>${bulbsSvg}</svg>`;
+      };
+      renderLightsStrand();
+      window.addEventListener('resize', renderLightsStrand, { passive: true });
     })();
   </script>
 </body>
