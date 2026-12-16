@@ -1854,7 +1854,7 @@
       top: 70px;
       left: 0;
       right: 0;
-      height: 66px;
+      height: 68px;
       z-index: 4;
       pointer-events: none;
       overflow: visible;
@@ -1862,81 +1862,73 @@
     .xmas-lights-svg {
       display: block;
       width: 100%;
-      height: 66px;
+      height: 68px;
       overflow: visible;
     }
     .xmas-garland-pine {
       fill: none;
-      stroke: #146b38;
-      stroke-width: 6.2;
+      stroke: #11582e;
+      stroke-width: 5.4;
       stroke-linecap: round;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .46));
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .52));
     }
-    .xmas-garland-needles {
+    .xmas-garland-emerald {
       fill: none;
-      stroke: #22a357;
-      stroke-width: 3.6;
-      stroke-dasharray: 5 4;
+      stroke: #1d944e;
+      stroke-width: 2.8;
       stroke-linecap: round;
     }
-    .xmas-garland-ribbon {
+    .xmas-subwire {
       fill: none;
-      stroke: #e1263c;
-      stroke-width: 2.4;
+      stroke: rgba(255, 255, 255, .44);
+      stroke-width: 1.05;
       stroke-linecap: round;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .38));
     }
     .xmas-wire {
       fill: none;
       stroke: #ffffff;
-      stroke-width: 2.8;
+      stroke-width: 2.3;
       stroke-linecap: round;
-      filter: drop-shadow(0 0 3px rgba(255, 255, 255, .86));
-    }
-    .xmas-wire-tufts {
-      fill: none;
-      stroke: #ffffff;
-      stroke-width: 3.6;
-      stroke-dasharray: 7 9;
-      stroke-linecap: round;
+      filter: drop-shadow(0 0 3.5px rgba(255, 255, 255, .88));
     }
     .xmas-pendant {
       transform-box: fill-box;
       transform-origin: top center;
-      animation: xmasPendantSway var(--sway-dur, 3.4s) ease-in-out var(--sway-delay, 0s) infinite;
+      animation: xmasPendantSway var(--sway-dur, 3.6s) ease-in-out var(--sway-delay, 0s) infinite;
     }
     @keyframes xmasPendantSway {
-      0%, 100% { transform: rotate(-3.5deg); }
-      50% { transform: rotate(3.5deg); }
+      0%, 100% { transform: rotate(-3.2deg); }
+      50% { transform: rotate(3.2deg); }
     }
     .xmas-bulb {
       transform-box: fill-box;
       transform-origin: center;
-      animation: xmasTwinkle var(--tw-dur, 2.2s) ease-in-out var(--tw-delay, 0s) infinite;
+      fill: currentColor;
+      animation: xmasTwinkle var(--tw-dur, 2.4s) ease-in-out var(--tw-delay, 0s) infinite;
     }
     .xmas-bulb-yellow {
-      fill: #ffe042;
-      filter: drop-shadow(0 0 6px rgba(255, 224, 66, .95)) drop-shadow(0 0 12px rgba(255, 210, 40, .68));
+      color: #ffe24a;
+      filter: drop-shadow(0 0 5px rgba(255, 226, 74, .96)) drop-shadow(0 0 11px rgba(255, 204, 36, .62));
     }
     .xmas-bulb-green {
-      fill: #2ce86d;
-      filter: drop-shadow(0 0 6px rgba(44, 232, 109, .95)) drop-shadow(0 0 12px rgba(28, 198, 86, .68));
+      color: #34eb74;
+      filter: drop-shadow(0 0 5px rgba(52, 235, 116, .95)) drop-shadow(0 0 11px rgba(26, 198, 86, .60));
     }
     .xmas-bulb-red {
-      fill: #ff2e44;
-      filter: drop-shadow(0 0 6px rgba(255, 46, 68, .95)) drop-shadow(0 0 12px rgba(225, 38, 60, .68));
+      color: #ff384e;
+      filter: drop-shadow(0 0 5px rgba(255, 56, 78, .96)) drop-shadow(0 0 11px rgba(225, 38, 60, .64));
     }
     .xmas-bulb-purple {
-      fill: #d64dff;
-      filter: drop-shadow(0 0 6px rgba(214, 77, 255, .95)) drop-shadow(0 0 12px rgba(185, 46, 255, .72));
+      color: #dc5eff;
+      filter: drop-shadow(0 0 5px rgba(220, 94, 255, .96)) drop-shadow(0 0 11px rgba(185, 46, 255, .64));
     }
     .xmas-bulb-blue {
-      fill: #38b6ff;
-      filter: drop-shadow(0 0 6px rgba(56, 182, 255, .95)) drop-shadow(0 0 12px rgba(32, 148, 255, .72));
+      color: #46beff;
+      filter: drop-shadow(0 0 5px rgba(70, 190, 255, .96)) drop-shadow(0 0 11px rgba(32, 148, 255, .64));
     }
     @keyframes xmasTwinkle {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: .42; transform: scale(.86); }
+      50% { opacity: .56; transform: scale(.90); }
     }
     .hero-badge-row {
       display: flex;
@@ -2664,14 +2656,83 @@
       }
     };
 
+    // iPhone 静音键兼容：Web Audio 在 iOS 默认走「铃声通道」，拨到静音就完全没声音。
+    // 方案 1：Safari 16.4+ 的 navigator.audioSession 直接声明为「媒体播放」；
+    // 方案 2（兼容旧版）：首次手势时循环播放一段内存生成的无声 WAV，把整页音频会话切换到媒体通道，之后音量键即可正常控制。
+    const IS_IOS_LIKE = /iP(hone|ad|od)/.test(navigator.userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const setPlaybackAudioSession = () => {
+      try {
+        if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (_) {}
+    };
+    setPlaybackAudioSession();
+    let iosSilentKeeper = null;
+    const buildSilentWavUrl = () => {
+      const sampleRate = 8000;
+      const samples = 4000;
+      const buf = new Uint8Array(44 + samples);
+      const view = new DataView(buf.buffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) buf[off + i] = s.charCodeAt(i); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + samples, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate, true);
+      view.setUint16(32, 1, true);
+      view.setUint16(34, 8, true);
+      writeStr(36, 'data');
+      view.setUint32(40, samples, true);
+      buf.fill(128, 44);
+      let bin = '';
+      for (let i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i]);
+      return `data:audio/wav;base64,${btoa(bin)}`;
+    };
+    const keepIOSMediaChannel = () => {
+      if (!IS_IOS_LIKE || isAudioMuted) return;
+      try {
+        if (!iosSilentKeeper) {
+          iosSilentKeeper = document.createElement('audio');
+          iosSilentKeeper.src = buildSilentWavUrl();
+          iosSilentKeeper.loop = true;
+          iosSilentKeeper.preload = 'auto';
+          iosSilentKeeper.setAttribute('playsinline', '');
+          iosSilentKeeper.setAttribute('webkit-playsinline', '');
+          iosSilentKeeper.setAttribute('aria-hidden', 'true');
+          iosSilentKeeper.style.display = 'none';
+          document.body.appendChild(iosSilentKeeper);
+        }
+        if (iosSilentKeeper.paused) {
+          const p = iosSilentKeeper.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } catch (_) {}
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (!iosSilentKeeper) return;
+      if (document.hidden) {
+        try { iosSilentKeeper.pause(); } catch (_) {}
+      } else if (!isAudioMuted) {
+        keepIOSMediaChannel();
+      }
+    });
+
     const unlockSharedAudio = () => {
+      setPlaybackAudioSession();
+      keepIOSMediaChannel();
       const ctx = getSharedAudioCtx();
-      if (ctx && ctx.state === 'suspended') {
+      if (ctx && ctx.state !== 'running') {
         ctx.resume().catch(() => {});
       }
       return ctx;
     };
-    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((evt) => {
+    ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'keydown', 'click'].forEach((evt) => {
       window.addEventListener(evt, unlockSharedAudio, { passive: true, capture: true });
     });
 
@@ -11396,43 +11457,41 @@
         });
       }
 
-      // 顶部圣诞松枝积雪花环 + 交织红丝带蝴蝶结 + 垂坠星星/彩球挂饰 + 六种造型五色闪烁彩灯（五角星 / 爱心 / 雪花星芒 / 圣诞铃铛 / 弯月 / 复古尖头灯泡）
+      // 顶部双层圣诞松枝积雪灯带：宽弧松枝积雪主绳 + 纤细下垂副灯线 + 冬青叶红金像素蝴蝶结 + 三款摇摆像素挂饰（金铃铛 / 红白金彩球 / 伯利恒星） + 带柔和环境光晕的四款玻璃彩灯
       const lightsHost = document.getElementById('xmasLights');
       const buildNoveltyBulbSvg = (shapeIdx) => {
-        switch (shapeIdx % 6) {
-          case 0: // 五角星灯
-            return `<polygon points="0,-7.0 1.88,-2.58 6.66,-2.16 3.04,0.99 4.11,5.66 0,3.20 -4.11,5.66 -3.04,0.99 -6.66,-2.16 -1.88,-2.58"/>` +
-              `<polygon points="0,-2.9 0.8,-1.1 2.7,-0.9 1.25,0.4 1.7,2.3 0,1.3 -1.7,2.3 -1.25,0.4 -2.7,-0.9 -0.8,-1.1" fill="rgba(255,255,255,.72)"/>`;
-          case 1: // 饱满爱心灯
-            return `<path d="M 0 5.9 C -1.3 4.8 -6.3 1.2 -6.3 -2.4 C -6.3 -5.1 -4.2 -6.7 -2.1 -6.7 C -0.8 -6.7 0 -5.8 0 -4.7 C 0 -5.8 0.8 -6.7 2.1 -6.7 C 4.2 -6.7 6.3 -5.1 6.3 -2.4 C 6.3 1.2 1.3 4.8 0 5.9 Z"/>` +
-              `<circle cx="-2.3" cy="-3.3" r="1.35" fill="rgba(255,255,255,.76)"/>`;
-          case 2: // 八芒雪花冰晶灯
-            return `<polygon points="0,-7.4 1.25,-2.9 4.3,-4.3 2.9,-1.25 7.4,0 2.9,1.25 4.3,4.3 1.25,2.9 0,7.4 -1.25,2.9 -4.3,4.3 -2.9,1.25 -7.4,0 -2.9,-1.25 -4.3,-4.3 -1.25,-2.9"/>` +
-              `<polygon points="0,-2.4 2.4,0 0,2.4 -2.4,0" fill="rgba(255,255,255,.80)"/>`;
-          case 3: // 圣诞铃铛灯
-            return `<path d="M -3.7 -3.2 C -3.7 -5.8 3.7 -5.8 3.7 -3.2 L 4.7 1.6 L 6.4 3.7 L -6.4 3.7 L -4.7 1.6 Z"/>` +
-              `<circle cx="0" cy="5.3" r="1.75"/>` +
-              `<rect x="-4.5" y="1.6" width="9.0" height="1.15" rx="0.5" fill="rgba(255,255,255,.74)"/>`;
-          case 4: // 弯弯小月牙灯
-            return `<path d="M 2.0 -6.4 A 6.4 6.4 0 1 0 6.3 3.5 A 4.85 4.85 0 1 1 2.0 -6.4 Z"/>` +
-              `<circle cx="-2.6" cy="-1.1" r="1.2" fill="rgba(255,255,255,.72)"/>`;
-          default: // 复古尖头火苗灯泡
-            return `<path d="M 0 -6.0 C 3.9 -6.0 5.1 -2.5 4.4 0.5 C 3.8 3.3 1.4 5.5 0 6.9 C -1.4 5.5 -3.8 3.3 -4.4 0.5 C -5.1 -2.5 -3.9 -6.0 0 -6.0 Z"/>` +
-              `<ellipse cx="-1.5" cy="-1.8" rx="1.1" ry="2.4" transform="rotate(-14 -1.5 -1.8)" fill="rgba(255,255,255,.76)"/>`;
+        const halo = `<circle cx="0" cy="0" r="8.2" opacity=".18"/>`;
+        switch (shapeIdx % 4) {
+          case 0: // 圆润复古水滴玻璃泡
+            return halo +
+              `<path d="M 0 -5.6 C 3.7 -5.6 4.9 -2.2 4.3 1.0 C 3.8 3.9 1.7 5.8 0 6.4 C -1.7 5.8 -3.8 3.9 -4.3 1.0 C -4.9 -2.2 -3.7 -5.6 0 -5.6 Z"/>` +
+              `<ellipse cx="-1.3" cy="-1.2" rx="1.15" ry="2.5" transform="rotate(-12 -1.3 -1.2)" fill="rgba(255,255,255,.84)"/>`;
+          case 1: // 饱满五角星玻璃灯
+            return halo +
+              `<polygon stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" points="0,-6.2 1.85,-2.3 6.0,-1.95 2.85,0.95 3.8,5.1 0,2.95 -3.8,5.1 -2.85,0.95 -6.0,-1.95 -1.85,-2.3"/>` +
+              `<circle cx="0" cy="0.2" r="1.85" fill="rgba(255,255,255,.84)"/>`;
+          case 2: // 四角冰晶星芒灯
+            return halo +
+              `<polygon points="0,-7.0 1.9,-1.9 7.0,0 1.9,1.9 0,7.0 -1.9,1.9 -7.0,0 -1.9,-1.9"/>` +
+              `<polygon points="0,-2.5 2.5,0 0,2.5 -2.5,0" fill="rgba(255,255,255,.88)"/>`;
+          default: // 饱满小爱心玻璃灯
+            return halo +
+              `<path d="M 0 5.5 C -1.3 4.5 -5.8 1.1 -5.8 -2.2 C -5.8 -4.8 -3.9 -6.2 -1.95 -6.2 C -0.7 -6.2 0 -5.4 0 -4.4 C 0 -5.4 0.7 -6.2 1.95 -6.2 C 3.9 -6.2 5.8 -4.8 5.8 -2.2 C 5.8 1.1 1.3 4.5 0 5.5 Z"/>` +
+              `<circle cx="-2.1" cy="-3.0" r="1.3" fill="rgba(255,255,255,.82)"/>`;
         }
       };
       const renderLightsStrand = () => {
         if (!lightsHost) return;
         const w = Math.max(320, window.innerWidth);
-        const h = 66;
-        const swagW = w <= 640 ? 96 : 124;
+        const h = 68;
+        const swagW = w <= 640 ? 118 : 162;
         const swagCount = Math.ceil(w / swagW) + 1;
         const colors = ['yellow', 'red', 'blue', 'green', 'purple'];
-        const cordLens = [1.5, 7.5, 2.0, 8.5, 1.5];
-        const tilts = [-9, 6, 0, -7, 9];
-        let pineD = `M -8 5`;
-        let snowD = `M -8 3.6`;
-        let ribbonD = `M -8 7`;
+        const cordLens = [1.5, 5.5, 5.5, 1.5];
+        const tilts = [-8, 5, -5, 8];
+        let pineD = '';
+        let snowD = '';
+        let subWireD = '';
         let pendantsSvg = '';
         let bulbsSvg = '';
         let bowsSvg = '';
@@ -11442,90 +11501,126 @@
           const x0 = s * swagW;
           const x2 = (s + 1) * swagW;
           const midX = (x0 + x2) * 0.5;
-          const ctrlY = (s % 2 === 0) ? 28 : 36;
-          const ribbonCtrlY = (s % 2 === 0) ? 35 : 25;
+          const ctrlY = (s % 2 === 0) ? 27 : 33;
+          const subCtrlY = (s % 2 === 0) ? 43 : 48;
 
           if (s === 0) {
-            pineD = `M ${x0.toFixed(1)} 5`;
-            snowD = `M ${x0.toFixed(1)} 3.5`;
-            ribbonD = `M ${x0.toFixed(1)} 6.5`;
+            pineD = `M ${x0.toFixed(1)} 4.5`;
+            snowD = `M ${x0.toFixed(1)} 3.0`;
+            subWireD = `M ${x0.toFixed(1)} 7.0`;
           }
-          pineD += ` Q ${midX.toFixed(1)} ${ctrlY} ${x2.toFixed(1)} 5`;
-          snowD += ` Q ${midX.toFixed(1)} ${(ctrlY - 2).toFixed(1)} ${x2.toFixed(1)} 3.5`;
-          ribbonD += ` Q ${midX.toFixed(1)} ${ribbonCtrlY} ${x2.toFixed(1)} 6.5`;
+          pineD += ` Q ${midX.toFixed(1)} ${ctrlY} ${x2.toFixed(1)} 4.5`;
+          snowD += ` Q ${midX.toFixed(1)} ${(ctrlY - 1.8).toFixed(1)} ${x2.toFixed(1)} 3.0`;
+          subWireD += ` Q ${midX.toFixed(1)} ${subCtrlY} ${x2.toFixed(1)} 7.0`;
 
-          // 每段弧线上错落悬挂 5 颗不同造型的五色彩灯（长短垂线交替 + 微倾角）
-          const ts = [0.14, 0.32, 0.50, 0.68, 0.86];
+          // 主花环上错落悬挂 4 盏主造型玻璃彩灯
+          const ts = [0.17, 0.39, 0.61, 0.83];
           for (let k = 0; k < ts.length; k++) {
             const t = ts[k];
             const mt = 1 - t;
             const bx = mt * mt * x0 + 2 * mt * t * midX + t * t * x2;
-            const by = mt * mt * 5 + 2 * mt * t * ctrlY + t * t * 5;
-            if (bx < -10 || bx > w + 10) continue;
+            const by = mt * mt * 4.5 + 2 * mt * t * ctrlY + t * t * 4.5;
+            if (bx < -12 || bx > w + 12) continue;
             const col = colors[bulbIdx % colors.length];
-            const shapeIdx = bulbIdx % 6;
+            const shapeIdx = (s + k) % 4;
             const cord = cordLens[k];
-            const tilt = shapeIdx === 3 ? 0 : tilts[k];
-            const ly = by + cord + 6.4;
-            const dur = (1.7 + (bulbIdx % 5) * 0.24).toFixed(2);
-            const delay = ((bulbIdx % 7) * 0.23).toFixed(2);
+            const tilt = tilts[k];
+            const ly = by + cord + 6.2;
+            const dur = (1.9 + (bulbIdx % 5) * 0.25).toFixed(2);
+            const delay = ((bulbIdx % 7) * 0.26).toFixed(2);
             bulbIdx += 1;
-            bulbsSvg += `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${(by + cord).toFixed(1)}" stroke="rgba(255,255,255,.84)" stroke-width="1.2"/>` +
-              `<rect x="${(bx - 2).toFixed(1)}" y="${(by + cord - 1.2).toFixed(1)}" width="4" height="2.8" rx="0.6" fill="#ffffff"/>` +
+            bulbsSvg += `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${(by + cord).toFixed(1)}" stroke="rgba(255,255,255,.78)" stroke-width="1.15"/>` +
+              `<rect x="${(bx - 2).toFixed(1)}" y="${(by + cord - 1.0).toFixed(1)}" width="4" height="2.6" rx="0.6" fill="#ffffff"/>` +
               `<g transform="translate(${bx.toFixed(1)}, ${ly.toFixed(1)}) rotate(${tilt})">` +
               `<g class="xmas-bulb xmas-bulb-${col}" style="--tw-dur:${dur}s;--tw-delay:${delay}s">${buildNoveltyBulbSvg(shapeIdx)}</g>` +
               `</g>`;
           }
 
-          // 每个弧段交界处：蝴蝶结 + 垂坠像素小星星 / 圣诞彩球挂饰
+          // 下层纤细副灯线上点缀 2 颗小巧星珠微光，营造双层景深
+          const subTs = [0.30, 0.70];
+          for (let sk = 0; sk < subTs.length; sk++) {
+            const st = subTs[sk];
+            const smt = 1 - st;
+            const sbx = smt * smt * x0 + 2 * smt * st * midX + st * st * x2;
+            const sby = smt * smt * 7.0 + 2 * smt * st * subCtrlY + st * st * 7.0;
+            if (sbx < -10 || sbx > w + 10) continue;
+            const scol = colors[(bulbIdx + 2) % colors.length];
+            const sdur = (2.1 + ((s + sk) % 4) * 0.28).toFixed(2);
+            const sdelay = (((s * 2 + sk) % 6) * 0.31).toFixed(2);
+            bulbIdx += 1;
+            bulbsSvg += `<g transform="translate(${sbx.toFixed(1)}, ${sby.toFixed(1)})">` +
+              `<g class="xmas-bulb xmas-bulb-${scol}" style="--tw-dur:${sdur}s;--tw-delay:${sdelay}s">` +
+              `<circle cx="0" cy="0" r="5.2" opacity=".18"/>` +
+              `<circle cx="0" cy="0" r="2.3"/>` +
+              `<circle cx="-0.5" cy="-0.5" r="0.9" fill="rgba(255,255,255,.90)"/>` +
+              `</g></g>`;
+          }
+
+          // 每个宽弧节点：冬青松叶红金像素蝴蝶结 + 三款精致像素圣诞挂饰（金铃铛 / 红白金彩球 / 伯利恒大雪星）
           if (s > 0 && x0 <= w + 16) {
             const jx = Math.round(x0);
-            const swayDur = (3.1 + (s % 3) * 0.45).toFixed(2);
+            const swayDur = (3.3 + (s % 3) * 0.45).toFixed(2);
             const swayDelay = ((s % 5) * 0.35).toFixed(2);
-            if (s % 2 === 1) {
-              // 垂坠像素金星挂饰
-              const dropY = 26;
+            const pKind = s % 3;
+            if (pKind === 1) {
+              // 像素金色圣诞小铃铛
+              const dropY = 25;
               pendantsSvg += `<g class="xmas-pendant" style="--sway-dur:${swayDur}s;--sway-delay:${swayDelay}s" shape-rendering="crispEdges">` +
-                `<rect x="${jx}" y="9" width="1" height="${dropY - 9}" fill="rgba(255,255,255,.82)"/>` +
-                `<g fill="#ffe042" filter="drop-shadow(0 0 5px rgba(255,224,66,.92))">` +
-                `<rect x="${jx - 1}" y="${dropY}" width="3" height="9"/>` +
-                `<rect x="${jx - 4}" y="${dropY + 3}" width="9" height="3"/>` +
-                `<rect x="${jx - 2}" y="${dropY + 2}" width="5" height="5"/>` +
+                `<rect x="${jx}" y="10" width="1" height="${dropY - 10}" fill="rgba(255,255,255,.78)"/>` +
+                `<g filter="drop-shadow(0 0 5px rgba(255,224,66,.72))">` +
+                `<rect x="${jx - 1}" y="${dropY}" width="3" height="2" fill="#ff384e"/>` +
+                `<rect x="${jx - 3}" y="${dropY + 2}" width="7" height="5" fill="#ffe24a"/>` +
+                `<rect x="${jx - 5}" y="${dropY + 7}" width="11" height="2" fill="#ffe24a"/>` +
+                `<rect x="${jx - 3}" y="${dropY + 6}" width="7" height="1" fill="#fff8c4"/>` +
+                `<rect x="${jx - 1}" y="${dropY + 9}" width="3" height="2" fill="#ffbe2e"/>` +
+                `</g></g>`;
+            } else if (pKind === 2) {
+              // 像素红白金圣诞彩球
+              const dropY = 24;
+              pendantsSvg += `<g class="xmas-pendant" style="--sway-dur:${swayDur}s;--sway-delay:${swayDelay}s" shape-rendering="crispEdges">` +
+                `<rect x="${jx}" y="10" width="1" height="${dropY - 10}" fill="rgba(255,255,255,.78)"/>` +
+                `<g filter="drop-shadow(0 0 5px rgba(255,56,78,.62))">` +
+                `<rect x="${jx - 1}" y="${dropY}" width="3" height="2" fill="#ffe24a"/>` +
+                `<rect x="${jx - 3}" y="${dropY + 2}" width="7" height="9" fill="#ff2e44"/>` +
+                `<rect x="${jx - 5}" y="${dropY + 4}" width="11" height="5" fill="#ff2e44"/>` +
+                `<rect x="${jx - 5}" y="${dropY + 6}" width="11" height="1.5" fill="#ffffff"/>` +
+                `<rect x="${jx - 2}" y="${dropY + 3}" width="2" height="2" fill="#ffa3ae"/>` +
                 `</g></g>`;
             } else {
-              // 垂坠红白金像素彩球挂饰
-              const dropY = 23;
+              // 像素发光伯利恒星
+              const dropY = 25;
               pendantsSvg += `<g class="xmas-pendant" style="--sway-dur:${swayDur}s;--sway-delay:${swayDelay}s" shape-rendering="crispEdges">` +
-                `<rect x="${jx}" y="9" width="1" height="${dropY - 9}" fill="rgba(255,255,255,.82)"/>` +
-                `<rect x="${jx - 1}" y="${dropY}" width="3" height="2" fill="#ffe042"/>` +
-                `<rect x="${jx - 3}" y="${dropY + 2}" width="7" height="7" fill="#ff2e44"/>` +
-                `<rect x="${jx - 4}" y="${dropY + 4}" width="9" height="3" fill="#ff2e44"/>` +
-                `<rect x="${jx - 4}" y="${dropY + 5}" width="9" height="1.5" fill="#ffffff"/>` +
-                `<rect x="${jx - 2}" y="${dropY + 3}" width="2" height="1.5" fill="#ff9aa6"/>` +
-                `</g>`;
+                `<rect x="${jx}" y="10" width="1" height="${dropY - 10}" fill="rgba(255,255,255,.78)"/>` +
+                `<g fill="#ffe24a" filter="drop-shadow(0 0 6px rgba(255,226,74,.92))">` +
+                `<rect x="${jx - 1}" y="${dropY}" width="3" height="13"/>` +
+                `<rect x="${jx - 5}" y="${dropY + 5}" width="11" height="3"/>` +
+                `<rect x="${jx - 3}" y="${dropY + 4}" width="7" height="5"/>` +
+                `<rect x="${jx - 1}" y="${dropY + 5}" width="3" height="3" fill="#ffffff"/>` +
+                `</g></g>`;
             }
 
-            // 像素圣诞红金蝴蝶结
-            bowsSvg += `<g shape-rendering="crispEdges" filter="drop-shadow(0 2px 2px rgba(0,0,0,.48))">` +
+            // 冬青叶 + 圣诞红金像素蝴蝶结扣
+            bowsSvg += `<g shape-rendering="crispEdges" filter="drop-shadow(0 2px 3px rgba(0,0,0,.52))">` +
+              `<rect x="${jx - 11}" y="3" width="4" height="3" fill="#1ea857"/>` +
+              `<rect x="${jx + 8}" y="3" width="4" height="3" fill="#1ea857"/>` +
               `<rect x="${jx - 7}" y="2" width="5" height="5" fill="#e1263c"/>` +
-              `<rect x="${jx - 6}" y="3" width="2" height="2" fill="#ff6b7d"/>` +
+              `<rect x="${jx - 6}" y="3" width="2" height="2" fill="#ff7384"/>` +
               `<rect x="${jx + 3}" y="2" width="5" height="5" fill="#e1263c"/>` +
-              `<rect x="${jx + 5}" y="3" width="2" height="2" fill="#ff6b7d"/>` +
+              `<rect x="${jx + 5}" y="3" width="2" height="2" fill="#ff7384"/>` +
               `<rect x="${jx - 4}" y="7" width="3" height="5" fill="#c91c30"/>` +
               `<rect x="${jx + 2}" y="7" width="3" height="5" fill="#c91c30"/>` +
-              `<rect x="${jx - 2}" y="3" width="5" height="4" fill="#ffe042"/>` +
-              `<rect x="${jx - 1}" y="1" width="3" height="1.5" fill="#ffffff"/>` +
+              `<rect x="${jx - 2}" y="3" width="5" height="4" fill="#ffe24a"/>` +
+              `<rect x="${jx - 2}" y="1" width="5" height="1.5" fill="#ffffff"/>` +
               `</g>`;
           }
         }
 
-        lightsHost.innerHTML = `<svg class="xmas-lights-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">` +
+        lightsHost.innerHTML = `<svg class="xmas-lights-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMinYMin meet">` +
+          `<path class="xmas-subwire" d="${subWireD}"/>` +
           `${pendantsSvg}` +
           `<path class="xmas-garland-pine" d="${pineD}"/>` +
-          `<path class="xmas-garland-needles" d="${pineD}"/>` +
-          `<path class="xmas-garland-ribbon" d="${ribbonD}"/>` +
+          `<path class="xmas-garland-emerald" d="${pineD}"/>` +
           `<path class="xmas-wire" d="${snowD}"/>` +
-          `<path class="xmas-wire-tufts" d="${snowD}"/>` +
           `${bulbsSvg}` +
           `${bowsSvg}` +
           `</svg>`;
