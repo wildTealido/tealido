@@ -12000,10 +12000,8 @@
       let fwRaf = null;
       let fwLastTs = 0;
       let paletteCursor = (Math.random() * FW_PALETTES.length) | 0;
-      let cachedCrackerBufs = null;
-      let cachedCrackerSr = 0;
-      let cachedCrackerBus = null;
-      let cachedCrackerBusCtx = null;
+      let cachedExplosionBufs = null;
+      let cachedExplosionSr = 0;
       let blastCursor = 0;
 
       // 连续放烟花计时：每连续放满 5 秒，小猫与幻末同时抗议「吵死了!!!>_<」
@@ -12038,177 +12036,93 @@
       syncFwSize();
       window.addEventListener('resize', syncFwSize, { passive: true });
 
-      // 对标 B 站「真·鞭炮声」(BV1eEcbzoEnm) 实测声学指纹：
-      // 1) 户外小区楼宇间双声道 Velvet-Noise 脉冲响应（+1.9ms 地面反射 + 6.8/12.4/19.5/28.5/38.2ms 楼墙拍击反射 + 150ms 户外空气高频吸收扩散），交由浏览器原生 C++ FFT ConvolverNode 零开销卷积
-      const getCrackerAudioBus = (audioCtx) => {
-        if (cachedCrackerBus && cachedCrackerBusCtx === audioCtx) {
-          return cachedCrackerBus;
-        }
+      // 双声道单声敞亮火药爆炸采样（「啪砰！」：去掉低频闷堵感，突出 380~5400Hz 真实火药爆破力，仅单声炸响、不刺耳无齿轮/铁板音色）
+      const getSingleExplosionBuf = (audioCtx) => {
         const sr = audioCtx.sampleRate;
-        const irDur = 0.155;
-        const irLen = Math.floor(sr * irDur);
-        const irBuf = audioCtx.createBuffer(2, irLen, sr);
-        const earlySets = [
-          [[0.0019, 0.62], [0.0068, -0.48], [0.0124, 0.44], [0.0195, -0.36], [0.0285, 0.29], [0.0382, -0.24]],
-          [[0.0022, 0.60], [0.0076, -0.46], [0.0138, 0.43], [0.0182, -0.37], [0.0264, 0.30], [0.0365, -0.25]]
-        ];
-        const grid = Math.max(2, Math.floor(sr * 0.00055));
-
-        for (let c = 0; c < 2; c++) {
-          const rawIr = new Float32Array(irLen);
-          for (let e = 0; e < earlySets[c].length; e++) {
-            const idx = (earlySets[c][e][0] * sr) | 0;
-            if (idx < irLen) rawIr[idx] += earlySets[c][e][1];
-          }
-          for (let base = Math.floor(0.0024 * sr); base < irLen - grid; base += grid) {
-            const idx = base + ((Math.random() * grid) | 0);
-            const t = idx / sr;
-            const sign = Math.random() < 0.5 ? -1 : 1;
-            const env = 0.32 * Math.exp(-t * 25.5) + 0.10 * Math.exp(-t * 14.2);
-            rawIr[idx] += sign * env * (0.62 + Math.random() * 0.68);
-          }
-          const ch = irBuf.getChannelData(c);
-          let lp1 = 0;
-          let lp2 = 0;
-          for (let i = 0; i < irLen; i++) {
-            const t = i / sr;
-            const fc = 3600 * Math.exp(-t * 21) + 360;
-            const a = Math.min(0.76, (2 * Math.PI * fc) / sr);
-            lp1 += a * (rawIr[i] - lp1);
-            lp2 += a * (lp1 - lp2);
-            ch[i] = lp2 * 2.15;
-          }
-        }
-
-        const input = audioCtx.createGain();
-        const dryGain = audioCtx.createGain();
-        dryGain.gain.value = 0.95;
-
-        const convolver = audioCtx.createConvolver();
-        convolver.normalize = false;
-        convolver.buffer = irBuf;
-        const wetGain = audioCtx.createGain();
-        wetGain.gain.value = 0.88;
-
-        // 对齐 BV1eEcbzoEnm 频谱：去掉 <75Hz 浑浊超低频与 >5200Hz 刺耳毛刺，突出 140~650Hz 饱满炮响与 ~3.2kHz 纸皮脆裂
-        const hp = audioCtx.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.value = 78;
-        hp.Q.value = 0.55;
-
-        const lp = audioCtx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.value = 5200;
-        lp.Q.value = 0.55;
-
-        // 柔和软限幅保护，高响度且绝不产生刺耳方波白噪
-        const softClip = audioCtx.createWaveShaper();
-        const n = 512;
-        const curve = new Float32Array(n);
-        const normT = Math.tanh(1.55);
-        for (let i = 0; i < n; i++) {
-          const x = (i * 2) / (n - 1) - 1;
-          curve[i] = (Math.tanh(x * 1.55) / normT) * 0.96;
-        }
-        softClip.curve = curve;
-
-        input.connect(dryGain);
-        input.connect(convolver);
-        convolver.connect(wetGain);
-        dryGain.connect(hp);
-        wetGain.connect(hp);
-        hp.connect(lp);
-        lp.connect(softClip);
-        softClip.connect(audioCtx.destination);
-
-        cachedCrackerBusCtx = audioCtx;
-        cachedCrackerBus = input;
-        return input;
-      };
-
-      // 2) 预合成 8 组双声道「大地红挂鞭」干声脉冲序列（零正弦波振荡器，纯 Friedlander N-波超压脉冲 + 3.2ms 红纸筒炸裂瞬态，14~19 响错落簇发）
-      const getFirecrackerDryBuf = (audioCtx) => {
-        const sr = audioCtx.sampleRate;
-        if (!cachedCrackerBufs || cachedCrackerSr !== sr) {
-          cachedCrackerSr = sr;
-          cachedCrackerBufs = [];
+        if (!cachedExplosionBufs || cachedExplosionSr !== sr) {
+          cachedExplosionSr = sr;
+          cachedExplosionBufs = [];
           const dur = 0.30;
           const len = Math.floor(sr * dur);
-          const aSub = (2 * Math.PI * 100) / sr;
-          const aLo = (2 * Math.PI * 560) / sr;
-          const aHi = Math.min(0.88, (2 * Math.PI * 4300) / sr);
+          const normK = Math.tanh(1.45);
 
-          for (let v = 0; v < 8; v++) {
+          for (let v = 0; v < 6; v++) {
+            const scale = 0.90 + (v % 5) * 0.05;
             const buf = audioCtx.createBuffer(2, len, sr);
             const chL = buf.getChannelData(0);
             const chR = buf.getChannelData(1);
 
-            const pops = [{
-              t: 0.001,
-              amp: 1.12,
-              tPos: 0.00095,
-              pan: (Math.random() - 0.5) * 0.28
-            }];
-            const count = 13 + (v % 6);
-            let curT = 0.008 + Math.random() * 0.008;
-            for (let k = 0; k < count; k++) {
-              const r = Math.random();
-              const step = r < 0.44
-                ? (0.004 + Math.random() * 0.007)
-                : (r < 0.83 ? (0.011 + Math.random() * 0.015) : (0.024 + Math.random() * 0.020));
-              const isBig = (k % 4 === 2);
-              const decayEnv = Math.max(0.34, 1 - (curT / 0.27) * 0.52);
-              pops.push({
-                t: curT,
-                amp: (isBig ? (0.86 + Math.random() * 0.22) : (0.38 + Math.random() * 0.46)) * decayEnv,
-                tPos: isBig ? (0.00080 + Math.random() * 0.00035) : (0.00044 + Math.random() * 0.00035),
-                pan: (Math.random() - 0.5) * 0.90
-              });
-              curT += step;
-              if (curT > 0.26) break;
+            // 45% 中心共享火药爆心 + 55% 左右独立立体声空气湍流
+            const sharedWhite = new Float32Array(len);
+            for (let i = 0; i < len; i++) sharedWhite[i] = Math.random() * 2 - 1;
+
+            for (let c = 0; c < 2; c++) {
+              const ch = c === 0 ? chL : chR;
+              const chScale = scale * (c === 0 ? 0.985 : 1.015);
+              const aSub = (2 * Math.PI * 115) / sr;
+              const aLow = (2 * Math.PI * (380 / chScale)) / sr;
+              const aMid = (2 * Math.PI * (1950 / chScale)) / sr;
+              const aHi = Math.min(0.88, (2 * Math.PI * 5400) / sr);
+              const aTur = (2 * Math.PI * 45) / sr;
+
+              let bSub = 0;
+              let bLow = 0;
+              let bMid = 0;
+              let bHi = 0;
+              let bTur = 0;
+              let outLp = 0;
+
+              for (let i = 0; i < len; i++) {
+                const t = i / sr;
+                const w = sharedWhite[i] * 0.45 + (Math.random() * 2 - 1) * 0.55;
+
+                bSub += aSub * (w - bSub);
+                bLow += aLow * (w - bLow);
+                bMid += aMid * (w - bMid);
+                bHi += aHi * (w - bHi);
+                bTur += aTur * (Math.abs(w) - bTur);
+
+                // 紧实胸腔低频冲击 (115~380Hz，切掉 <115Hz 闷堵超低频) + 敞亮火药主体 (380~1950Hz) + 干脆炸裂前沿 (1950~5400Hz)
+                const lowPunch = bLow - bSub;
+                const midBang = bMid - bLow;
+                const hiCrack = bHi - bMid;
+
+                const atk = Math.min(1, t / 0.0004);
+                const turb = 0.78 + 0.55 * Math.min(1.4, bTur * 2.0);
+
+                const eLow = atk * Math.exp(-t * (12.5 / chScale));
+                const eMid = atk * Math.exp(-t * (14.5 / chScale));
+                const eCrack = atk * Math.exp(-t * (24.0 / chScale));
+
+                const raw =
+                  lowPunch * 3.2 * eLow +
+                  midBang * 5.2 * eMid * turb +
+                  hiCrack * 3.6 * eCrack;
+
+                // 开放户外空气高频自然滚降（5800Hz -> 1650Hz，保持敞亮利落不沉闷）
+                const fcAir = (4200 / chScale) * Math.exp(-t * 7.0) + 1650;
+                const aAir = Math.min(0.82, (2 * Math.PI * fcAir) / sr);
+                outLp += aAir * (raw - outLp);
+                ch[i] = outLp;
+              }
             }
 
-            let bSub = 0;
-            let bLo = 0;
-            let bHi = 0;
             let peak = 0;
-
             for (let i = 0; i < len; i++) {
-              const t = i / sr;
-              const w = Math.random() * 2 - 1;
-              bSub += aSub * (w - bSub);
-              bLo += aLo * (w - bLo);
-              bHi += aHi * (w - bHi);
-              const blastNoise = (bLo - bSub * 0.8) * 2.15 + (bHi - bLo) * 1.35;
-
-              let sL = 0;
-              let sR = 0;
-              for (let p = 0; p < pops.length; p++) {
-                const pop = pops[p];
-                const dt = t - pop.t;
-                if (dt < 0 || dt > 0.016) continue;
-                const tau = dt / pop.tPos;
-                const nWave = tau < 5.5 ? (1 - tau) * Math.exp(-tau * 0.85) : 0;
-                const tearEnv = Math.min(1, dt / 0.00025) * Math.exp(-dt * 330);
-                const sig = pop.amp * (nWave * 1.48 + blastNoise * tearEnv * 1.25);
-                sL += sig * Math.sqrt(0.5 * (1 - pop.pan));
-                sR += sig * Math.sqrt(0.5 * (1 + pop.pan));
-              }
-              chL[i] = sL;
-              chR[i] = sR;
-              const m = Math.max(Math.abs(sL), Math.abs(sR));
+              const m = Math.max(Math.abs(chL[i]), Math.abs(chR[i]));
               if (m > peak) peak = m;
             }
-
-            const invPeak = 0.92 / (peak || 1);
+            const invPeak = 1 / (peak || 1);
             for (let i = 0; i < len; i++) {
-              chL[i] *= invPeak;
-              chR[i] *= invPeak;
+              const t = i / sr;
+              const fade = t > 0.22 ? Math.max(0, 1 - (t - 0.22) / 0.08) : 1;
+              chL[i] = (Math.tanh(chL[i] * invPeak * 1.45) / normK) * fade * 0.96;
+              chR[i] = (Math.tanh(chR[i] * invPeak * 1.45) / normK) * fade * 0.96;
             }
-            cachedCrackerBufs.push(buf);
+            cachedExplosionBufs.push(buf);
           }
         }
-        const picked = cachedCrackerBufs[blastCursor % cachedCrackerBufs.length];
+        const picked = cachedExplosionBufs[blastCursor % cachedExplosionBufs.length];
         blastCursor += 1;
         return picked;
       };
@@ -12216,14 +12130,13 @@
       const playFireworkExplosionSound = (vol = 1.0) => {
         unlockSharedAudio();
         withAudio((audioCtx) => {
-          const bus = getCrackerAudioBus(audioCtx);
           const src = audioCtx.createBufferSource();
-          src.buffer = getFirecrackerDryBuf(audioCtx);
+          src.buffer = getSingleExplosionBuf(audioCtx);
           src.playbackRate.value = 0.94 + Math.random() * 0.14;
           const gain = audioCtx.createGain();
-          gain.gain.value = 0.96 * vol;
+          gain.gain.value = 1.0 * vol;
           src.connect(gain);
-          gain.connect(bus);
+          gain.connect(audioCtx.destination);
           src.start(audioCtx.currentTime + 0.001);
         });
       };
