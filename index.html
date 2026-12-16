@@ -102,8 +102,7 @@
         -1px  3px 0 var(--purple-edge),
          0    3.5px 0 var(--purple-edge),
          1.5px 3.5px 0 var(--purple-edge),
-         3px  3.5px 0 var(--purple-edge),
-         2px  2px 2px rgba(209, 0, 255, .55);
+         3px  3.5px 0 var(--purple-edge);
       --stroke-headline:
         -1.5px -1.5px 0 #000,
          1.5px -1.5px 0 #000,
@@ -137,8 +136,7 @@
          0      5.5px 0 var(--purple-edge),
          2px    5.5px 0 var(--purple-edge),
          4px    5.5px 0 var(--purple-edge),
-         5.5px  5.5px 0 var(--purple-edge),
-         3px    3px   3px rgba(209, 0, 255, .55);
+         5.5px  5.5px 0 var(--purple-edge);
       --stroke-compact:
         -1px -1px 0 #000,
          1px -1px 0 #000,
@@ -178,20 +176,24 @@
       position: fixed;
       inset: 0;
       z-index: -2;
-      background:
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, .18) 1px, transparent 1px),
         radial-gradient(circle at 12% 16%, rgba(225, 38, 60, .26) 0, transparent 36%),
         radial-gradient(circle at 58% 48%, rgba(144, 38, 198, .28) 0, transparent 50%),
         radial-gradient(circle at 98% 92%, rgba(28, 152, 82, .08) 0, transparent 22%),
         linear-gradient(125deg, #430d20 0%, #240e38 42%, #1d0c32 86%, #162222 100%);
+      background-size: 46px 46px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
     }
-    body::after { content: ""; position: fixed; inset: 0; z-index: -1; opacity: .18; pointer-events: none; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 46px 46px; }
+    body::after { display: none; }
     .lamp-ambient {
       position: fixed;
       inset: 0;
       z-index: -1;
       pointer-events: none;
       opacity: 0;
-      transition: opacity .65s ease;
+      visibility: hidden;
+      transition: opacity .65s ease, visibility .65s ease;
       background-image:
         radial-gradient(#ffe878 1.25px, transparent 1.25px),
         radial-gradient(circle at 50% 88%, rgba(255, 218, 72, .24) 0%, rgba(255, 196, 48, .10) 34%, transparent 70%),
@@ -219,33 +221,30 @@
       0%, 100% { opacity: .14; transform: scale(.85); }
       50% { opacity: .88; transform: scale(1.18); }
     }
-    body[data-lamp-level="1"] .lamp-ambient { opacity: .18; }
-    body[data-lamp-level="2"] .lamp-ambient { opacity: .38; }
-    body[data-lamp-level="3"] .lamp-ambient { opacity: .64; }
-    body[data-lamp-level="4"] .lamp-ambient { opacity: .96; }
+    body[data-lamp-level="1"] .lamp-ambient { opacity: .18; visibility: visible; }
+    body[data-lamp-level="2"] .lamp-ambient { opacity: .38; visibility: visible; }
+    body[data-lamp-level="3"] .lamp-ambient { opacity: .64; visibility: visible; }
+    body[data-lamp-level="4"] .lamp-ambient { opacity: .96; visibility: visible; }
     .dark-cursor-glow {
       position: fixed;
-      inset: 0;
+      left: 0;
+      top: 0;
+      width: 440px;
+      height: 440px;
       z-index: -1;
       pointer-events: none;
       opacity: 0;
+      transform: translate3d(-999px, -999px, 0);
+      will-change: transform, opacity;
+      contain: layout style paint;
       transition: opacity .5s ease;
-      background: radial-gradient(circle 220px at var(--mx, -999px) var(--my, -999px), rgba(209, 0, 255, .11) 0%, rgba(141, 76, 255, .045) 48%, transparent 100%);
-    }
-    .dark-cursor-glow::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: radial-gradient(rgba(255, 255, 255, .34) 1px, transparent 1px);
-      background-size: 46px 46px;
-      -webkit-mask-image: radial-gradient(circle 185px at var(--mx, -999px) var(--my, -999px), #000 0%, transparent 100%);
-      mask-image: radial-gradient(circle 185px at var(--mx, -999px) var(--my, -999px), #000 0%, transparent 100%);
+      background: radial-gradient(circle 220px at 50% 50%, rgba(209, 0, 255, .13) 0%, rgba(141, 76, 255, .055) 48%, transparent 100%);
     }
     body.has-dark-pointer[data-lamp-level="0"] .dark-cursor-glow { opacity: 1; }
     body.has-dark-pointer[data-lamp-level="1"] .dark-cursor-glow { opacity: .42; }
     a { color: inherit; text-decoration: none; }
     .wrap { width: min(1080px, calc(100% - 40px)); margin: auto; }
-    header { position: sticky; top: 0; z-index: 5; background: rgba(8, 7, 12, .82); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(234, 195, 255, .2); }
+    header { position: sticky; top: 0; z-index: 5; background: rgba(14, 10, 22, .94); border-bottom: 1px solid rgba(234, 195, 255, .2); }
     nav { height: 70px; display: flex; align-items: center; justify-content: space-between; }
     .brand-group { position: relative; display: flex; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; font-size: 19px; font-weight: 900; letter-spacing: .04em; color: var(--white); }
@@ -587,13 +586,14 @@
       70% { transform: rotate(-3deg) translateX(-4px); }
       88% { transform: rotate(1.5deg) translateX(2px); }
     }
-    .portrait img { position: relative; z-index: 1; width: min(440px, 82vw); height: 500px; object-fit: contain; object-position: center bottom; transform-origin: center 54%; filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 0 rgba(255, 228, 102, 0)); transition: filter .65s ease, rotate .3s cubic-bezier(.22, 1.32, .36, 1); animation: float 5s ease-in-out infinite; user-select: none; -webkit-user-drag: none; touch-action: manipulation; }
+    .portrait-float { position: relative; z-index: 1; display: grid; place-items: center; transform-origin: center 54%; will-change: transform; animation: float 5s ease-in-out infinite; }
+    .portrait img { position: relative; z-index: 1; width: min(440px, 82vw); height: 500px; object-fit: contain; object-position: center bottom; transform-origin: center 54%; filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)); transition: rotate .3s cubic-bezier(.22, 1.32, .36, 1); user-select: none; -webkit-user-drag: none; touch-action: manipulation; }
     .portrait-stage.is-inverted img { rotate: 180deg; }
     body[data-lamp-level="1"] .portrait img { filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 6px rgba(255, 214, 72, .15)); }
     body[data-lamp-level="2"] .portrait img { filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 12px rgba(255, 224, 90, .28)); }
     body[data-lamp-level="3"] .portrait img { filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 19px rgba(255, 234, 114, .44)); }
     body[data-lamp-level="4"] .portrait img { filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 28px rgba(255, 244, 146, .66)); }
-    @keyframes float { 50% { transform: translateY(-10px) rotate(1deg); } }
+    @keyframes float { 50% { transform: translate3d(0, -10px, 0) rotate(1deg); } }
     .portrait-bubble {
       position: absolute;
       left: 6%;
@@ -896,9 +896,11 @@
       transform: translate(-50%, -50%) translateY(10px) scale(.86);
       pointer-events: none;
     }
+    .portrait-stage.is-brain-frozen .portrait-float {
+      animation: brainFreezeShiver .22s ease-in-out infinite;
+    }
     .portrait-stage.is-brain-frozen img {
       filter: drop-shadow(11px 13px 0 var(--black)) drop-shadow(0 0 18px rgba(125, 238, 255, .94)) drop-shadow(0 0 30px rgba(80, 195, 255, .58)) brightness(1.06);
-      animation: brainFreezeShiver .22s ease-in-out infinite;
     }
     @keyframes brainFreezeShiver {
       0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
@@ -1586,15 +1588,18 @@
       .dossier-progress-wrap, .dossier-list { padding-left: 14px; padding-right: 14px; }
       .dossier-foot { flex-direction: column; align-items: flex-end; padding: 10px 14px; }
     }
-    /* ========== 圣诞节专属主题（暖白雪底 + 全站白边 + 全年落雪 + 12/15–1/5 图鉴旁像素圣诞树 + 白色积雪灯线五色彩灯） ========== */
+    /* ========== 圣诞节专属主题（全站红紫微绿渐变 + 全站白边 + 全年落雪 + 12/1–1/15 图鉴旁像素圣诞树 + 像素风花环彩灯） ========== */
     .xmas-snow-canvas {
       display: block;
       position: fixed;
-      inset: 0;
+      left: 0;
+      right: 0;
+      top: 70px;
       width: 100%;
-      height: 100%;
+      height: calc(100% - 70px);
       z-index: 2;
       pointer-events: none;
+      image-rendering: pixelated;
     }
     .xmas-lights,
     .xmas-greeting,
@@ -1630,8 +1635,7 @@
         -1px  3px 0 #c400f5,
          0    3.5px 0 #c400f5,
          1.5px 3.5px 0 #c400f5,
-         3px  3.5px 0 #c400f5,
-         2px  2px 2px rgba(209, 0, 255, .55);
+         3px  3.5px 0 #c400f5;
       --stroke-headline-purple:
         -1.5px -1.5px 0 #000,
          1.5px -1.5px 0 #000,
@@ -1665,8 +1669,7 @@
          0      5.5px 0 #c400f5,
          2px    5.5px 0 #c400f5,
          4px    5.5px 0 #c400f5,
-         5.5px  5.5px 0 #c400f5,
-         3px    3px   3px rgba(209, 0, 255, .55);
+         5.5px  5.5px 0 #c400f5;
       --stroke-body:
         -1px -1px 0 #000,
          1px -1px 0 #000,
@@ -1691,8 +1694,7 @@
         -1px  3px 0 #c91c30,
          0    3.5px 0 #c91c30,
          1.5px 3.5px 0 #c91c30,
-         3px  3.5px 0 #c91c30,
-         2px  2px 2px rgba(225, 38, 60, .48);
+         3px  3.5px 0 #c91c30;
       --stroke-headline:
         -1.5px -1.5px 0 #000,
          1.5px -1.5px 0 #000,
@@ -1726,8 +1728,7 @@
          0      5.5px 0 #c91c30,
          2px    5.5px 0 #c91c30,
          4px    5.5px 0 #c91c30,
-         5.5px  5.5px 0 #c91c30,
-         3px    3px   3px rgba(225, 38, 60, .48);
+         5.5px  5.5px 0 #c91c30;
       --stroke-compact:
         -1px -1px 0 #000,
          1px -1px 0 #000,
@@ -1758,22 +1759,20 @@
       text-shadow: var(--stroke-body-purple);
     }
     body.is-christmas::before {
-      background:
+      background-image:
+        radial-gradient(rgba(255, 255, 255, .22) 1.1px, transparent 1.1px),
         radial-gradient(circle at 12% 16%, rgba(225, 38, 60, .26) 0, transparent 36%),
         radial-gradient(circle at 58% 48%, rgba(144, 38, 198, .28) 0, transparent 50%),
         radial-gradient(circle at 98% 92%, rgba(28, 152, 82, .08) 0, transparent 22%),
         linear-gradient(125deg, #430d20 0%, #240e38 42%, #1d0c32 86%, #162222 100%);
-    }
-    body.is-christmas::after {
-      opacity: .22;
-      background-image: radial-gradient(#ffffff 1.1px, transparent 1.1px);
+      background-size: 46px 46px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
     }
     body.is-christmas .dark-cursor-glow {
-      background: radial-gradient(circle 220px at var(--mx, -999px) var(--my, -999px), rgba(225, 38, 60, .12) 0%, rgba(180, 64, 255, .10) 48%, rgba(30, 168, 87, .04) 85%, transparent 100%);
+      background: radial-gradient(circle 220px at 50% 50%, rgba(225, 38, 60, .14) 0%, rgba(180, 64, 255, .11) 48%, rgba(30, 168, 87, .04) 85%, transparent 100%);
     }
     /* 除字体外整体元素统一加上一圈霜白描边，底色以红 → 紫为主、右侧点缀微弱圣诞绿 */
     body.is-christmas header {
-      background: linear-gradient(90deg, rgba(82, 17, 37, .88) 0%, rgba(44, 18, 66, .88) 48%, rgba(32, 13, 52, .88) 88%, rgba(20, 40, 34, .88) 100%);
+      background: linear-gradient(90deg, rgba(82, 17, 37, .94) 0%, rgba(44, 18, 66, .94) 48%, rgba(32, 13, 52, .94) 88%, rgba(20, 40, 34, .94) 100%);
       border-bottom: 2px solid rgba(255, 255, 255, .92);
       box-shadow: 0 2px 16px rgba(0, 0, 0, .34);
     }
@@ -1798,7 +1797,7 @@
       opacity: .56;
     }
     body.is-christmas .portrait img {
-      filter: drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff) drop-shadow(0 -2px 0 #ffffff) drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 0 rgba(255, 228, 102, 0));
+      filter: drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff) drop-shadow(0 -2px 0 #ffffff) drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72));
     }
     body.is-christmas[data-lamp-level="1"] .portrait img { filter: drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff) drop-shadow(0 -2px 0 #ffffff) drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 6px rgba(255, 214, 72, .15)); }
     body.is-christmas[data-lamp-level="2"] .portrait img { filter: drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff) drop-shadow(0 -2px 0 #ffffff) drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 12px rgba(255, 224, 90, .28)); }
@@ -1812,8 +1811,54 @@
       border: 2px solid #ffffff;
       box-shadow: 6px 6px 0 rgba(0, 0, 0, .52), 0 0 14px rgba(255, 255, 255, .10);
     }
+    body.is-christmas .card::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: -2px;
+      right: -2px;
+      height: 26px;
+      pointer-events: none;
+      image-rendering: pixelated;
+      background-repeat: repeat-x;
+      background-position: left top;
+      background-size: 360px 26px;
+      /* 默认款（#cornerCard 栖息地）：左侧厚积雪坡 + 中段浅雪凹谷 + 右侧积雪冬青红果簇 */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 13' shape-rendering='crispEdges'%3E%3Crect x='1' y='4' width='178' height='2' fill='%23ffffff'/%3E%3Crect x='3' y='2' width='56' height='2' fill='%23ffffff'/%3E%3Crect x='11' y='1' width='26' height='1' fill='%23ffffff'/%3E%3Crect x='59' y='3' width='20' height='1' fill='%23ffffff'/%3E%3Crect x='101' y='3' width='22' height='1' fill='%23ffffff'/%3E%3Crect x='123' y='2' width='53' height='2' fill='%23ffffff'/%3E%3Crect x='134' y='1' width='24' height='1' fill='%23ffffff'/%3E%3Crect x='8' y='6' width='16' height='2' fill='%23ffffff'/%3E%3Crect x='11' y='8' width='9' height='1' fill='%23d4ecff'/%3E%3Crect x='24' y='6' width='12' height='1' fill='%23d4ecff'/%3E%3Crect x='38' y='6' width='2' height='3' fill='%23ffffff'/%3E%3Crect x='38' y='9' width='1' height='2' fill='%23bfe6ff'/%3E%3Crect x='42' y='6' width='2' height='2' fill='%23d4ecff'/%3E%3Crect x='66' y='6' width='13' height='1' fill='%23d4ecff'/%3E%3Crect x='104' y='6' width='11' height='2' fill='%23ffffff'/%3E%3Crect x='106' y='8' width='7' height='1' fill='%23d4ecff'/%3E%3Crect x='128' y='6' width='18' height='1' fill='%23d4ecff'/%3E%3Crect x='164' y='6' width='10' height='2' fill='%23ffffff'/%3E%3Crect x='166' y='8' width='6' height='1' fill='%23d4ecff'/%3E%3Crect x='147' y='2' width='6' height='3' fill='%23136b37'/%3E%3Crect x='148' y='1' width='6' height='3' fill='%231ea857'/%3E%3Crect x='156' y='2' width='6' height='3' fill='%23188c48'/%3E%3Crect x='153' y='4' width='2' height='2' fill='%23e1263c'/%3E%3Crect x='155' y='4' width='2' height='2' fill='%23ff384e'/%3E%3Crect x='154' y='2' width='2' height='2' fill='%23ff4f64'/%3E%3Crect x='154' y='2' width='1' height='1' fill='%23ffffff'/%3E%3C/svg%3E");
+    }
+    body.is-christmas #nightCard.card::before {
+      /* 第二款（#nightCard 出没时间）：左侧松枝小松果 + 中部高耸起伏雪丘与冰凌 + 右侧垂滴雪檐 */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 13' shape-rendering='crispEdges'%3E%3Crect x='1' y='4' width='178' height='2' fill='%23ffffff'/%3E%3Crect x='4' y='3' width='28' height='1' fill='%23ffffff'/%3E%3Crect x='38' y='2' width='64' height='2' fill='%23ffffff'/%3E%3Crect x='54' y='1' width='34' height='1' fill='%23ffffff'/%3E%3Crect x='102' y='3' width='26' height='1' fill='%23ffffff'/%3E%3Crect x='136' y='2' width='36' height='2' fill='%23ffffff'/%3E%3Crect x='3' y='6' width='10' height='2' fill='%23ffffff'/%3E%3Crect x='5' y='8' width='6' height='1' fill='%23d4ecff'/%3E%3Crect x='17' y='2' width='6' height='2' fill='%23188c48'/%3E%3Crect x='23' y='3' width='5' height='2' fill='%231ea857'/%3E%3Crect x='20' y='3' width='4' height='3' fill='%238b5435'/%3E%3Crect x='21' y='4' width='2' height='2' fill='%236b3e26'/%3E%3Crect x='20' y='2' width='3' height='1' fill='%23ffffff'/%3E%3Crect x='44' y='6' width='20' height='2' fill='%23ffffff'/%3E%3Crect x='47' y='8' width='13' height='1' fill='%23d4ecff'/%3E%3Crect x='67' y='6' width='2' height='3' fill='%23ffffff'/%3E%3Crect x='67' y='9' width='1' height='3' fill='%23bfe6ff'/%3E%3Crect x='71' y='6' width='2' height='2' fill='%23ffffff'/%3E%3Crect x='71' y='8' width='1' height='2' fill='%23bfe6ff'/%3E%3Crect x='76' y='6' width='18' height='1' fill='%23d4ecff'/%3E%3Crect x='113' y='6' width='2' height='3' fill='%23ffffff'/%3E%3Crect x='113' y='9' width='1' height='2' fill='%23bfe6ff'/%3E%3Crect x='145' y='6' width='17' height='2' fill='%23ffffff'/%3E%3Crect x='148' y='8' width='11' height='1' fill='%23d4ecff'/%3E%3C/svg%3E");
+    }
+    body.is-christmas #dietCard.card::before {
+      /* 第三款（#dietCard 饮食习惯）：左段圆润雪枕 + 中左风吹薄雪缺口 + 右侧深厚雪堆与冰晶红果 */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 13' shape-rendering='crispEdges'%3E%3Crect x='1' y='4' width='66' height='2' fill='%23ffffff'/%3E%3Crect x='74' y='4' width='105' height='2' fill='%23ffffff'/%3E%3Crect x='4' y='2' width='44' height='2' fill='%23ffffff'/%3E%3Crect x='14' y='1' width='20' height='1' fill='%23ffffff'/%3E%3Crect x='48' y='3' width='14' height='1' fill='%23ffffff'/%3E%3Crect x='86' y='3' width='16' height='1' fill='%23ffffff'/%3E%3Crect x='102' y='2' width='74' height='2' fill='%23ffffff'/%3E%3Crect x='128' y='1' width='36' height='1' fill='%23ffffff'/%3E%3Crect x='13' y='6' width='16' height='2' fill='%23ffffff'/%3E%3Crect x='16' y='8' width='10' height='1' fill='%23d4ecff'/%3E%3Crect x='30' y='6' width='14' height='1' fill='%23d4ecff'/%3E%3Crect x='90' y='6' width='14' height='1' fill='%23d4ecff'/%3E%3Crect x='105' y='2' width='5' height='3' fill='%231ea857'/%3E%3Crect x='109' y='3' width='2' height='2' fill='%23e1263c'/%3E%3Crect x='111' y='4' width='2' height='2' fill='%23ff384e'/%3E%3Crect x='109' y='3' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='124' y='6' width='24' height='2' fill='%23ffffff'/%3E%3Crect x='129' y='8' width='14' height='1' fill='%23ffffff'/%3E%3Crect x='131' y='9' width='10' height='1' fill='%23d4ecff'/%3E%3Crect x='157' y='6' width='2' height='3' fill='%23ffffff'/%3E%3Crect x='157' y='9' width='1' height='2' fill='%23bfe6ff'/%3E%3Crect x='161' y='6' width='2' height='2' fill='%23d4ecff'/%3E%3C/svg%3E");
+    }
     body.is-christmas .card-number {
       color: #ff475c;
+    }
+    .xmas-snowman {
+      display: none;
+    }
+    .xmas-snowman svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .lamp-row {
+      display: flex;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    body.is-christmas .xmas-snowman {
+      display: block;
+      width: 76px;
+      height: 95px;
+      flex: 0 0 auto;
+      pointer-events: none;
+      filter: drop-shadow(4px 5px 0 rgba(0, 0, 0, .54));
     }
     body.is-christmas .lamp-panel {
       background: linear-gradient(135deg, #521125 0%, #2c1242 50%, #210f38 88%, #152b24 100%);
@@ -1848,6 +1893,12 @@
     body.is-christmas .dossier-item.is-unlocked {
       border-color: rgba(255, 255, 255, .92);
     }
+    .cat-santa-hat {
+      display: none;
+    }
+    body.is-christmas .cat-santa-hat {
+      display: inline;
+    }
     body.is-christmas .xmas-lights {
       display: block;
       position: fixed;
@@ -1858,77 +1909,34 @@
       z-index: 4;
       pointer-events: none;
       overflow: visible;
+      contain: layout style;
     }
-    .xmas-lights-svg {
+    .xmas-lights-layer {
+      position: absolute;
+      left: 0;
+      top: 0;
       display: block;
       width: 100%;
       height: 68px;
-      overflow: visible;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
     }
-    .xmas-garland-pine {
-      fill: none;
-      stroke: #11582e;
-      stroke-width: 5.4;
-      stroke-linecap: round;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .52));
-    }
-    .xmas-garland-emerald {
-      fill: none;
-      stroke: #1d944e;
-      stroke-width: 2.8;
-      stroke-linecap: round;
-    }
-    .xmas-subwire {
-      fill: none;
-      stroke: rgba(255, 255, 255, .44);
-      stroke-width: 1.05;
-      stroke-linecap: round;
-    }
-    .xmas-wire {
-      fill: none;
-      stroke: #ffffff;
-      stroke-width: 2.3;
-      stroke-linecap: round;
-      filter: drop-shadow(0 0 3.5px rgba(255, 255, 255, .88));
-    }
-    .xmas-pendant {
-      transform-box: fill-box;
-      transform-origin: top center;
-      animation: xmasPendantSway var(--sway-dur, 3.6s) ease-in-out var(--sway-delay, 0s) infinite;
-    }
-    @keyframes xmasPendantSway {
-      0%, 100% { transform: rotate(-3.2deg); }
-      50% { transform: rotate(3.2deg); }
-    }
-    .xmas-bulb {
-      transform-box: fill-box;
-      transform-origin: center;
-      fill: currentColor;
+    .xmas-lights-twinkle {
+      will-change: opacity;
       animation: xmasTwinkle var(--tw-dur, 2.4s) ease-in-out var(--tw-delay, 0s) infinite;
     }
-    .xmas-bulb-yellow {
-      color: #ffe24a;
-      filter: drop-shadow(0 0 5px rgba(255, 226, 74, .96)) drop-shadow(0 0 11px rgba(255, 204, 36, .62));
+    body.is-christmas.is-xmas-music-playing .xmas-lights-twinkle {
+      animation-duration: .88s !important;
     }
-    .xmas-bulb-green {
-      color: #34eb74;
-      filter: drop-shadow(0 0 5px rgba(52, 235, 116, .95)) drop-shadow(0 0 11px rgba(26, 198, 86, .60));
-    }
-    .xmas-bulb-red {
-      color: #ff384e;
-      filter: drop-shadow(0 0 5px rgba(255, 56, 78, .96)) drop-shadow(0 0 11px rgba(225, 38, 60, .64));
-    }
-    .xmas-bulb-purple {
-      color: #dc5eff;
-      filter: drop-shadow(0 0 5px rgba(220, 94, 255, .96)) drop-shadow(0 0 11px rgba(185, 46, 255, .64));
-    }
-    .xmas-bulb-blue {
-      color: #46beff;
-      filter: drop-shadow(0 0 5px rgba(70, 190, 255, .96)) drop-shadow(0 0 11px rgba(32, 148, 255, .64));
-    }
+    .xmas-bulb-yellow { fill: #ffe24a; }
+    .xmas-bulb-green { fill: #34eb74; }
+    .xmas-bulb-red { fill: #ff384e; }
+    .xmas-bulb-purple { fill: #dc5eff; }
+    .xmas-bulb-blue { fill: #46beff; }
     @keyframes xmasTwinkle {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: .56; transform: scale(.90); }
+      0%, 100% { opacity: 1; }
+      50% { opacity: .54; }
     }
     .hero-badge-row {
       display: flex;
@@ -2126,8 +2134,7 @@
           -1px    3.5px 0 #c91c30,
            0      4px 0 #c91c30,
            2px    4px 0 #c91c30,
-           4px    4px 0 #c91c30,
-           2px    2px 2px rgba(225, 38, 60, .48);
+           4px    4px 0 #c91c30;
       }
       body.is-christmas #heroTitle.headline {
         text-shadow:
@@ -2149,8 +2156,7 @@
           -1px    3.5px 0 #c400f5,
            0      4px 0 #c400f5,
            2px    4px 0 #c400f5,
-           4px    4px 0 #c400f5,
-           2px    2px 2px rgba(209, 0, 255, .55);
+           4px    4px 0 #c400f5;
       }
       body.is-christmas main {
         padding-top: 44px;
@@ -2158,8 +2164,17 @@
       body.is-christmas .xmas-lights { top: 70px; height: 50px; }
       body.is-christmas .xmas-greeting { font-size: 13px; padding: 2px 10px; }
     }
+    .winter-fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 55;
+      pointer-events: none;
+      image-rendering: pixelated;
+    }
     @media print {
-      .xmas-snow-canvas, .xmas-lights, .xmas-tree-stage, .xmas-gift-btn { display: none !important; }
+      .xmas-snow-canvas, .xmas-lights, .xmas-tree-stage, .xmas-gift-btn, .xmas-snowman, .winter-fireworks-canvas { display: none !important; }
     }
   </style>
 </head>
@@ -2210,6 +2225,18 @@
             <g class="cat-eye"><ellipse cx="29.8" cy="31.8" rx="1.8" ry="3.7" fill="#111" transform="rotate(-7 29.8 31.8)" /></g>
             <g class="cat-eye"><ellipse cx="39.8" cy="31" rx="1.8" ry="3.7" fill="#111" transform="rotate(-5 39.8 31)" /></g>
           </g>
+          <!-- 圣诞模式限定：戴在猫咪左耳上的挺立小圣诞帽（不遮挡头顶与右耳，不塌垂） -->
+          <g class="cat-santa-hat">
+            <g fill="#fff" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 16.8 20.4 Q 16.2 12.6 14.2 6.0 Q 22.8 8.2 26.4 17.4 Z" />
+              <path d="M 15.6 22.4 Q 15.0 20.2 17.4 19.2 Q 21.8 17.4 26.2 16.6 Q 28.2 16.3 28.2 18.4 Q 28.2 20.4 26.0 20.9 Q 21.8 21.9 17.8 23.5 Q 16.1 24.1 15.6 22.4 Z" />
+              <circle cx="13.8" cy="5.6" r="2.5" />
+            </g>
+            <path d="M 16.8 20.4 Q 16.2 12.6 14.2 6.0 Q 22.8 8.2 26.4 17.4 Z" fill="#e1263c" stroke="#111" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 23.8 16.4 Q 21.2 10.4 16.8 7.8 Q 19.8 11.4 21.6 16.9 Z" fill="#ff6b7d" />
+            <path d="M 15.6 22.4 Q 15.0 20.2 17.4 19.2 Q 21.8 17.4 26.2 16.6 Q 28.2 16.3 28.2 18.4 Q 28.2 20.4 26.0 20.9 Q 21.8 21.9 17.8 23.5 Q 16.1 24.1 15.6 22.4 Z" fill="#ffffff" stroke="#111" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="13.8" cy="5.6" r="2.5" fill="#ffffff" stroke="#111" stroke-width="1.9" />
+          </g>
         </svg>
       </button></div>
       <a class="brand" id="brandLink" href="#top" aria-label="回到顶部">Tealido幻末</a>
@@ -2217,6 +2244,7 @@
     <div class="links"><a href="#profile">幻末图鉴</a><a href="#habits">生活习性</a></div>
   </nav></div></header>
   <canvas id="xmasSnowCanvas" class="xmas-snow-canvas" aria-hidden="true"></canvas>
+  <canvas id="winterFireworksCanvas" class="winter-fireworks-canvas" aria-hidden="true"></canvas>
   <div id="xmasLights" class="xmas-lights" aria-hidden="true"></div>
   <main id="top">
     <div class="wrap hero">
@@ -2242,7 +2270,7 @@
         </div>
       </div>
      <div class="portrait" id="portraitBox" aria-label="幻末 Tealido 像素立绘">
-       <div class="portrait-stage" id="portraitStage"><img id="heroPortrait" src="assets/tealido-normal.png" alt="幻末（Tealido）像素立绘" /></div>
+       <div class="portrait-stage" id="portraitStage"><div class="portrait-float"><img id="heroPortrait" src="assets/tealido-normal.png" alt="幻末（Tealido）像素立绘" /></div></div>
      </div>
     </div>
 <section id="profile"><div class="wrap profile-layout"><div class="profile-main"><h2 class="headline section-title">幻末图鉴</h2><p class="profile-facts">喜欢的天气：<button type="button" id="secretWeather" class="secret-tag" data-secret="冰淇淋雨天" aria-live="polite">？？？</button><br />尾巴长度：<button type="button" id="secretTail" class="secret-tag" data-secret="似乎会受到外界观测的影响(0_x)" aria-live="polite">数据异常</button><br />喜欢的冰淇淋口味：<button type="button" id="secretFlavor" class="secret-tag" data-secret="反正不是冰箱里的串味冰淇淋" aria-live="polite">机密</button></p><p id="introLine" class="intro-line">由于幻末极为神秘，图鉴暂未更新。</p></div><div class="xmas-tree-stage" id="xmasTreeStage"><button type="button" class="xmas-tree-wrap" id="xmasTree" aria-pressed="true" aria-label="切换圣诞主题">
@@ -2322,7 +2350,7 @@
       <article class="card" id="nightCard"><div class="card-number">出没时间</div><p>多于夜晚进行活动（肯定不是因为睡不着TwT</p></article>
       <article class="card" id="dietCard"><div class="card-number">饮食习惯</div><p>喜欢的食物是…<span style="white-space:nowrap">冰淇淋</span><br />！</p></article>
     </div></div></section>
-    <section id="lamp"><div class="wrap"><div class="lamp-panel"><div class="lamp-slot" id="lampSlot"><button class="lamp-button" id="lampButton" type="button" aria-label="点击让小灯泡变亮"><svg id="pixelLamp" class="pixel-lamp" data-level="0" viewBox="0 0 16 16" role="img" aria-label="可点击的像素灯泡"><g shape-rendering="crispEdges">
+    <section id="lamp"><div class="wrap lamp-row"><div class="lamp-panel"><div class="lamp-slot" id="lampSlot"><button class="lamp-button" id="lampButton" type="button" aria-label="点击让小灯泡变亮"><svg id="pixelLamp" class="pixel-lamp" data-level="0" viewBox="0 0 16 16" role="img" aria-label="可点击的像素灯泡"><g shape-rendering="crispEdges">
       <!-- 保持原始 16x16 无描边像素造型，按顶/上/中/下分区控制亮度层次 -->
       <g class="lamp-crown"><rect x="6" y="0" width="4" height="1"/><rect x="4" y="1" width="8" height="1"/></g>
       <g class="lamp-top"><rect x="3" y="2" width="10" height="1"/></g>
@@ -2334,7 +2362,59 @@
       <g class="lamp-nub"><rect x="7" y="14" width="2" height="1"/></g>
       <g class="lamp-shine"><rect x="5" y="3" width="1" height="1"/></g>
       <g class="lamp-filament"><rect x="6" y="4" width="1" height="3"/><rect x="9" y="4" width="1" height="3"/><rect x="7" y="6" width="2" height="1"/></g>
-    </g></svg></button></div><div class="lamp-copy"><p id="lampMessage" aria-live="polite">It’s time to sleep!</p></div></div></div></section>
+    </g></svg></button></div><div class="lamp-copy"><p id="lampMessage" aria-live="polite">It’s time to sleep!</p></div></div><div class="xmas-snowman" id="xmasSnowman" aria-hidden="true">
+      <svg viewBox="0 0 32 40" shape-rendering="crispEdges">
+        <!-- 黑色像素礼帽 + 帽顶积雪 + 红丝带与冬青叶 -->
+        <rect x="10" y="2" width="10" height="1.5" fill="#ffffff" />
+        <rect x="10" y="3.5" width="10" height="5.5" fill="#171221" />
+        <rect x="11" y="4" width="2" height="4" fill="#322846" />
+        <rect x="10" y="7" width="10" height="2" fill="#e1263c" />
+        <rect x="18" y="6" width="2" height="2" fill="#1ea857" />
+        <rect x="17" y="7" width="1.5" height="1.5" fill="#ffe24a" />
+        <rect x="7" y="9" width="16" height="2" fill="#171221" />
+        <!-- 树枝小手 -->
+        <rect x="3" y="21" width="5" height="1.6" fill="#7c4a2b" />
+        <rect x="2" y="19.5" width="2" height="1.6" fill="#7c4a2b" />
+        <rect x="22" y="21" width="5" height="1.6" fill="#7c4a2b" />
+        <rect x="26" y="19.5" width="2" height="1.6" fill="#7c4a2b" />
+        <!-- 雪人脑袋 -->
+        <rect x="10" y="11" width="10" height="2" fill="#ffffff" />
+        <rect x="9" y="13" width="12" height="6" fill="#ffffff" />
+        <rect x="19" y="13" width="2" height="6" fill="#cde6ff" />
+        <!-- 煤球豆豆眼、腮红与胡萝卜鼻 -->
+        <rect x="12" y="14" width="1.8" height="2" fill="#111111" />
+        <rect x="17" y="14" width="1.8" height="2" fill="#111111" />
+        <rect x="10.5" y="16.5" width="2" height="1.3" fill="#ff94a6" />
+        <rect x="18.5" y="16.5" width="2" height="1.3" fill="#ff94a6" />
+        <rect x="15" y="15.6" width="4.5" height="1.8" fill="#ff7f24" />
+        <rect x="19.5" y="16" width="1.5" height="1.2" fill="#ff9d47" />
+        <!-- 雪人圆肚子 -->
+        <rect x="8" y="21" width="14" height="3" fill="#ffffff" />
+        <rect x="7" y="24" width="16" height="9" fill="#ffffff" />
+        <rect x="8" y="33" width="14" height="3" fill="#ffffff" />
+        <rect x="20" y="24" width="3" height="9" fill="#cde6ff" />
+        <rect x="10" y="34" width="12" height="2" fill="#cde6ff" />
+        <!-- 红白条纹像素围巾与垂尾 -->
+        <rect x="9" y="19" width="12" height="2.6" fill="#e1263c" />
+        <rect x="11" y="19" width="2" height="2.6" fill="#ffffff" />
+        <rect x="16" y="19" width="2" height="2.6" fill="#ffffff" />
+        <rect x="17" y="21.6" width="3" height="6.5" fill="#e1263c" />
+        <rect x="17" y="24" width="3" height="1.8" fill="#ffffff" />
+        <rect x="17" y="28.1" width="3" height="1.4" fill="#ffe24a" />
+        <!-- 肚子纽扣 -->
+        <rect x="13.5" y="25" width="2" height="2" fill="#171221" />
+        <rect x="13.5" y="29" width="2" height="2" fill="#171221" />
+        <!-- 脚边积雪堆与迷你红白拐杖糖 -->
+        <rect x="25" y="26" width="4" height="1.8" fill="#ff2e44" />
+        <rect x="24" y="27.8" width="1.8" height="2.2" fill="#ffffff" />
+        <rect x="27.2" y="27.8" width="1.8" height="2" fill="#ffffff" />
+        <rect x="27.2" y="29.8" width="1.8" height="2" fill="#ff2e44" />
+        <rect x="27.2" y="31.8" width="1.8" height="2" fill="#ffffff" />
+        <rect x="27.2" y="33.8" width="1.8" height="2.2" fill="#ff2e44" />
+        <rect x="3" y="36" width="27" height="3" fill="#ffffff" />
+        <rect x="6" y="35" width="21" height="1.5" fill="#ffffff" />
+      </svg>
+    </div></div></section>
   </main>
   <div class="ticker" aria-label="循环播放的底部文本">
     <div class="wrap ticker-inner">
@@ -2756,6 +2836,11 @@
     const toggleAudioMute = () => {
       isAudioMuted = !isAudioMuted;
       try { localStorage.setItem(MUTE_STORE_KEY, isAudioMuted ? '1' : '0'); } catch (_) {}
+      if (isAudioMuted && iosSilentKeeper) {
+        try { iosSilentKeeper.pause(); } catch (_) {}
+      } else if (!isAudioMuted) {
+        keepIOSMediaChannel();
+      }
       unlockSecret('audio_mute');
       const msg = isAudioMuted ? '已静音（小猫捂住了嘴喵）' : '恢复音效啦喵~';
       document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
@@ -7648,7 +7733,14 @@
       clone.removeAttribute('role');
       clone.removeAttribute('aria-label');
       clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-      clone.setAttribute('viewBox', '5 6 52 59');
+      const isXmasNow = document.body.classList.contains('is-christmas');
+      const hatNode = clone.querySelector('.cat-santa-hat');
+      if (hatNode && !isXmasNow) {
+        hatNode.remove();
+      } else if (hatNode) {
+        hatNode.removeAttribute('class');
+      }
+      clone.setAttribute('viewBox', isXmasNow ? '5 1 52 64' : '5 6 52 59');
       clone.setAttribute('width', '64');
       clone.setAttribute('height', '64');
       const eyeTrack = clone.querySelector('#catEyeTrack');
@@ -9777,13 +9869,18 @@
       let glowRaf = null;
       let gx = -999;
       let gy = -999;
+      let lastFlushedGx = -999;
+      let lastFlushedGy = -999;
       const flushGlow = () => {
         glowRaf = null;
-        glowEl.style.setProperty('--mx', `${gx.toFixed(0)}px`);
-        glowEl.style.setProperty('--my', `${gy.toFixed(0)}px`);
+        if (Math.abs(gx - lastFlushedGx) < 2 && Math.abs(gy - lastFlushedGy) < 2) return;
+        lastFlushedGx = gx;
+        lastFlushedGy = gy;
+        glowEl.style.transform = `translate3d(${(gx - 220) | 0}px, ${(gy - 220) | 0}px, 0)`;
       };
       window.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse') return;
+        if ((Number(document.body.dataset.lampLevel) || 0) >= 2) return;
         gx = e.clientX;
         gy = e.clientY;
         if (!document.body.classList.contains('has-dark-pointer')) {
@@ -9798,13 +9895,25 @@
       window.addEventListener('blur', hideGlow);
     })();
 
-    // 6) 首屏立绘与背后双旋转几何框的克制微视差（静止 0 偏移，拖拽立绘时自动暂停）
+    // 6) 首屏立绘与背后双旋转几何框的克制微视差（静止 0 偏移，拖拽立绘时自动暂停；缓存布局框避免每次移动触发重排）
     (() => {
       const heroEl = document.querySelector('.hero');
       if (!heroEl || !portraitBox) return;
       let pRaf = null;
       let px = 0;
       let py = 0;
+      let heroRect = null;
+      let heroRectAt = 0;
+      const getCachedHeroRect = () => {
+        const now = performance.now();
+        if (!heroRect || now - heroRectAt > 250) {
+          heroRect = heroEl.getBoundingClientRect();
+          heroRectAt = now;
+        }
+        return heroRect;
+      };
+      window.addEventListener('resize', () => { heroRect = null; }, { passive: true });
+      window.addEventListener('scroll', () => { heroRect = null; }, { passive: true });
       const flushParallax = () => {
         pRaf = null;
         portraitBox.style.setProperty('--px', px.toFixed(3));
@@ -9812,7 +9921,7 @@
       };
       heroEl.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse' || isAnyDragging() || isDossierOpen()) return;
-        const r = heroEl.getBoundingClientRect();
+        const r = getCachedHeroRect();
         px = Math.max(-1, Math.min(1, ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2));
         py = Math.max(-1, Math.min(1, ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2));
         if (!pRaf) pRaf = requestAnimationFrame(flushParallax);
@@ -10704,6 +10813,7 @@
           ['#habits .card-number', 'sub'],
           ['#habits .card p', 'sub'],
           ['#lamp .lamp-panel', 'large'],
+          ['#xmasSnowman', 'large'],
           ['#lampButton', 'sub'],
           ['#lampMessage', 'sub'],
           ['#tickerLabel', 'compact'],
@@ -10933,6 +11043,44 @@
         ['5', 260], ['5', 260], ['4', 260], ['2', 260],
         ['1', 880]
       ];
+      // 圣诞歌单：简谱记法「音级:拍数」，^ 表示高八度，_ 表示低八度（以 C5 八音盒为 1）
+      const DEGREE_SEMIS = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11 };
+      const tokenToFreq = (tok) => {
+        const deg = DEGREE_SEMIS[tok[0]];
+        if (deg === undefined) return 0;
+        let oct = 0;
+        for (const ch of tok.slice(1)) {
+          if (ch === '^') oct += 1;
+          else if (ch === '_') oct -= 1;
+        }
+        return 523.25 * Math.pow(2, (deg + 12 * oct) / 12);
+      };
+      const beatSong = (unitMs, str) => str.trim().split(/\s+/).map((item) => {
+        const [tok, units] = item.split(':');
+        return [tok, Math.round(Number(units || 1) * unitMs)];
+      });
+      const XMAS_SONGS = [
+        { id: 'jingle', seq: JINGLE_PART_A.concat(JINGLE_REST) },
+        {
+          id: 'we_wish',
+          seq: beatSong(300, '5:1 1^:1 1^:.5 2^:.5 1^:.5 7:.5 6:1 6:1 6:1 2^:1 2^:.5 3^:.5 2^:.5 1^:.5 7:1 5:1 5:1 3^:1 3^:.5 4^:.5 3^:.5 2^:.5 1^:1 6:1 5:.5 5:.5 6:1 2^:1 7:1 1^:2.5')
+        },
+        {
+          id: 'joy',
+          seq: beatSong(320, '1^:1 7:.75 6:.25 5:1.5 4:.5 3:1 2:1 1:1.5 5:.5 6:1.5 6:.5 7:1.5 7:.5 1^:2.5 1^:.5 1^:.5 7:.5 6:.5 5:.5 5:.75 4:.25 3:.5 1^:.5 1^:.5 7:.5 6:.5 5:.5 5:.75 4:.25 3:.5 3:.5 3:.5 3:.5 3:.5 3:.25 4:.25 5:1.5 4:.25 3:.25 2:.5 2:.5 2:.5 2:.25 3:.25 4:1.5 3:.25 2:.25 1:.5 1^:1 6:.5 5:.75 4:.25 3:.5 4:.5 3:1 2:1 1:2')
+        },
+        {
+          id: 'silent',
+          seq: beatSong(230, '5:1.5 6:.5 5:1 3:3 5:1.5 6:.5 5:1 3:3 2^:2 2^:1 7:3 1^:2 1^:1 5:3 6:2 6:1 1^:1.5 7:.5 6:1 5:1.5 6:.5 5:1 3:3 6:2 6:1 1^:1.5 7:.5 6:1 5:1.5 6:.5 5:1 3:3 2^:2 2^:1 4^:1.5 2^:.5 7:1 1^:3 3^:3 1^:1 5:1 3:1 5:1.5 4:.5 2:1 1:4')
+        }
+      ];
+      let lastSongId = '';
+      const pickRandomSong = () => {
+        const pool = XMAS_SONGS.filter((s) => s.id !== lastSongId);
+        const song = pool[Math.floor(Math.random() * pool.length)] || XMAS_SONGS[0];
+        lastSongId = song.id;
+        return song;
+      };
       const NOTE_GLYPHS = ['♪', '♫'];
       let melodyBuf = '';
       let lastNoteAt = 0;
@@ -10975,11 +11123,18 @@
 
       isXmasJinglePlaying = () => jinglePlaying;
 
+      // restOnly = true：键盘弹出 333 333 3512 3 后续奏《Jingle Bells》后半段；否则从 4 首圣诞歌中随机挑一首（不与上一首重复）
       startXmasJingleBells = (restOnly = false) => {
         stopXmasJingleBells();
         if (!document.body.classList.contains('is-christmas')) return;
         unlockSharedAudio();
-        const seq = restOnly ? JINGLE_REST : JINGLE_PART_A.concat(JINGLE_REST);
+        let seq;
+        if (restOnly) {
+          seq = JINGLE_REST;
+          lastSongId = 'jingle';
+        } else {
+          seq = pickRandomSong().seq;
+        }
         jinglePlaying = true;
         document.body.classList.add('is-xmas-music-playing');
         let t = restOnly ? 440 : 40;
@@ -10989,10 +11144,10 @@
               stopXmasJingleBells();
               return;
             }
-            const f = NOTE_FREQS[key];
+            const f = NOTE_FREQS[key] || tokenToFreq(key);
             if (f) {
               playMusicBoxNote(f);
-              spawnMusicNoteVisual(Number(key) + idx);
+              spawnMusicNoteVisual((Number(key[0]) || 1) + idx);
             }
           }, t);
           jingleTimers.push(timerId);
@@ -11132,24 +11287,27 @@
       document.body.appendChild(layer);
     })();
 
-    // 24) 全年飘雪画布 + 圣诞节限定主题（每年北京时间 12 月 15 日至次年 1 月 5 日显示图鉴旁可切换像素圣诞树、彩灯与暖白圣诞主题）
+    // 24) 全年飘雪画布 + 圣诞节限定主题（每年北京时间 12 月 1 日至次年 1 月 15 日显示图鉴旁可切换像素圣诞树、彩灯与圣诞主题；1 月 3 日绿底标签变为 Happy Birthday!）
     (() => {
-      // 全年飘雪粒子画布（零阻塞交互，切走标签页自动暂停省电）
+      // 全年飘雪粒子画布（低负载优化：1x 像素风画布避开顶栏毛玻璃层、按透明度分桶批量绘制、限制 60fps、后台自动休眠）
       const snowCanvas = document.getElementById('xmasSnowCanvas');
       let initSnow = () => {};
       if (snowCanvas && snowCanvas.getContext) {
         const ctx = snowCanvas.getContext('2d');
         let sw = 0;
         let sh = 0;
+        const SNOW_STYLES = [
+          'rgba(255, 255, 255, 0.48)',
+          'rgba(255, 255, 255, 0.70)',
+          'rgba(255, 255, 255, 0.92)'
+        ];
         let flakes = [];
         initSnow = () => {
-          sw = window.innerWidth;
-          sh = window.innerHeight;
-          const dpr = Math.min(2, window.devicePixelRatio || 1);
-          snowCanvas.width = Math.floor(sw * dpr);
-          snowCanvas.height = Math.floor(sh * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          const targetCount = sw <= 640 ? 42 : 70;
+          sw = Math.max(1, window.innerWidth);
+          sh = Math.max(1, window.innerHeight - 70);
+          snowCanvas.width = sw;
+          snowCanvas.height = sh;
+          const targetCount = sw <= 640 ? 34 : 52;
           if (!flakes.length) {
             for (let i = 0; i < targetCount; i++) {
               flakes.push({
@@ -11159,7 +11317,7 @@
                 vy: 0.45 + Math.random() * 0.95,
                 vx: (Math.random() - 0.5) * 0.35,
                 phase: Math.random() * Math.PI * 2,
-                alpha: 0.42 + Math.random() * 0.52,
+                bucket: i % 3,
                 isCross: i % 6 === 0
               });
             }
@@ -11170,12 +11328,23 @@
 
         let snowLast = performance.now();
         const tickSnow = (now) => {
-          const dt = Math.min(48, Math.max(8, now - snowLast)) / 16.67;
+          requestAnimationFrame(tickSnow);
+          if (document.hidden) {
+            snowLast = now;
+            return;
+          }
+          const elapsed = now - snowLast;
+          if (elapsed < 28.5) return;
+          const dt = Math.min(64, elapsed) / 16.67;
           snowLast = now;
-          if (!document.hidden) {
-            ctx.clearRect(0, 0, sw, sh);
+
+          ctx.clearRect(0, 0, sw, sh);
+          for (let b = 0; b < 3; b++) {
+            ctx.fillStyle = SNOW_STYLES[b];
+            ctx.beginPath();
             for (let i = 0; i < flakes.length; i++) {
               const f = flakes[i];
+              if (f.bucket !== b) continue;
               f.phase += 0.018 * dt;
               f.x += (f.vx + Math.sin(f.phase) * 0.38) * dt;
               f.y += f.vy * dt;
@@ -11185,18 +11354,17 @@
               }
               if (f.x < -10) f.x = sw + 8;
               else if (f.x > sw + 10) f.x = -8;
-              ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
+              const px = (f.x + 0.5) | 0;
+              const py = (f.y + 0.5) | 0;
               if (f.isCross) {
-                const px = Math.round(f.x);
-                const py = Math.round(f.y);
-                ctx.fillRect(px - 2, py, 5, 1.5);
-                ctx.fillRect(px, py - 2, 1.5, 5);
+                ctx.rect(px - 2, py, 5, 1.5);
+                ctx.rect(px, py - 2, 1.5, 5);
               } else {
-                ctx.fillRect(Math.round(f.x), Math.round(f.y), f.size, f.size);
+                ctx.rect(px, py, f.size, f.size);
               }
             }
+            ctx.fill();
           }
-          requestAnimationFrame(tickSnow);
         };
         requestAnimationFrame(tickSnow);
       }
@@ -11205,7 +11373,7 @@
         const bj = new Date(Date.now() + 8 * 3600 * 1000);
         const m = bj.getUTCMonth() + 1;
         const d = bj.getUTCDate();
-        return (m === 12 && d >= 15) || (m === 1 && d <= 5);
+        return m === 12 || (m === 1 && d <= 15);
       };
       if (!isChristmasSeason()) return;
 
@@ -11218,6 +11386,8 @@
         xmasEnabled = !xmasEnabled;
         document.body.classList.toggle('is-christmas', xmasEnabled);
         if (xmasTreeBtn) xmasTreeBtn.setAttribute('aria-pressed', xmasEnabled ? 'true' : 'false');
+        catAwayFaviconUrl = null;
+        if (isFaviconCatAwayActive) syncSiteFavicon();
         if (xmasEnabled) {
           startXmasJingleBells(false);
         } else {
@@ -11447,37 +11617,72 @@
 
       const xmasGreetingBtn = document.getElementById('xmasGreeting');
       if (xmasGreetingBtn) {
+        if (isTealidoBirthday()) {
+          xmasGreetingBtn.textContent = 'Happy Birthday!';
+          xmasGreetingBtn.setAttribute('aria-label', 'Happy Birthday!');
+        }
         xmasGreetingBtn.addEventListener('click', () => {
           if (!xmasEnabled) return;
-          if (isXmasJinglePlaying()) {
-            stopXmasJingleBells();
-          } else {
-            startXmasJingleBells(false);
-          }
+          startXmasJingleBells(false);
         });
       }
 
-      // 顶部双层圣诞松枝积雪灯带：宽弧松枝积雪主绳 + 纤细下垂副灯线 + 冬青叶红金像素蝴蝶结 + 三款摇摆像素挂饰（金铃铛 / 红白金彩球 / 伯利恒星） + 带柔和环境光晕的四款玻璃彩灯
+      // 顶部双层圣诞像素灯带（零高斯模糊滤镜高性能版：共享径向渐变光晕 + 5 组相位批量闪烁 + 纯正玻璃彩灯泡与丰富圣诞挂饰）
       const lightsHost = document.getElementById('xmasLights');
-      const buildNoveltyBulbSvg = (shapeIdx) => {
-        const halo = `<circle cx="0" cy="0" r="8.2" opacity=".18"/>`;
+      const buildPixelBulbSvg = (shapeIdx, col) => {
+        const glow = `<circle cx="0" cy="1" r="10.5" fill="url(#xg-${col})"/>`;
         switch (shapeIdx % 4) {
-          case 0: // 圆润复古水滴玻璃泡
-            return halo +
-              `<path d="M 0 -5.6 C 3.7 -5.6 4.9 -2.2 4.3 1.0 C 3.8 3.9 1.7 5.8 0 6.4 C -1.7 5.8 -3.8 3.9 -4.3 1.0 C -4.9 -2.2 -3.7 -5.6 0 -5.6 Z"/>` +
-              `<ellipse cx="-1.3" cy="-1.2" rx="1.15" ry="2.5" transform="rotate(-12 -1.3 -1.2)" fill="rgba(255,255,255,.84)"/>`;
-          case 1: // 饱满五角星玻璃灯
-            return halo +
-              `<polygon stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" points="0,-6.2 1.85,-2.3 6.0,-1.95 2.85,0.95 3.8,5.1 0,2.95 -3.8,5.1 -2.85,0.95 -6.0,-1.95 -1.85,-2.3"/>` +
-              `<circle cx="0" cy="0.2" r="1.85" fill="rgba(255,255,255,.84)"/>`;
-          case 2: // 四角冰晶星芒灯
-            return halo +
-              `<polygon points="0,-7.0 1.9,-1.9 7.0,0 1.9,1.9 0,7.0 -1.9,1.9 -7.0,0 -1.9,-1.9"/>` +
-              `<polygon points="0,-2.5 2.5,0 0,2.5 -2.5,0" fill="rgba(255,255,255,.88)"/>`;
-          default: // 饱满小爱心玻璃灯
-            return halo +
-              `<path d="M 0 5.5 C -1.3 4.5 -5.8 1.1 -5.8 -2.2 C -5.8 -4.8 -3.9 -6.2 -1.95 -6.2 C -0.7 -6.2 0 -5.4 0 -4.4 C 0 -5.4 0.7 -6.2 1.95 -6.2 C 3.9 -6.2 5.8 -4.8 5.8 -2.2 C 5.8 1.1 1.3 4.5 0 5.5 Z"/>` +
-              `<circle cx="-2.1" cy="-3.0" r="1.3" fill="rgba(255,255,255,.82)"/>`;
+          case 0: // 经典 C9 草莓尖头玻璃圣诞灯泡
+            return glow +
+              `<g shape-rendering="crispEdges">` +
+              `<rect x="-2" y="-5.5" width="4" height="1.6" fill="#e6b83a"/>` +
+              `<g class="xmas-bulb-${col}">` +
+              `<rect x="-2.5" y="-4" width="5" height="2"/>` +
+              `<rect x="-3.5" y="-2" width="7" height="4.5"/>` +
+              `<rect x="-2.5" y="2.5" width="5" height="2"/>` +
+              `<rect x="-1.5" y="4.5" width="3" height="1.5"/>` +
+              `<rect x="-0.75" y="6" width="1.5" height="1.2"/>` +
+              `</g>` +
+              `<rect x="-2.1" y="-2.4" width="1.4" height="3.6" fill="#ffffff" opacity=".88"/>` +
+              `</g>`;
+          case 1: // 圆润玻璃圣诞球泡灯（左上弧形玻璃反光，无花瓣与中心圆点）
+            return glow +
+              `<g shape-rendering="crispEdges">` +
+              `<rect x="-2" y="-5.5" width="4" height="1.6" fill="#e6b83a"/>` +
+              `<g class="xmas-bulb-${col}">` +
+              `<rect x="-3" y="-4" width="6" height="1.5"/>` +
+              `<rect x="-4" y="-2.5" width="8" height="5"/>` +
+              `<rect x="-3" y="2.5" width="6" height="1.5"/>` +
+              `<rect x="-1.5" y="4" width="3" height="1"/>` +
+              `</g>` +
+              `<rect x="-2.6" y="-2.2" width="1.4" height="2.8" fill="#ffffff" opacity=".88"/>` +
+              `<rect x="-1.6" y="-3" width="1.4" height="1.2" fill="#ffffff" opacity=".88"/>` +
+              `</g>`;
+          case 2: // 复古金边像素小宫灯泡
+            return glow +
+              `<g shape-rendering="crispEdges">` +
+              `<rect x="-3" y="-5.5" width="6" height="1.6" fill="#e6b83a"/>` +
+              `<g class="xmas-bulb-${col}">` +
+              `<rect x="-3.5" y="-4" width="7" height="7"/>` +
+              `<rect x="-2.5" y="3" width="5" height="1"/>` +
+              `</g>` +
+              `<rect x="-2.5" y="4" width="5" height="1.3" fill="#e6b83a"/>` +
+              `<rect x="-1" y="5.3" width="2" height="1" fill="#c99322"/>` +
+              `<rect x="-2.1" y="-2.8" width="1.4" height="4.6" fill="#ffffff" opacity=".86"/>` +
+              `</g>`;
+          default: // 修长冰锥水滴玻璃彩灯
+            return glow +
+              `<g shape-rendering="crispEdges">` +
+              `<rect x="-1.8" y="-5.5" width="3.6" height="1.6" fill="#e6b83a"/>` +
+              `<g class="xmas-bulb-${col}">` +
+              `<rect x="-2" y="-4" width="4" height="2"/>` +
+              `<rect x="-3" y="-2" width="6" height="3.5"/>` +
+              `<rect x="-2" y="1.5" width="4" height="2.5"/>` +
+              `<rect x="-1.2" y="4" width="2.4" height="2"/>` +
+              `<rect x="-0.6" y="6" width="1.2" height="1.5"/>` +
+              `</g>` +
+              `<rect x="-1.7" y="-2" width="1.3" height="4" fill="#ffffff" opacity=".88"/>` +
+              `</g>`;
         }
       };
       const renderLightsStrand = () => {
@@ -11488,14 +11693,45 @@
         const swagCount = Math.ceil(w / swagW) + 1;
         const colors = ['yellow', 'red', 'blue', 'green', 'purple'];
         const cordLens = [1.5, 5.5, 5.5, 1.5];
-        const tilts = [-8, 5, -5, 8];
+        const cordColors = ['rgba(222, 68, 84, .50)', 'rgba(46, 166, 94, .50)'];
         let pineD = '';
+        let shadowD = '';
         let snowD = '';
         let subWireD = '';
         let pendantsSvg = '';
-        let bulbsSvg = '';
+        let cordsSvg = '';
+        let boughAccentsSvg = '';
+        const twinkleBuckets = ['', ''];
         let bowsSvg = '';
         let bulbIdx = 0;
+
+        // 灯绳最前端（左端起点）专属圣诞冬青红果双金铃铛挂簇（替代原先立绘旁的铃铛，填补绳头空白）
+        const frontBellsSvg = `<g transform="translate(4, 1) scale(1.22)" shape-rendering="crispEdges">` +
+          `<circle cx="13" cy="13" r="13" fill="url(#xg-yellow)"/>` +
+          `<rect x="5" y="4" width="16" height="12" fill="rgba(0,0,0,.28)"/>` +
+          `<rect x="7" y="1" width="12" height="2" fill="#ffffff"/>` +
+          `<rect x="5" y="3" width="6" height="2" fill="#ffffff"/>` +
+          `<rect x="15" y="3" width="6" height="2" fill="#ffffff"/>` +
+          `<rect x="2" y="5" width="8" height="4" fill="#136b37"/>` +
+          `<rect x="1" y="6" width="7" height="3" fill="#1ea857"/>` +
+          `<rect x="4" y="4" width="5" height="2" fill="#25bf64"/>` +
+          `<rect x="16" y="5" width="8" height="4" fill="#136b37"/>` +
+          `<rect x="18" y="6" width="7" height="3" fill="#1ea857"/>` +
+          `<rect x="17" y="4" width="5" height="2" fill="#25bf64"/>` +
+          `<rect x="7" y="10" width="5" height="5" fill="#e6b222"/>` +
+          `<rect x="6" y="14" width="7" height="2" fill="#ffe24a"/>` +
+          `<rect x="8" y="11" width="2" height="3" fill="#fff6b8"/>` +
+          `<rect x="8.5" y="16" width="2" height="1.5" fill="#c78d16"/>` +
+          `<rect x="14" y="11" width="5" height="5" fill="#d9a31c"/>` +
+          `<rect x="13" y="15" width="7" height="2" fill="#ffe24a"/>` +
+          `<rect x="15" y="12" width="2" height="3" fill="#fff6b8"/>` +
+          `<rect x="15.5" y="17" width="2" height="1.5" fill="#c78d16"/>` +
+          `<rect x="8" y="6" width="3" height="3" fill="#e1263c"/>` +
+          `<rect x="15" y="6" width="3" height="3" fill="#e1263c"/>` +
+          `<rect x="11" y="5" width="4" height="4" fill="#ff384e"/>` +
+          `<rect x="12" y="3" width="2.5" height="2.5" fill="#ff4f64"/>` +
+          `<rect x="12" y="3" width="1" height="1" fill="#ffffff"/>` +
+          `</g>`;
 
         for (let s = 0; s < swagCount; s++) {
           const x0 = s * swagW;
@@ -11506,15 +11742,40 @@
 
           if (s === 0) {
             pineD = `M ${x0.toFixed(1)} 4.5`;
+            shadowD = `M ${x0.toFixed(1)} 6.8`;
             snowD = `M ${x0.toFixed(1)} 3.0`;
             subWireD = `M ${x0.toFixed(1)} 7.0`;
           }
           pineD += ` Q ${midX.toFixed(1)} ${ctrlY} ${x2.toFixed(1)} 4.5`;
+          shadowD += ` Q ${midX.toFixed(1)} ${(ctrlY + 2.3).toFixed(1)} ${x2.toFixed(1)} 6.8`;
           snowD += ` Q ${midX.toFixed(1)} ${(ctrlY - 1.8).toFixed(1)} ${x2.toFixed(1)} 3.0`;
           subWireD += ` Q ${midX.toFixed(1)} ${subCtrlY} ${x2.toFixed(1)} 7.0`;
 
-          // 主花环上错落悬挂 4 盏主造型玻璃彩灯
-          const ts = [0.17, 0.39, 0.61, 0.83];
+          // 每段松枝弧肚中央（t = 0.50）点缀冬青三红果簇或积雪小松果
+          if (midX >= -6 && midX <= w + 6) {
+            const mx = Math.round(midX);
+            const my = Math.round(0.25 * 4.5 + 0.5 * ctrlY + 0.25 * 4.5);
+            if (s % 2 === 0) {
+              boughAccentsSvg += `<g shape-rendering="crispEdges">` +
+                `<rect x="${mx - 6}" y="${my - 2}" width="4" height="2.5" fill="#20a858"/>` +
+                `<rect x="${mx + 3}" y="${my - 2}" width="4" height="2.5" fill="#20a858"/>` +
+                `<rect x="${mx - 2}" y="${my - 1}" width="2.2" height="2.2" fill="#ff384e"/>` +
+                `<rect x="${mx + 0.6}" y="${my - 1}" width="2.2" height="2.2" fill="#ff384e"/>` +
+                `<rect x="${mx - 0.7}" y="${my - 3}" width="2.2" height="2.2" fill="#ff5c70"/>` +
+                `<rect x="${mx - 0.4}" y="${my - 2.7}" width="1" height="1" fill="#ffffff"/>` +
+                `</g>`;
+            } else {
+              boughAccentsSvg += `<g shape-rendering="crispEdges">` +
+                `<rect x="${mx - 2}" y="${my - 1}" width="5" height="2" fill="#ffffff"/>` +
+                `<rect x="${mx - 2.5}" y="${my + 1}" width="6" height="2.5" fill="#8b5435"/>` +
+                `<rect x="${mx - 1.5}" y="${my + 3.5}" width="4" height="2" fill="#6b3e26"/>` +
+                `<rect x="${mx - 0.5}" y="${my + 1.5}" width="2" height="1.5" fill="#b5744e"/>` +
+                `</g>`;
+            }
+          }
+
+          // 主花环上错落悬挂 4 盏玻璃彩灯泡（首段左端为双金铃铛留出整洁空间，不重叠）
+          const ts = (s === 0) ? (w <= 640 ? [0.37, 0.55, 0.71, 0.86] : [0.28, 0.46, 0.65, 0.83]) : [0.17, 0.39, 0.61, 0.83];
           for (let k = 0; k < ts.length; k++) {
             const t = ts[k];
             const mt = 1 - t;
@@ -11524,20 +11785,17 @@
             const col = colors[bulbIdx % colors.length];
             const shapeIdx = (s + k) % 4;
             const cord = cordLens[k];
-            const tilt = tilts[k];
-            const ly = by + cord + 6.2;
-            const dur = (1.9 + (bulbIdx % 5) * 0.25).toFixed(2);
-            const delay = ((bulbIdx % 7) * 0.26).toFixed(2);
+            const cordCol = cordColors[(s + k) % 2];
+            const ly = by + cord + 6.4;
+            const phase = bulbIdx & 1;
             bulbIdx += 1;
-            bulbsSvg += `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${(by + cord).toFixed(1)}" stroke="rgba(255,255,255,.78)" stroke-width="1.15"/>` +
-              `<rect x="${(bx - 2).toFixed(1)}" y="${(by + cord - 1.0).toFixed(1)}" width="4" height="2.6" rx="0.6" fill="#ffffff"/>` +
-              `<g transform="translate(${bx.toFixed(1)}, ${ly.toFixed(1)}) rotate(${tilt})">` +
-              `<g class="xmas-bulb xmas-bulb-${col}" style="--tw-dur:${dur}s;--tw-delay:${delay}s">${buildNoveltyBulbSvg(shapeIdx)}</g>` +
-              `</g>`;
+            cordsSvg += `<rect x="${(bx - 0.55).toFixed(1)}" y="${by.toFixed(1)}" width="1.15" height="${cord.toFixed(1)}" fill="${cordCol}"/>` +
+              `<rect x="${(bx - 2).toFixed(1)}" y="${(by + cord - 1).toFixed(1)}" width="4" height="2.5" fill="#ffffff"/>`;
+            twinkleBuckets[phase] += `<g transform="translate(${Math.round(bx)}, ${Math.round(ly)})">${buildPixelBulbSvg(shapeIdx, col)}</g>`;
           }
 
-          // 下层纤细副灯线上点缀 2 颗小巧星珠微光，营造双层景深
-          const subTs = [0.30, 0.70];
+          // 下层红绿双股纤细副灯线上点缀 2 颗像素微光星珠
+          const subTs = (s === 0) ? [0.38, 0.72] : [0.30, 0.70];
           for (let sk = 0; sk < subTs.length; sk++) {
             const st = subTs[sk];
             const smt = 1 - st;
@@ -11545,62 +11803,115 @@
             const sby = smt * smt * 7.0 + 2 * smt * st * subCtrlY + st * st * 7.0;
             if (sbx < -10 || sbx > w + 10) continue;
             const scol = colors[(bulbIdx + 2) % colors.length];
-            const sdur = (2.1 + ((s + sk) % 4) * 0.28).toFixed(2);
-            const sdelay = (((s * 2 + sk) % 6) * 0.31).toFixed(2);
+            const phase = bulbIdx & 1;
             bulbIdx += 1;
-            bulbsSvg += `<g transform="translate(${sbx.toFixed(1)}, ${sby.toFixed(1)})">` +
-              `<g class="xmas-bulb xmas-bulb-${scol}" style="--tw-dur:${sdur}s;--tw-delay:${sdelay}s">` +
-              `<circle cx="0" cy="0" r="5.2" opacity=".18"/>` +
-              `<circle cx="0" cy="0" r="2.3"/>` +
-              `<circle cx="-0.5" cy="-0.5" r="0.9" fill="rgba(255,255,255,.90)"/>` +
-              `</g></g>`;
+            twinkleBuckets[phase] += `<g transform="translate(${Math.round(sbx)}, ${Math.round(sby)})" shape-rendering="crispEdges">` +
+              `<circle cx="0" cy="0" r="6" fill="url(#xg-${scol})"/>` +
+              `<rect x="-2" y="-2" width="4" height="4" class="xmas-bulb-${scol}"/>` +
+              `<rect x="-1" y="-1" width="1.5" height="1.5" fill="#ffffff"/>` +
+              `</g>`;
           }
 
-          // 每个宽弧节点：冬青松叶红金像素蝴蝶结 + 三款精致像素圣诞挂饰（金铃铛 / 红白金彩球 / 伯利恒大雪星）
+          // 每个宽弧节点：冬青松叶红金像素蝴蝶结 + 小冰凌 + 七款精致像素圣诞挂饰
           if (s > 0 && x0 <= w + 16) {
             const jx = Math.round(x0);
-            const swayDur = (3.3 + (s % 3) * 0.45).toFixed(2);
-            const swayDelay = ((s % 5) * 0.35).toFixed(2);
-            const pKind = s % 3;
+            const pCordCol = cordColors[s % 2];
+            const pKind = s % 7;
             if (pKind === 1) {
-              // 像素金色圣诞小铃铛
               const dropY = 25;
-              pendantsSvg += `<g class="xmas-pendant" style="--sway-dur:${swayDur}s;--sway-delay:${swayDelay}s" shape-rendering="crispEdges">` +
-                `<rect x="${jx}" y="10" width="1" height="${dropY - 10}" fill="rgba(255,255,255,.78)"/>` +
-                `<g filter="drop-shadow(0 0 5px rgba(255,224,66,.72))">` +
+              pendantsSvg += `<g shape-rendering="crispEdges">` +
+                `<circle cx="${jx}" cy="${dropY + 6}" r="11" fill="url(#xg-yellow)"/>` +
+                `<rect x="${jx}" y="10" width="1.15" height="${dropY - 10}" fill="${pCordCol}"/>` +
                 `<rect x="${jx - 1}" y="${dropY}" width="3" height="2" fill="#ff384e"/>` +
                 `<rect x="${jx - 3}" y="${dropY + 2}" width="7" height="5" fill="#ffe24a"/>` +
                 `<rect x="${jx - 5}" y="${dropY + 7}" width="11" height="2" fill="#ffe24a"/>` +
                 `<rect x="${jx - 3}" y="${dropY + 6}" width="7" height="1" fill="#fff8c4"/>` +
                 `<rect x="${jx - 1}" y="${dropY + 9}" width="3" height="2" fill="#ffbe2e"/>` +
-                `</g></g>`;
+                `</g>`;
             } else if (pKind === 2) {
-              // 像素红白金圣诞彩球
               const dropY = 24;
-              pendantsSvg += `<g class="xmas-pendant" style="--sway-dur:${swayDur}s;--sway-delay:${swayDelay}s" shape-rendering="crispEdges">` +
-                `<rect x="${jx}" y="10" width="1" height="${dropY - 10}" fill="rgba(255,255,255,.78)"/>` +
-                `<g filter="drop-shadow(0 0 5px rgba(255,56,78,.62))">` +
-                `<rect x="${jx - 1}" y="${dropY}" width="3" height="2" fill="#ffe24a"/>` +
-                `<rect x="${jx - 3}" y="${dropY + 2}" width="7" height="9" fill="#ff2e44"/>` +
-                `<rect x="${jx - 5}" y="${dropY + 4}" width="11" height="5" fill="#ff2e44"/>` +
-                `<rect x="${jx - 5}" y="${dropY + 6}" width="11" height="1.5" fill="#ffffff"/>` +
-                `<rect x="${jx - 2}" y="${dropY + 3}" width="2" height="2" fill="#ffa3ae"/>` +
-                `</g></g>`;
-            } else {
-              // 像素发光伯利恒星
+              pendantsSvg += `<g shape-rendering="crispEdges">` +
+                `<circle cx="${jx}" cy="${dropY + 6}" r="11" fill="url(#xg-red)"/>` +
+                `<rect x="${jx}" y="10" width="1.15" height="${dropY - 10}" fill="${pCordCol}"/>` +
+                `<rect x="${jx - 3}" y="${dropY}" width="6" height="2" fill="#ff2e44"/>` +
+                `<rect x="${jx - 4}" y="${dropY + 2}" width="2.5" height="3" fill="#ffffff"/>` +
+                `<rect x="${jx + 1.5}" y="${dropY + 2}" width="2.5" height="2" fill="#ffffff"/>` +
+                `<rect x="${jx + 1.5}" y="${dropY + 4}" width="2.5" height="2" fill="#ff2e44"/>` +
+                `<rect x="${jx + 1.5}" y="${dropY + 6}" width="2.5" height="2" fill="#ffffff"/>` +
+                `<rect x="${jx + 1.5}" y="${dropY + 8}" width="2.5" height="2.5" fill="#ff2e44"/>` +
+                `<rect x="${jx + 1.5}" y="${dropY + 10.5}" width="2.5" height="2" fill="#ffffff"/>` +
+                `</g>`;
+            } else if (pKind === 3) {
+              const dropY = 24;
+              pendantsSvg += `<g shape-rendering="crispEdges">` +
+                `<circle cx="${jx}" cy="${dropY + 6}" r="11" fill="url(#xg-red)"/>` +
+                `<rect x="${jx}" y="10" width="1.15" height="${dropY - 10}" fill="${pCordCol}"/>` +
+                `<rect x="${jx - 2.5}" y="${dropY}" width="6.5" height="3" fill="#ffffff"/>` +
+                `<rect x="${jx - 2}" y="${dropY + 3}" width="5.5" height="5" fill="#e1263c"/>` +
+                `<rect x="${jx - 5}" y="${dropY + 7}" width="8.5" height="4" fill="#e1263c"/>` +
+                `<rect x="${jx - 5}" y="${dropY + 8}" width="2.5" height="3" fill="#ffffff"/>` +
+                `<rect x="${jx + 1.5}" y="${dropY + 6}" width="2" height="2" fill="#ff7384"/>` +
+                `</g>`;
+            } else if (pKind === 4) {
+              const dropY = 24;
+              pendantsSvg += `<g shape-rendering="crispEdges">` +
+                `<circle cx="${jx}" cy="${dropY + 6}" r="11" fill="url(#xg-green)"/>` +
+                `<rect x="${jx}" y="10" width="1.15" height="${dropY - 10}" fill="${pCordCol}"/>` +
+                `<rect x="${jx - 3}" y="${dropY + 1}" width="7" height="2.5" fill="#1ea857"/>` +
+                `<rect x="${jx - 3}" y="${dropY + 8.5}" width="7" height="2.5" fill="#1ea857"/>` +
+                `<rect x="${jx - 5}" y="${dropY + 3}" width="2.5" height="6" fill="#188c48"/>` +
+                `<rect x="${jx + 3.5}" y="${dropY + 3}" width="2.5" height="6" fill="#188c48"/>` +
+                `<rect x="${jx - 2}" y="${dropY}" width="5" height="2" fill="#ff2e44"/>` +
+                `<rect x="${jx - 0.5}" y="${dropY + 0.5}" width="2" height="1.5" fill="#ffe24a"/>` +
+                `<rect x="${jx - 4}" y="${dropY + 5.5}" width="1.5" height="1.5" fill="#ff384e"/>` +
+                `<rect x="${jx + 3.5}" y="${dropY + 5.5}" width="1.5" height="1.5" fill="#ff384e"/>` +
+                `</g>`;
+            } else if (pKind === 5) {
+              const dropY = 24;
+              pendantsSvg += `<g shape-rendering="crispEdges">` +
+                `<circle cx="${jx}" cy="${dropY + 6}" r="11" fill="url(#xg-yellow)"/>` +
+                `<rect x="${jx}" y="10" width="1.15" height="${dropY - 10}" fill="${pCordCol}"/>` +
+                `<rect x="${jx - 2}" y="${dropY}" width="5" height="4" fill="#c97d3a"/>` +
+                `<rect x="${jx - 5}" y="${dropY + 4}" width="11" height="2.5" fill="#c97d3a"/>` +
+                `<rect x="${jx - 2.5}" y="${dropY + 4}" width="6" height="5.5" fill="#c97d3a"/>` +
+                `<rect x="${jx - 3.5}" y="${dropY + 9.5}" width="2.5" height="3.5" fill="#c97d3a"/>` +
+                `<rect x="${jx + 2}" y="${dropY + 9.5}" width="2.5" height="3.5" fill="#c97d3a"/>` +
+                `<rect x="${jx - 1}" y="${dropY + 3.8}" width="3" height="1.4" fill="#ff2e44"/>` +
+                `<rect x="${jx - 0.2}" y="${dropY + 6}" width="1.5" height="1.5" fill="#ffffff"/>` +
+                `<rect x="${jx - 0.2}" y="${dropY + 8}" width="1.5" height="1.5" fill="#34eb74"/>` +
+                `</g>`;
+            } else if (pKind === 6) {
               const dropY = 25;
-              pendantsSvg += `<g class="xmas-pendant" style="--sway-dur:${swayDur}s;--sway-delay:${swayDelay}s" shape-rendering="crispEdges">` +
-                `<rect x="${jx}" y="10" width="1" height="${dropY - 10}" fill="rgba(255,255,255,.78)"/>` +
-                `<g fill="#ffe24a" filter="drop-shadow(0 0 6px rgba(255,226,74,.92))">` +
-                `<rect x="${jx - 1}" y="${dropY}" width="3" height="13"/>` +
-                `<rect x="${jx - 5}" y="${dropY + 5}" width="11" height="3"/>` +
-                `<rect x="${jx - 3}" y="${dropY + 4}" width="7" height="5"/>` +
-                `<rect x="${jx - 1}" y="${dropY + 5}" width="3" height="3" fill="#ffffff"/>` +
+              pendantsSvg += `<g shape-rendering="crispEdges">` +
+                `<circle cx="${jx}" cy="${dropY + 6}" r="11" fill="url(#xg-green)"/>` +
+                `<rect x="${jx}" y="10" width="1.15" height="${dropY - 10}" fill="${pCordCol}"/>` +
+                `<rect x="${jx - 3}" y="${dropY}" width="2.2" height="2" fill="#ff384e"/>` +
+                `<rect x="${jx + 1.8}" y="${dropY}" width="2.2" height="2" fill="#ff384e"/>` +
+                `<rect x="${jx - 0.8}" y="${dropY + 0.6}" width="2.6" height="1.4" fill="#ffe24a"/>` +
+                `<rect x="${jx - 4}" y="${dropY + 2}" width="9" height="8.5" fill="#189c4e"/>` +
+                `<rect x="${jx - 0.6}" y="${dropY + 2}" width="2.2" height="8.5" fill="#ffe24a"/>` +
+                `<rect x="${jx - 4}" y="${dropY + 5.2}" width="9" height="2" fill="#ffe24a"/>` +
+                `</g>`;
+            } else {
+              const dropY = 24;
+              pendantsSvg += `<g shape-rendering="crispEdges">` +
+                `<circle cx="${jx}" cy="${dropY + 6}" r="12" fill="url(#xg-yellow)"/>` +
+                `<rect x="${jx}" y="10" width="1.15" height="${dropY - 10}" fill="${pCordCol}"/>` +
+                `<g fill="#ffe24a">` +
+                `<rect x="${jx - 0.6}" y="${dropY}" width="2.2" height="14"/>` +
+                `<rect x="${jx - 5.5}" y="${dropY + 5.8}" width="12" height="2.2"/>` +
+                `<rect x="${jx - 2.2}" y="${dropY + 4.4}" width="5.4" height="5"/>` +
+                `<rect x="${jx - 0.6}" y="${dropY + 3.5}" width="2.2" height="6.8" fill="#fff7bf"/>` +
+                `<rect x="${jx - 2.8}" y="${dropY + 6.2}" width="6.6" height="1.4" fill="#fff7bf"/>` +
                 `</g></g>`;
             }
 
-            // 冬青叶 + 圣诞红金像素蝴蝶结扣
-            bowsSvg += `<g shape-rendering="crispEdges" filter="drop-shadow(0 2px 3px rgba(0,0,0,.52))">` +
+            bowsSvg += `<g shape-rendering="crispEdges">` +
+              `<rect x="${jx - 14}" y="5" width="2" height="5" fill="#ffffff"/>` +
+              `<rect x="${jx - 13.5}" y="10" width="1" height="3.5" fill="#cbeeff"/>` +
+              `<rect x="${jx + 13}" y="5" width="2" height="6" fill="#ffffff"/>` +
+              `<rect x="${jx + 13.5}" y="11" width="1" height="4" fill="#cbeeff"/>` +
+              `<rect x="${jx - 7}" y="4" width="16" height="6" fill="rgba(0,0,0,.34)"/>` +
               `<rect x="${jx - 11}" y="3" width="4" height="3" fill="#1ea857"/>` +
               `<rect x="${jx + 8}" y="3" width="4" height="3" fill="#1ea857"/>` +
               `<rect x="${jx - 7}" y="2" width="5" height="5" fill="#e1263c"/>` +
@@ -11615,18 +11926,520 @@
           }
         }
 
-        lightsHost.innerHTML = `<svg class="xmas-lights-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMinYMin meet">` +
-          `<path class="xmas-subwire" d="${subWireD}"/>` +
+        const defsSvg = `<defs>` +
+          `<style>.xmas-bulb-yellow{fill:#ffe24a}.xmas-bulb-green{fill:#34eb74}.xmas-bulb-red{fill:#ff384e}.xmas-bulb-purple{fill:#dc5eff}.xmas-bulb-blue{fill:#46beff}</style>` +
+          `<radialGradient id="xg-yellow"><stop offset="0%" stop-color="#ffe24a" stop-opacity=".62"/><stop offset="48%" stop-color="#ffcc24" stop-opacity=".22"/><stop offset="100%" stop-color="#ffcc24" stop-opacity="0"/></radialGradient>` +
+          `<radialGradient id="xg-red"><stop offset="0%" stop-color="#ff384e" stop-opacity=".62"/><stop offset="48%" stop-color="#e1263c" stop-opacity=".22"/><stop offset="100%" stop-color="#e1263c" stop-opacity="0"/></radialGradient>` +
+          `<radialGradient id="xg-blue"><stop offset="0%" stop-color="#46beff" stop-opacity=".62"/><stop offset="48%" stop-color="#2094ff" stop-opacity=".22"/><stop offset="100%" stop-color="#2094ff" stop-opacity="0"/></radialGradient>` +
+          `<radialGradient id="xg-green"><stop offset="0%" stop-color="#34eb74" stop-opacity=".60"/><stop offset="48%" stop-color="#1ac656" stop-opacity=".22"/><stop offset="100%" stop-color="#1ac656" stop-opacity="0"/></radialGradient>` +
+          `<radialGradient id="xg-purple"><stop offset="0%" stop-color="#dc5eff" stop-opacity=".62"/><stop offset="48%" stop-color="#b92eff" stop-opacity=".22"/><stop offset="100%" stop-color="#b92eff" stop-opacity="0"/></radialGradient>` +
+          `</defs>`;
+
+        const wrapSvgUrl = (inner) =>
+          `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMinYMin meet">${defsSvg}${inner}</svg>`)}`;
+
+        // 预烘焙为 3 张 GPU 硬件位图纹理（1 张纯静态松枝挂饰层 + 2 张奇偶相位 GPU 透明度闪烁灯泡层），消除数百个实时 SVG DOM 节点的每帧重绘
+        const staticInner =
+          `<path fill="none" stroke="rgba(44,162,92,.42)" stroke-width="1.2" stroke-linecap="round" d="${subWireD}"/>` +
+          `<path fill="none" stroke="rgba(222,62,80,.38)" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" d="${subWireD}"/>` +
           `${pendantsSvg}` +
-          `<path class="xmas-garland-pine" d="${pineD}"/>` +
-          `<path class="xmas-garland-emerald" d="${pineD}"/>` +
-          `<path class="xmas-wire" d="${snowD}"/>` +
-          `${bulbsSvg}` +
+          `<path fill="none" stroke="rgba(0,0,0,.42)" stroke-width="6.4" stroke-linecap="round" d="${shadowD}"/>` +
+          `<path fill="none" stroke="#11582e" stroke-width="5.4" stroke-linecap="round" d="${pineD}"/>` +
+          `<path fill="none" stroke="#1d944e" stroke-width="2.8" stroke-linecap="round" d="${pineD}"/>` +
+          `<path fill="none" stroke="rgba(255,255,255,.28)" stroke-width="5.4" stroke-linecap="round" d="${snowD}"/>` +
+          `<path fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" d="${snowD}"/>` +
+          `${boughAccentsSvg}` +
+          `${cordsSvg}` +
           `${bowsSvg}` +
-          `</svg>`;
+          `${frontBellsSvg}`;
+
+        lightsHost.innerHTML =
+          `<img class="xmas-lights-layer" decoding="async" alt="" src="${wrapSvgUrl(staticInner)}"/>` +
+          `<img class="xmas-lights-layer xmas-lights-twinkle" style="--tw-dur:2.3s;--tw-delay:0s" decoding="async" alt="" src="${wrapSvgUrl(twinkleBuckets[0])}"/>` +
+          `<img class="xmas-lights-layer xmas-lights-twinkle" style="--tw-dur:2.6s;--tw-delay:1.15s" decoding="async" alt="" src="${wrapSvgUrl(twinkleBuckets[1])}"/>`;
       };
       renderLightsStrand();
-      window.addEventListener('resize', renderLightsStrand, { passive: true });
+      let lightsResizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(lightsResizeTimer);
+        lightsResizeTimer = setTimeout(renderLightsStrand, 120);
+      }, { passive: true });
+    })();
+
+    // 25) 每年 12 月 1 日至 3 月 1 日冬日双响多色像素烟花（左键双击或右键点击触发 + biu～ ban ban 音效，闲置 0% 负载）
+    (() => {
+      const fwCanvas = document.getElementById('winterFireworksCanvas');
+      if (!fwCanvas) return;
+      const ctx = fwCanvas.getContext('2d');
+      if (!ctx) return;
+
+      const isWinterFireworksSeason = () => {
+        const bj = new Date(Date.now() + 8 * 3600 * 1000);
+        const m = bj.getUTCMonth() + 1;
+        const d = bj.getUTCDate();
+        return m === 12 || m === 1 || m === 2 || (m === 3 && d === 1);
+      };
+
+      const FW_PALETTES = [
+        ['#ff334b', '#ff7082', '#ffe24a', '#fff7c2'], // 绯红鎏金
+        ['#38b6ff', '#6ef3ff', '#b5fbff', '#ffffff'], // 冰蓝青钻
+        ['#d100ff', '#ff4ecd', '#f19cff', '#fff0ff'], // 幻末紫粉
+        ['#2ae873', '#8fffb6', '#ffe24a', '#ffffff'], // 翡翠暖金
+        ['#ff6b3d', '#ffa830', '#ffe65e', '#fff5cc'], // 蜜桃琥珀
+        ['#2effc3', '#46beff', '#c96bfa', '#ffffff'], // 极光青紫
+        ['#ff5c93', '#ffa1c6', '#ffe3f0', '#ffffff'], // 樱粉银星
+        ['#ff384e', '#ff9f2e', '#ffe24a', '#34eb74', '#46beff', '#dc5eff', '#ffffff'] // 七彩锦冠
+      ];
+
+      let fwW = 0;
+      let fwH = 0;
+      let fwRaf = null;
+      let fwLastTs = 0;
+      let paletteCursor = (Math.random() * FW_PALETTES.length) | 0;
+      let cachedFwNoiseBuf = null;
+
+      const rockets = [];
+      const pendingBursts = [];
+      const sparks = [];
+      const flashes = [];
+      const MAX_SPARKS = 460;
+
+      const syncFwSize = () => {
+        fwW = Math.max(320, window.innerWidth);
+        fwH = Math.max(240, window.innerHeight);
+        if (fwCanvas.width !== fwW) fwCanvas.width = fwW;
+        if (fwCanvas.height !== fwH) fwCanvas.height = fwH;
+      };
+      syncFwSize();
+      window.addEventListener('resize', syncFwSize, { passive: true });
+
+      const getFwNoiseBuf = (audioCtx) => {
+        if (cachedFwNoiseBuf && cachedFwNoiseBuf.sampleRate === audioCtx.sampleRate) {
+          return cachedFwNoiseBuf;
+        }
+        const len = Math.floor(audioCtx.sampleRate * 0.32);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          ch[i] = Math.random() * 2 - 1;
+        }
+        cachedFwNoiseBuf = buf;
+        return buf;
+      };
+
+      // 合成烟花「biu～ ban ban」专属三段音效：升空口哨尾音 + 两声错落清脆炸响
+      const playWinterFireworkSound = () => {
+        unlockSharedAudio();
+        withAudio((audioCtx, out) => {
+          const t0 = audioCtx.currentTime + 0.006;
+          const biuDur = 0.27;
+          const ban1At = t0 + biuDur;
+          const ban2At = ban1At + 0.17;
+          const pitchMul = 0.94 + Math.random() * 0.14;
+          const noiseBuf = getFwNoiseBuf(audioCtx);
+
+          // 1) biu～：上扬哨音 + 细微气流尾音
+          const whistle = audioCtx.createOscillator();
+          const whistleSub = audioCtx.createOscillator();
+          const whistleGain = audioCtx.createGain();
+          whistle.type = 'sine';
+          whistleSub.type = 'triangle';
+          whistle.frequency.setValueAtTime(410 * pitchMul, t0);
+          whistle.frequency.exponentialRampToValueAtTime(1480 * pitchMul, t0 + biuDur);
+          whistleSub.frequency.setValueAtTime(416 * pitchMul, t0);
+          whistleSub.frequency.exponentialRampToValueAtTime(1495 * pitchMul, t0 + biuDur);
+          whistleGain.gain.setValueAtTime(0.0001, t0);
+          whistleGain.gain.linearRampToValueAtTime(0.115, t0 + 0.028);
+          whistleGain.gain.exponentialRampToValueAtTime(0.075, t0 + biuDur - 0.035);
+          whistleGain.gain.exponentialRampToValueAtTime(0.0001, t0 + biuDur + 0.015);
+
+          const subGain = audioCtx.createGain();
+          subGain.gain.value = 0.35;
+          whistle.connect(whistleGain);
+          whistleSub.connect(subGain);
+          subGain.connect(whistleGain);
+          whistleGain.connect(out);
+          whistle.start(t0);
+          whistleSub.start(t0);
+          whistle.stop(t0 + biuDur + 0.02);
+          whistleSub.stop(t0 + biuDur + 0.02);
+
+          const whooshSrc = audioCtx.createBufferSource();
+          whooshSrc.buffer = noiseBuf;
+          const whooshBp = audioCtx.createBiquadFilter();
+          whooshBp.type = 'bandpass';
+          whooshBp.Q.value = 1.8;
+          whooshBp.frequency.setValueAtTime(920, t0);
+          whooshBp.frequency.exponentialRampToValueAtTime(2600, t0 + biuDur);
+          const whooshGain = audioCtx.createGain();
+          whooshGain.gain.setValueAtTime(0.0001, t0);
+          whooshGain.gain.linearRampToValueAtTime(0.032, t0 + 0.04);
+          whooshGain.gain.exponentialRampToValueAtTime(0.0001, t0 + biuDur);
+          whooshSrc.connect(whooshBp);
+          whooshBp.connect(whooshGain);
+          whooshGain.connect(out);
+          whooshSrc.start(t0);
+          whooshSrc.stop(t0 + biuDur + 0.01);
+
+          // 2) ban + ban：双响礼花爆裂声
+          const scheduleBan = (at, thumpStartHz, thumpEndHz, crackHz, vol) => {
+            const thump = audioCtx.createOscillator();
+            const thumpGain = audioCtx.createGain();
+            thump.type = 'triangle';
+            thump.frequency.setValueAtTime(thumpStartHz, at);
+            thump.frequency.exponentialRampToValueAtTime(thumpEndHz, at + 0.18);
+            thumpGain.gain.setValueAtTime(0.0001, at);
+            thumpGain.gain.linearRampToValueAtTime(0.24 * vol, at + 0.004);
+            thumpGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.19);
+            thump.connect(thumpGain);
+            thumpGain.connect(out);
+            thump.start(at);
+            thump.stop(at + 0.2);
+
+            const popSrc = audioCtx.createBufferSource();
+            popSrc.buffer = noiseBuf;
+            const popBp = audioCtx.createBiquadFilter();
+            popBp.type = 'bandpass';
+            popBp.frequency.setValueAtTime(crackHz, at);
+            popBp.Q.value = 0.92;
+            const popGain = audioCtx.createGain();
+            popGain.gain.setValueAtTime(0.0001, at);
+            popGain.gain.linearRampToValueAtTime(0.23 * vol, at + 0.003);
+            popGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+            popSrc.connect(popBp);
+            popBp.connect(popGain);
+            popGain.connect(out);
+            popSrc.start(at);
+            popSrc.stop(at + 0.23);
+
+            const snapSrc = audioCtx.createBufferSource();
+            snapSrc.buffer = noiseBuf;
+            const snapHp = audioCtx.createBiquadFilter();
+            snapHp.type = 'highpass';
+            snapHp.frequency.value = 2900;
+            const snapGain = audioCtx.createGain();
+            snapGain.gain.setValueAtTime(0.0001, at);
+            snapGain.gain.linearRampToValueAtTime(0.075 * vol, at + 0.002);
+            snapGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.085);
+            snapSrc.connect(snapHp);
+            snapHp.connect(snapGain);
+            snapGain.connect(out);
+            snapSrc.start(at);
+            snapSrc.stop(at + 0.095);
+          };
+
+          scheduleBan(ban1At, 188 * pitchMul, 45, 960, 1.0);
+          scheduleBan(ban2At, 224 * pitchMul, 52, 1360, 0.92);
+        });
+      };
+
+      const spawnFireworkBurst = (bx, by, palette, count, speedScale) => {
+        flashes.push({
+          x: bx,
+          y: by,
+          r: 18 * speedScale,
+          color: palette[0],
+          life: 1
+        });
+        if (sparks.length > MAX_SPARKS) {
+          sparks.splice(0, sparks.length - MAX_SPARKS + count);
+        }
+        const baseRot = Math.random() * Math.PI * 2;
+        for (let i = 0; i < count; i++) {
+          const isInner = i % 4 === 0;
+          const angle = baseRot + (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
+          const spd = (isInner ? (1.35 + Math.random() * 1.45) : (2.75 + Math.random() * 2.25)) * speedScale;
+          const col = palette[i % palette.length];
+          sparks.push({
+            x: bx,
+            y: by,
+            px: bx,
+            py: by,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd - 0.32,
+            color: col,
+            size: (i % 5 === 0) ? 4 : (isInner ? 2 : 3),
+            life: 1,
+            decay: 0.015 + Math.random() * 0.011,
+            gravity: 0.056,
+            drag: 0.971,
+            twinkle: i % 3 === 0
+          });
+        }
+      };
+
+      const stepFireworks = (now) => {
+        if (document.hidden) {
+          rockets.length = 0;
+          pendingBursts.length = 0;
+          sparks.length = 0;
+          flashes.length = 0;
+          ctx.clearRect(0, 0, fwW, fwH);
+          fwRaf = null;
+          return;
+        }
+        const dtMs = fwLastTs ? Math.min(48, Math.max(6, now - fwLastTs)) : 16.67;
+        const dt = dtMs / 16.67;
+        fwLastTs = now;
+
+        ctx.clearRect(0, 0, fwW, fwH);
+
+        // 1) 升空烟花弹（biu～）
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.elapsed += dtMs;
+          const p = Math.min(1, r.elapsed / r.dur);
+          const ease = 1 - (1 - p) * (1 - p);
+          const curX = r.sx + (r.tx - r.sx) * ease;
+          const curY = r.sy + (r.ty - r.sy) * ease;
+
+          if (sparks.length < MAX_SPARKS) {
+            sparks.push({
+              x: curX + (Math.random() - 0.5) * 2.4,
+              y: curY + 3,
+              px: curX,
+              py: curY,
+              vx: (Math.random() - 0.5) * 0.55,
+              vy: 0.65 + Math.random() * 0.75,
+              color: (r.step % 2 === 0) ? '#ffe77a' : r.palA[0],
+              size: 2,
+              life: 0.78,
+              decay: 0.055,
+              gravity: 0.03,
+              drag: 0.94,
+              twinkle: false
+            });
+          }
+          r.step += 1;
+
+          const rx = (curX + 0.5) | 0;
+          const ry = (curY + 0.5) | 0;
+          ctx.globalAlpha = 0.34;
+          ctx.fillStyle = r.palA[0];
+          ctx.fillRect(rx - 3, ry - 3, 7, 7);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#fff9d2';
+          ctx.fillRect(rx - 1, ry - 2, 3, 4);
+
+          if (p >= 1) {
+            // 第一声 ban：主礼花绽放 + 预约 170ms 后第二声 ban 副礼花绽放
+            spawnFireworkBurst(r.tx, r.ty, r.palA, 34, 1.0);
+            pendingBursts.push({
+              remain: 170,
+              x: r.tx2,
+              y: r.ty2,
+              pal: r.palB
+            });
+            rockets.splice(i, 1);
+          }
+        }
+
+        // 2) 第二响（ban #2）延迟绽放队列
+        for (let i = pendingBursts.length - 1; i >= 0; i--) {
+          const b = pendingBursts[i];
+          b.remain -= dtMs;
+          if (b.remain <= 0) {
+            spawnFireworkBurst(b.x, b.y, b.pal, 28, 0.9);
+            pendingBursts.splice(i, 1);
+          }
+        }
+
+        // 3) 炸点中心像素闪光
+        for (let i = flashes.length - 1; i >= 0; i--) {
+          const fl = flashes[i];
+          fl.life -= 0.11 * dt;
+          if (fl.life <= 0) {
+            flashes.splice(i, 1);
+            continue;
+          }
+          const s = Math.max(4, (fl.r * fl.life) | 0);
+          const fx = (fl.x + 0.5) | 0;
+          const fy = (fl.y + 0.5) | 0;
+          ctx.globalAlpha = fl.life * 0.42;
+          ctx.fillStyle = fl.color;
+          ctx.fillRect(fx - s, fy - s, s * 2, s * 2);
+          ctx.globalAlpha = fl.life * 0.85;
+          ctx.fillStyle = '#ffffff';
+          const cs = Math.max(2, (s * 0.42) | 0);
+          ctx.fillRect(fx - cs, fy - cs, cs * 2, cs * 2);
+        }
+
+        // 4) 多色像素花火粒子与尾迹
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.px = sp.x;
+          sp.py = sp.y;
+          const dragPow = Math.pow(sp.drag, dt);
+          sp.vx *= dragPow;
+          sp.vy = sp.vy * dragPow + sp.gravity * dt;
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.life -= sp.decay * dt;
+          if (sp.life <= 0 || sp.y > fwH + 24) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          if (sp.twinkle && sp.life < 0.36 && (((now * 0.04 + i) | 0) % 2 === 0)) {
+            continue;
+          }
+          const sx = (sp.x + 0.5) | 0;
+          const sy = (sp.y + 0.5) | 0;
+          const tx = (sp.px + 0.5) | 0;
+          const ty = (sp.py + 0.5) | 0;
+          const alpha = Math.min(1, sp.life * 1.18);
+
+          ctx.globalAlpha = alpha * 0.42;
+          ctx.fillStyle = sp.color;
+          ctx.fillRect(tx, ty, Math.max(2, sp.size - 1), Math.max(2, sp.size - 1));
+
+          ctx.globalAlpha = alpha;
+          ctx.fillRect(sx, sy, sp.size, sp.size);
+          if (sp.life > 0.62 && sp.size >= 3) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(sx, sy, 1, 1);
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        if (rockets.length || pendingBursts.length || sparks.length || flashes.length) {
+          fwRaf = requestAnimationFrame(stepFireworks);
+        } else {
+          ctx.clearRect(0, 0, fwW, fwH);
+          fwRaf = null;
+          fwLastTs = 0;
+        }
+      };
+
+      const launchWinterFirework = (clientX, clientY) => {
+        syncFwSize();
+        const tx = Math.max(24, Math.min(fwW - 24, clientX));
+        const ty = Math.max(28, Math.min(fwH - 36, clientY));
+        const sx = Math.max(18, Math.min(fwW - 18, tx + (Math.random() - 0.5) * 24));
+        const sy = Math.min(fwH + 10, ty + 118 + Math.random() * 32);
+
+        const idxA = (paletteCursor + ((Math.random() * 2) | 0)) % FW_PALETTES.length;
+        paletteCursor = (idxA + 1) % FW_PALETTES.length;
+        const idxB = (idxA + 2 + ((Math.random() * (FW_PALETTES.length - 3)) | 0)) % FW_PALETTES.length;
+
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        const tx2 = Math.max(24, Math.min(fwW - 24, tx + dir * (26 + Math.random() * 22)));
+        const ty2 = Math.max(24, Math.min(fwH - 36, ty - (12 + Math.random() * 22)));
+
+        rockets.push({
+          sx,
+          sy,
+          tx,
+          ty,
+          tx2,
+          ty2,
+          elapsed: 0,
+          dur: 270,
+          step: 0,
+          palA: FW_PALETTES[idxA],
+          palB: FW_PALETTES[idxB]
+        });
+
+        playWinterFireworkSound();
+        if (!fwRaf) {
+          fwLastTs = 0;
+          fwRaf = requestAnimationFrame(stepFireworks);
+        }
+      };
+
+      const FW_IGNORE_SELECTOR = [
+        '#heroPortrait',
+        '#catButton',
+        '#catSlot',
+        '#lampButton',
+        '#lampSlot',
+        '#xmasTreeStage',
+        '#xmasGift',
+        '#xmasGreeting',
+        'button',
+        'a',
+        'input',
+        'textarea',
+        'select',
+        '[role="button"]',
+        '.secret-tag',
+        '.hero-face',
+        '.eyebrow',
+        '#observationHud',
+        '#copyrightText',
+        '#footerSlogan',
+        '.dropped-icecream',
+        '.dropped-scallion',
+        '.dossier-backdrop',
+        '.source-backdrop'
+      ].join(', ');
+
+      const canTriggerFirework = (e) => {
+        if (!isWinterFireworksSeason()) return false;
+        const dossierEl = document.getElementById('dossierBackdrop');
+        const sourceEl = document.getElementById('sourceModalBackdrop');
+        if ((dossierEl && !dossierEl.hidden) || (sourceEl && !sourceEl.hidden)) return false;
+        if (typeof isAnyDragging === 'function' && isAnyDragging()) return false;
+        const rawTarget = e.target;
+        const elTarget = (rawTarget && rawTarget.nodeType === 3) ? rawTarget.parentElement : rawTarget;
+        if (elTarget && elTarget.closest && elTarget.closest(FW_IGNORE_SELECTOR)) return false;
+        return true;
+      };
+
+      const clearBlankSelection = (target) => {
+        const el = (target && target.nodeType === 3) ? target.parentElement : target;
+        if (el === document.body || (el && el.matches && el.matches('main, section, .wrap, .hero, .grid, .profile-layout, .lamp-row, .portrait'))) {
+          try {
+            const sel = window.getSelection && window.getSelection();
+            if (sel) sel.removeAllRanges();
+          } catch (_) {}
+        }
+      };
+
+      // 兼容内嵌预览（CDP clickCount=1）、触控板微移与原生浏览器：通过两次独立左键 click 时间窗判据 + 原生 dblclick 去重兜底
+      let lastLeftClickAt = 0;
+      let lastLeftClickX = -999;
+      let lastLeftClickY = -999;
+      let lastDblFireAt = 0;
+
+      window.addEventListener('click', (e) => {
+        if (typeof e.button === 'number' && e.button !== 0) return;
+        const now = performance.now();
+        if (now - lastDblFireAt < 320) return;
+        if (!canTriggerFirework(e)) {
+          lastLeftClickAt = 0;
+          return;
+        }
+        const gap = now - lastLeftClickAt;
+        const dist = Math.hypot(e.clientX - lastLeftClickX, e.clientY - lastLeftClickY);
+        if (gap >= 25 && gap <= 480 && dist <= 44) {
+          lastLeftClickAt = 0;
+          lastDblFireAt = now;
+          clearBlankSelection(e.target);
+          launchWinterFirework(e.clientX, e.clientY);
+        } else {
+          lastLeftClickAt = now;
+          lastLeftClickX = e.clientX;
+          lastLeftClickY = e.clientY;
+        }
+      }, { passive: true });
+
+      window.addEventListener('dblclick', (e) => {
+        if (e.button !== 0 || !canTriggerFirework(e)) return;
+        if (performance.now() - lastDblFireAt < 550) return;
+        lastDblFireAt = performance.now();
+        lastLeftClickAt = 0;
+        clearBlankSelection(e.target);
+        launchWinterFirework(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('contextmenu', (e) => {
+        if (e.pointerType === 'touch') return;
+        if (!canTriggerFirework(e)) return;
+        const sel = window.getSelection && window.getSelection();
+        if (sel && sel.toString().trim().length > 0) return;
+        e.preventDefault();
+        launchWinterFirework(e.clientX, e.clientY);
+      });
     })();
   </script>
 </body>
