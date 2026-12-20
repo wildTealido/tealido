@@ -2175,6 +2175,19 @@
       pointer-events: none;
       image-rendering: pixelated;
     }
+    html.is-wallpaper-fs,
+    body.is-wallpaper-fs {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html.is-wallpaper-fs::-webkit-scrollbar,
+    body.is-wallpaper-fs::-webkit-scrollbar {
+      display: none;
+    }
+    body.is-wallpaper-fs.is-cursor-idle,
+    body.is-wallpaper-fs.is-cursor-idle * {
+      cursor: none !important;
+    }
     @media print {
       .xmas-snow-canvas, .xmas-lights, .xmas-tree-stage, .xmas-gift-btn, .xmas-snowman, .winter-fireworks-canvas { display: none !important; }
     }
@@ -8722,7 +8735,10 @@
         } else if (e.key.toLowerCase() === 's') {
           triggerFooterSlogan('想把整个基地打包带走吗O.o', 2000);
         } else if (e.key.toLowerCase() === 'f') {
-          triggerFooterSlogan('别 Ctrl+F 翻找了，冰淇淋藏得很严实O.o', 2000);
+          const isMacCmdF = /Mac/i.test(navigator.platform || navigator.userAgent || '') && e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey;
+          if (!isMacCmdF) {
+            triggerFooterSlogan('别 Ctrl+F 翻找了，冰淇淋藏得很严实O.o', 2000);
+          }
         } else if (e.key.toLowerCase() === 'p') {
           unlockSecret('print_secret');
         }
@@ -10401,18 +10417,90 @@
       });
     })();
 
-    // 14) 浏览器全屏模式切换抓包（支持 Fullscreen API 及 F11/窗口全屏）
+    // 14) PC 端全屏壁纸模式（Windows: Alt+Enter / F11 / F12；Mac: Fn+F11 / Fn+F12 / Command+F / Option+Enter；同步触发全屏抓包彩蛋）
     (() => {
-      const detectFullscreen = () => Boolean(
+      const isMacPlatform = /Mac/i.test(navigator.platform || navigator.userAgent || '');
+      const isApiFullscreen = () => Boolean(
         document.fullscreenElement
         || document.webkitFullscreenElement
+        || document.msFullscreenElement
+      );
+      const detectFullscreen = () => Boolean(
+        isApiFullscreen()
         || (window.screen && window.innerHeight >= window.screen.height - 6 && window.innerWidth >= window.screen.width - 6)
       );
       let wasFs = detectFullscreen();
       let lastFsNotifyAt = 0;
+      let idleCursorTimer = null;
+      let wallpaperWakeLock = null;
+
+      const releaseWallpaperWakeLock = () => {
+        if (!wallpaperWakeLock) return;
+        const lock = wallpaperWakeLock;
+        wallpaperWakeLock = null;
+        try { lock.release().catch(() => {}); } catch (_) {}
+      };
+
+      const requestWallpaperWakeLock = () => {
+        if (!('wakeLock' in navigator) || !navigator.wakeLock || wallpaperWakeLock || document.hidden) return;
+        try {
+          navigator.wakeLock.request('screen').then((lock) => {
+            wallpaperWakeLock = lock;
+            lock.addEventListener('release', () => {
+              if (wallpaperWakeLock === lock) wallpaperWakeLock = null;
+            });
+          }).catch(() => {});
+        } catch (_) {}
+      };
+
+      const clearIdleCursor = () => {
+        clearTimeout(idleCursorTimer);
+        idleCursorTimer = null;
+        document.body.classList.remove('is-cursor-idle');
+      };
+
+      const armIdleCursor = () => {
+        clearIdleCursor();
+        if (!detectFullscreen()) return;
+        idleCursorTimer = setTimeout(() => {
+          if (detectFullscreen()) document.body.classList.add('is-cursor-idle');
+        }, 3500);
+      };
+
+      const syncWallpaperModeClass = (active) => {
+        document.documentElement.classList.toggle('is-wallpaper-fs', active);
+        document.body.classList.toggle('is-wallpaper-fs', active);
+        if (active) {
+          armIdleCursor();
+          requestWallpaperWakeLock();
+        } else {
+          clearIdleCursor();
+          releaseWallpaperWakeLock();
+        }
+      };
+
+      const enterWallpaperFullscreen = () => {
+        const root = document.documentElement;
+        const req = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
+        if (!req) return;
+        try {
+          const res = req.call(root);
+          if (res && typeof res.catch === 'function') res.catch(() => {});
+        } catch (_) {}
+      };
+
+      const exitWallpaperFullscreen = () => {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+        if (!exit) return;
+        try {
+          const res = exit.call(document);
+          if (res && typeof res.catch === 'function') res.catch(() => {});
+        } catch (_) {}
+      };
 
       const checkFullscreenChange = () => {
         const nowFs = detectFullscreen();
+        syncWallpaperModeClass(nowFs);
         if (nowFs === wasFs) return;
         wasFs = nowFs;
         const now = Date.now();
@@ -10425,8 +10513,51 @@
         triggerPortraitSpeech(msg, window.innerWidth * 0.5, 108);
       };
 
+      const isFsModalBlocked = () => {
+        const srcBd = document.getElementById('sourceModalBackdrop');
+        return isDossierOpen() || Boolean(srcBd && !srcBd.hidden);
+      };
+
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        if (e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable)) return;
+        const keyLower = (e.key || '').toLowerCase();
+        const isAltEnter = e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === 'Enter' || e.code === 'Enter');
+        const isF11 = !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.key === 'F11' || e.code === 'F11');
+        const isF12 = !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.key === 'F12' || e.code === 'F12');
+        const isMacCmdF = isMacPlatform && e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && keyLower === 'f';
+        if (!isAltEnter && !isF11 && !isF12 && !isMacCmdF) return;
+        if (isFsModalBlocked() && isMacCmdF) return;
+
+        // 若处于浏览器原生 F11 全屏而非 Fullscreen API，按 F11 时交还浏览器自行退出
+        if (isF11 && !isApiFullscreen() && detectFullscreen()) return;
+
+        e.preventDefault();
+        if (isApiFullscreen()) {
+          exitWallpaperFullscreen();
+        } else {
+          enterWallpaperFullscreen();
+        }
+      }, true);
+
+      ['pointermove', 'pointerdown', 'wheel', 'keydown'].forEach((evt) => {
+        window.addEventListener(evt, () => {
+          if (document.body.classList.contains('is-wallpaper-fs')) armIdleCursor();
+        }, { passive: true });
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && detectFullscreen()) {
+          requestWallpaperWakeLock();
+        } else if (document.hidden) {
+          releaseWallpaperWakeLock();
+        }
+      });
+
+      syncWallpaperModeClass(wasFs);
       document.addEventListener('fullscreenchange', checkFullscreenChange);
       document.addEventListener('webkitfullscreenchange', checkFullscreenChange);
+      document.addEventListener('msfullscreenchange', checkFullscreenChange);
       window.addEventListener('resize', checkFullscreenChange, { passive: true });
     })();
 
