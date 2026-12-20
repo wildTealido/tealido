@@ -1204,6 +1204,12 @@
     .ticker-track { transition: transform .55s cubic-bezier(.2, .75, .25, 1); }
     .ticker-item { height: 66px; display: flex; align-items: center; padding-left: calc(1em + 10px); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .03em; white-space: normal; user-select: none; -webkit-user-select: none; }
     .ticker-item.is-active { user-select: text; -webkit-user-select: text; cursor: text; }
+    .ticker-item.is-stare-panicking { animation: tickerStareShake .14s ease-in-out infinite; }
+    @keyframes tickerStareShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
     footer { padding: 30px 0 50px; color: var(--muted); font-size: 13px; text-shadow: var(--stroke-compact); }
     .footer-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
     #copyrightText { flex: 0 0 auto; white-space: nowrap; }
@@ -1894,6 +1900,82 @@
     .xmas-snowman.is-happy svg {
       animation: snowmanGiftJoy .54s cubic-bezier(.22, 1.38, .36, 1) 2;
     }
+    .xmas-snowman.is-scallion-dodging {
+      transition: transform .15s cubic-bezier(.18, .9, .32, 1);
+      z-index: 45;
+    }
+    .xmas-snowman.is-scallion-returning {
+      transition: transform .42s cubic-bezier(.22, 1, .36, 1);
+      z-index: 45;
+    }
+    .snowman-parasol {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: 24% 100%;
+      transform: scale(.22) translateY(8px);
+      transition: opacity .36s ease, transform .42s cubic-bezier(.22, 1.32, .36, 1);
+      pointer-events: none;
+    }
+    .xmas-snowman.has-parasol .snowman-parasol {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    .xmas-snowman.has-parasol.is-parasol-tilted .snowman-parasol {
+      transform: scale(1) rotate(-26deg) translate(-1.2px, 2.2px);
+    }
+    .snowman-part {
+      transform-box: fill-box;
+      transform-origin: center;
+      translate: 0px 0px;
+      rotate: 0deg;
+      transition: transform .52s cubic-bezier(.22, 1.38, .36, 1), translate .58s cubic-bezier(.22, 1.38, .36, 1), rotate .58s cubic-bezier(.22, 1.38, .36, 1);
+    }
+    .xmas-snowman.is-cat-perched .snowman-part-hat {
+      transform: translateY(1.8px) scale(1.07, .80);
+    }
+    .xmas-snowman.is-cat-perched .snowman-part-head {
+      transform: translateY(.9px) scale(1.03, .94);
+    }
+    .xmas-snowman.is-reassembling svg {
+      animation: snowmanReassemblePop .46s cubic-bezier(.22, 1.36, .36, 1);
+    }
+    @keyframes snowmanReassemblePop {
+      0% { transform: scale(1, 1); }
+      34% { transform: scale(1.10, .88) translateY(2px); }
+      70% { transform: scale(.96, 1.06) translateY(-2px); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+    .xmas-snowman.is-snowman-zerog .snowman-part-hat {
+      translate: -4.5px -15px;
+      rotate: -19deg;
+      animation: snowmanPartBobA 4.2s ease-in-out infinite alternate;
+    }
+    .xmas-snowman.is-snowman-zerog .snowman-part-head {
+      translate: 5px -8.5px;
+      rotate: 15deg;
+      animation: snowmanPartBobB 4.7s ease-in-out infinite alternate;
+    }
+    .xmas-snowman.is-snowman-zerog .snowman-part-body {
+      translate: -2.8px -3px;
+      rotate: -6deg;
+      animation: snowmanPartBobA 5.2s ease-in-out infinite alternate;
+    }
+    .xmas-snowman.is-snowman-zerog .snowman-part-base {
+      translate: 1.8px 1px;
+      rotate: 3deg;
+      animation: snowmanPartBobB 4.5s ease-in-out infinite alternate;
+    }
+    .xmas-snowman.is-snowman-zerog.has-parasol .snowman-parasol {
+      transform: scale(1) translate(-3px, -7px) rotate(-10deg);
+    }
+    @keyframes snowmanPartBobA {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(2px, -3.2px) rotate(7deg); }
+    }
+    @keyframes snowmanPartBobB {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(-2px, -2.8px) rotate(-7deg); }
+    }
     @keyframes snowmanGiftJoy {
       0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
       30% { transform: translateY(-10px) scale(.94, 1.08) rotate(-4deg); }
@@ -2543,55 +2625,88 @@
       <g class="lamp-filament"><rect x="6" y="4" width="1" height="3"/><rect x="9" y="4" width="1" height="3"/><rect x="7" y="6" width="2" height="1"/></g>
     </g></svg></button></div><div class="lamp-copy"><p id="lampMessage" aria-live="polite">It’s time to sleep!</p></div></div><div class="xmas-snowman" id="xmasSnowman" aria-hidden="true">
       <svg viewBox="0 0 32 40" shape-rendering="crispEdges">
+        <!-- 灯泡 5 档太阳持续 5 秒时雪人悄悄撑起的迷你红白像素小阳伞 -->
+        <g class="snowman-parasol">
+          <rect x="9.6" y="-5" width="1.6" height="5" fill="#d9a354" />
+          <rect x="8.6" y="0" width="1.6" height="5" fill="#d9a354" />
+          <rect x="7.6" y="5" width="1.6" height="5" fill="#d9a354" />
+          <rect x="6.6" y="10" width="1.6" height="5" fill="#d9a354" />
+          <rect x="5.6" y="15" width="1.6" height="5" fill="#d9a354" />
+          <rect x="4.6" y="19.5" width="2.2" height="2" fill="#8b5435" />
+          <rect x="9.6" y="-5" width="0.7" height="5" fill="#ffe09e" />
+          <rect x="8.6" y="0" width="0.7" height="5" fill="#ffe09e" />
+          <rect x="7.6" y="5" width="0.7" height="5" fill="#ffe09e" />
+          <rect x="6.6" y="10" width="0.7" height="5" fill="#ffe09e" />
+          <rect x="5.6" y="15" width="0.7" height="5" fill="#ffe09e" />
+          <rect x="10.2" y="-12.4" width="2" height="1.6" fill="#ffe24a" />
+          <rect x="7.2" y="-10.8" width="8" height="1.8" fill="#e1263c" />
+          <rect x="10.0" y="-10.8" width="2.4" height="1.8" fill="#ffffff" />
+          <rect x="3.2" y="-9.0" width="16" height="2.0" fill="#e1263c" />
+          <rect x="5.2" y="-9.0" width="2.4" height="2.0" fill="#ffffff" />
+          <rect x="10.0" y="-9.0" width="2.4" height="2.0" fill="#ffffff" />
+          <rect x="14.8" y="-9.0" width="2.4" height="2.0" fill="#ffffff" />
+          <rect x="-0.8" y="-7.0" width="24" height="2.4" fill="#e1263c" />
+          <rect x="3.2" y="-7.0" width="3.0" height="2.4" fill="#ffffff" />
+          <rect x="9.8" y="-7.0" width="2.8" height="2.4" fill="#ffffff" />
+          <rect x="16.2" y="-7.0" width="3.0" height="2.4" fill="#ffffff" />
+          <rect x="-0.8" y="-4.6" width="24" height="1.2" fill="#b3162a" />
+          <rect x="3.2" y="-4.6" width="3.0" height="1.2" fill="#dceeff" />
+          <rect x="9.8" y="-4.6" width="2.8" height="1.2" fill="#dceeff" />
+          <rect x="16.2" y="-4.6" width="3.0" height="1.2" fill="#dceeff" />
+        </g>
         <!-- 黑色像素礼帽 + 帽顶积雪 + 红丝带与冬青叶 -->
-        <rect x="10" y="2" width="10" height="1.5" fill="#ffffff" />
-        <rect x="10" y="3.5" width="10" height="5.5" fill="#171221" />
-        <rect x="11" y="4" width="2" height="4" fill="#322846" />
-        <rect x="10" y="7" width="10" height="2" fill="#e1263c" />
-        <rect x="18" y="6" width="2" height="2" fill="#1ea857" />
-        <rect x="17" y="7" width="1.5" height="1.5" fill="#ffe24a" />
-        <rect x="7" y="9" width="16" height="2" fill="#171221" />
-        <!-- 树枝小手 -->
-        <rect x="3" y="21" width="5" height="1.6" fill="#7c4a2b" />
-        <rect x="2" y="19.5" width="2" height="1.6" fill="#7c4a2b" />
-        <rect x="22" y="21" width="5" height="1.6" fill="#7c4a2b" />
-        <rect x="26" y="19.5" width="2" height="1.6" fill="#7c4a2b" />
-        <!-- 雪人脑袋 -->
-        <rect x="10" y="11" width="10" height="2" fill="#ffffff" />
-        <rect x="9" y="13" width="12" height="6" fill="#ffffff" />
-        <rect x="19" y="13" width="2" height="6" fill="#cde6ff" />
-        <!-- 煤球豆豆眼、腮红与胡萝卜鼻 -->
-        <rect x="12" y="14" width="1.8" height="2" fill="#111111" />
-        <rect x="17" y="14" width="1.8" height="2" fill="#111111" />
-        <rect x="10.5" y="16.5" width="2" height="1.3" fill="#ff94a6" />
-        <rect x="18.5" y="16.5" width="2" height="1.3" fill="#ff94a6" />
-        <rect x="15" y="15.6" width="4.5" height="1.8" fill="#ff7f24" />
-        <rect x="19.5" y="16" width="1.5" height="1.2" fill="#ff9d47" />
-        <!-- 雪人圆肚子 -->
-        <rect x="8" y="21" width="14" height="3" fill="#ffffff" />
-        <rect x="7" y="24" width="16" height="9" fill="#ffffff" />
-        <rect x="8" y="33" width="14" height="3" fill="#ffffff" />
-        <rect x="20" y="24" width="3" height="9" fill="#cde6ff" />
-        <rect x="10" y="34" width="12" height="2" fill="#cde6ff" />
-        <!-- 红白条纹像素围巾与垂尾 -->
-        <rect x="9" y="19" width="12" height="2.6" fill="#e1263c" />
-        <rect x="11" y="19" width="2" height="2.6" fill="#ffffff" />
-        <rect x="16" y="19" width="2" height="2.6" fill="#ffffff" />
-        <rect x="17" y="21.6" width="3" height="6.5" fill="#e1263c" />
-        <rect x="17" y="24" width="3" height="1.8" fill="#ffffff" />
-        <rect x="17" y="28.1" width="3" height="1.4" fill="#ffe24a" />
-        <!-- 肚子纽扣 -->
-        <rect x="13.5" y="25" width="2" height="2" fill="#171221" />
-        <rect x="13.5" y="29" width="2" height="2" fill="#171221" />
+        <g class="snowman-part snowman-part-hat">
+          <rect x="10" y="2" width="10" height="1.5" fill="#ffffff" />
+          <rect x="10" y="3.5" width="10" height="5.5" fill="#171221" />
+          <rect x="11" y="4" width="2" height="4" fill="#322846" />
+          <rect x="10" y="7" width="10" height="2" fill="#e1263c" />
+          <rect x="18" y="6" width="2" height="2" fill="#1ea857" />
+          <rect x="17" y="7" width="1.5" height="1.5" fill="#ffe24a" />
+          <rect x="7" y="9" width="16" height="2" fill="#171221" />
+        </g>
+        <!-- 雪人脑袋 + 煤球豆豆眼、腮红与胡萝卜鼻 -->
+        <g class="snowman-part snowman-part-head">
+          <rect x="10" y="11" width="10" height="2" fill="#ffffff" />
+          <rect x="9" y="13" width="12" height="6" fill="#ffffff" />
+          <rect x="19" y="13" width="2" height="6" fill="#cde6ff" />
+          <rect x="12" y="14" width="1.8" height="2" fill="#111111" />
+          <rect x="17" y="14" width="1.8" height="2" fill="#111111" />
+          <rect x="10.5" y="16.5" width="2" height="1.3" fill="#ff94a6" />
+          <rect x="18.5" y="16.5" width="2" height="1.3" fill="#ff94a6" />
+          <rect x="15" y="15.6" width="4.5" height="1.8" fill="#ff7f24" />
+          <rect x="19.5" y="16" width="1.5" height="1.2" fill="#ff9d47" />
+        </g>
+        <!-- 树枝小手 + 雪人圆肚子 + 红白条纹像素围巾与肚子纽扣 -->
+        <g class="snowman-part snowman-part-body">
+          <rect x="3" y="21" width="5" height="1.6" fill="#7c4a2b" />
+          <rect x="2" y="19.5" width="2" height="1.6" fill="#7c4a2b" />
+          <rect x="22" y="21" width="5" height="1.6" fill="#7c4a2b" />
+          <rect x="26" y="19.5" width="2" height="1.6" fill="#7c4a2b" />
+          <rect x="8" y="21" width="14" height="3" fill="#ffffff" />
+          <rect x="7" y="24" width="16" height="9" fill="#ffffff" />
+          <rect x="8" y="33" width="14" height="3" fill="#ffffff" />
+          <rect x="20" y="24" width="3" height="9" fill="#cde6ff" />
+          <rect x="10" y="34" width="12" height="2" fill="#cde6ff" />
+          <rect x="9" y="19" width="12" height="2.6" fill="#e1263c" />
+          <rect x="11" y="19" width="2" height="2.6" fill="#ffffff" />
+          <rect x="16" y="19" width="2" height="2.6" fill="#ffffff" />
+          <rect x="17" y="21.6" width="3" height="6.5" fill="#e1263c" />
+          <rect x="17" y="24" width="3" height="1.8" fill="#ffffff" />
+          <rect x="17" y="28.1" width="3" height="1.4" fill="#ffe24a" />
+          <rect x="13.5" y="25" width="2" height="2" fill="#171221" />
+          <rect x="13.5" y="29" width="2" height="2" fill="#171221" />
+        </g>
         <!-- 脚边积雪堆与迷你红白拐杖糖 -->
-        <rect x="25" y="26" width="4" height="1.8" fill="#ff2e44" />
-        <rect x="24" y="27.8" width="1.8" height="2.2" fill="#ffffff" />
-        <rect x="27.2" y="27.8" width="1.8" height="2" fill="#ffffff" />
-        <rect x="27.2" y="29.8" width="1.8" height="2" fill="#ff2e44" />
-        <rect x="27.2" y="31.8" width="1.8" height="2" fill="#ffffff" />
-        <rect x="27.2" y="33.8" width="1.8" height="2.2" fill="#ff2e44" />
-        <rect x="3" y="36" width="27" height="3" fill="#ffffff" />
-        <rect x="6" y="35" width="21" height="1.5" fill="#ffffff" />
+        <g class="snowman-part snowman-part-base">
+          <rect x="25" y="26" width="4" height="1.8" fill="#ff2e44" />
+          <rect x="24" y="27.8" width="1.8" height="2.2" fill="#ffffff" />
+          <rect x="27.2" y="27.8" width="1.8" height="2" fill="#ffffff" />
+          <rect x="27.2" y="29.8" width="1.8" height="2" fill="#ff2e44" />
+          <rect x="27.2" y="31.8" width="1.8" height="2" fill="#ffffff" />
+          <rect x="27.2" y="33.8" width="1.8" height="2.2" fill="#ff2e44" />
+          <rect x="3" y="36" width="27" height="3" fill="#ffffff" />
+          <rect x="6" y="35" width="21" height="1.5" fill="#ffffff" />
+        </g>
       </svg>
     </div></div></section>
   </main>
@@ -4057,7 +4172,76 @@
       const prevIsAnyDragging = isAnyDragging;
       isAnyDragging = () => prevIsAnyDragging() || isCatDragging || isCatLaserChasing;
 
+      let isCatPerchingSnowman = false;
+      let catPerchTimer = null;
+      let catPerchScrollHandler = null;
+
+      const stopCatSnowmanPerch = (shouldDock = false) => {
+        clearTimeout(catPerchTimer);
+        catPerchTimer = null;
+        if (catPerchScrollHandler) {
+          window.removeEventListener('scroll', catPerchScrollHandler);
+          catPerchScrollHandler = null;
+        }
+        if (isCatPerchingSnowman) {
+          isCatPerchingSnowman = false;
+          const smEl = document.getElementById('xmasSnowman');
+          if (smEl) smEl.classList.remove('is-cat-perched');
+        }
+        if (shouldDock && catIsFloating && !isCatDragging && !isCatWalking && !isCatLaserChasing && !isCatAway && !isCatVisiting && !isCatThrowing && !isCatPouncing) {
+          dockCatSmooth();
+        }
+      };
+
+      const triggerCatSnowmanReact = (smEl, fromLaser = false) => {
+        if (!smEl) return;
+        const hasParasol = smEl.classList.contains('has-parasol');
+        if (hasParasol) {
+          smEl.classList.remove('is-parasol-tilted');
+          void smEl.offsetWidth;
+          smEl.classList.add('is-parasol-tilted');
+          clearTimeout(smEl._parasolTiltTimer);
+          smEl._parasolTiltTimer = setTimeout(() => smEl.classList.remove('is-parasol-tilted'), 1800);
+          triggerCatPurr(fromLaser ? '追红点踩上雪人礼帽顺手拍歪小伞啦喵！' : '冰冰凉凉的猫爬架，顺手拍一下小伞喵～');
+        } else {
+          triggerCatPurr(fromLaser ? '追红点跳上雪人猫爬架啦喵～' : '冰冰凉凉的猫爬架不错喵～');
+        }
+        smEl.classList.add('is-cat-perched');
+        clearTimeout(smEl._catSquishTimer);
+        smEl._catSquishTimer = setTimeout(() => {
+          if (!isCatPerchingSnowman) smEl.classList.remove('is-cat-perched');
+        }, 1600);
+        const sr = smEl.getBoundingClientRect();
+        document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
+        const tip = document.createElement('span');
+        tip.className = 'drop-bubble';
+        tip.textContent = hasParasol ? '帽子要被压扁、伞也要歪了啦TwT' : '帽子要被压扁啦TwT';
+        tip.style.left = `${clamp(sr.left + sr.width * 0.5, 155, Math.max(155, window.innerWidth - 155))}px`;
+        tip.style.top = `${Math.max(82, sr.top - 56)}px`;
+        document.body.appendChild(tip);
+        setTimeout(() => tip.remove(), 2100);
+      };
+
+      const perchCatOnSnowman = (smEl) => {
+        if (!smEl) return;
+        stopCatSnowmanPerch(false);
+        isCatPerchingSnowman = true;
+        const sr = smEl.getBoundingClientRect();
+        const cw = catButton.offsetWidth || 42;
+        const ch = catButton.offsetHeight || 42;
+        const px = clamp(sr.left + sr.width * 0.48 - cw * 0.5, 8, Math.max(8, window.innerWidth - cw - 8));
+        const py = clamp(sr.top - ch * 0.72, 8, Math.max(8, window.innerHeight - ch - 8));
+        catButton.classList.remove('is-dragging');
+        void catButton.offsetWidth;
+        catButton.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) rotate(0deg)`;
+        smEl.classList.add('is-cat-perched');
+        catPerchScrollHandler = () => stopCatSnowmanPerch(true);
+        window.addEventListener('scroll', catPerchScrollHandler, { passive: true });
+        catPerchTimer = setTimeout(() => stopCatSnowmanPerch(true), 2200);
+      };
+
       const undockCat = (x, y) => {
+        stopCatSnowmanPerch(false);
         clearTimeout(catDockTimer);
         if (!catIsFloating) {
           catIsFloating = true;
@@ -4071,6 +4255,7 @@
       };
 
       const dockCatSmooth = () => {
+        stopCatSnowmanPerch(false);
         if (!catIsFloating) return;
         const slotRect = catSlot.getBoundingClientRect();
         catButton.classList.remove('is-dragging');
@@ -4078,7 +4263,7 @@
         catButton.style.transform = `translate3d(${slotRect.left.toFixed(1)}px, ${slotRect.top.toFixed(1)}px, 0) rotate(0deg)`;
         clearTimeout(catDockTimer);
         catDockTimer = setTimeout(() => {
-          if (isCatDragging || isCatWalking || isCatLaserChasing || isCatAway || isCatVisiting || isCatThrowing || isCatIdleVisiting || isCatPouncing || catPointerId !== null) return;
+          if (isCatDragging || isCatWalking || isCatLaserChasing || isCatAway || isCatVisiting || isCatThrowing || isCatIdleVisiting || isCatPouncing || isCatPerchingSnowman || catPointerId !== null) return;
           catIsFloating = false;
           catButton.classList.remove('is-floating', 'is-dragging');
           catButton.style.transform = '';
@@ -4567,6 +4752,19 @@
           hitLampActive = false;
         }
 
+        // 3.5) 把小猫拖到雪人上 -> 小猫把雪人当猫爬架（若撑着小阳伞还会顺手把伞拍歪）
+        const smTarget = document.body.classList.contains('is-christmas') ? document.getElementById('xmasSnowman') : null;
+        const hitSnowman = smTarget && overlaps(smTarget);
+        if (hitSnowman && !catButton._hitSnowmanActive && nowMove > (catButton._snowmanCooldownUntil || 0)) {
+          catButton._hitSnowmanActive = true;
+          catButton._snowmanCooldownUntil = nowMove + 2400;
+          triggerCatSnowmanReact(smTarget, fromLaser);
+          if (fromLaser) unlockSecret('laser_interact');
+          triggered = true;
+        } else if (!hitSnowman) {
+          catButton._hitSnowmanActive = false;
+        }
+
         // 4) 钻进“没人的角落”卡片 -> 惊出 O.o
         const cornerEl = document.getElementById('cornerCard');
         const hitCorner = overlaps(cornerEl);
@@ -4698,7 +4896,7 @@
       // 冰淇淋在顶栏小猫底下停满 3 秒：小猫从顶栏冲下来沿「起跳点 → 冰淇淋」两点一线弹走冰淇淋！
       triggerCatPounceIcecream = (chipCtrl) => {
         if (!chipCtrl || chipCtrl.isRemoved()) return false;
-        if (isCatDragging || isCatWalking || isCatLaserChasing || isCatAway || isCatVisiting || isCatThrowing || isCatPouncing || isDossierOpen()) return false;
+        if (isCatDragging || isCatWalking || isCatLaserChasing || isCatAway || isCatVisiting || isCatThrowing || isCatPouncing || isCatPerchingSnowman || isDossierOpen()) return false;
         isCatPouncing = true;
         stopCatIdleVisit();
         clearCatSulky();
@@ -4900,6 +5098,26 @@
           }
         }
         catVelSamples = [];
+        if (wasDragging && document.body.classList.contains('is-christmas')) {
+          const smDropEl = document.getElementById('xmasSnowman');
+          if (smDropEl) {
+            const sr = smDropEl.getBoundingClientRect();
+            const cr = catButton.getBoundingClientRect();
+            const overSnowman = sr.width > 0 && sr.height > 0
+              && cr.right > sr.left - 12 && cr.left < sr.right + 12
+              && cr.bottom > sr.top - 24 && cr.top < sr.bottom + 8;
+            if (overSnowman) {
+              const nowDrop = Date.now();
+              if (nowDrop > (catButton._snowmanCooldownUntil || 0)) {
+                catButton._snowmanCooldownUntil = nowDrop + 2400;
+                triggerCatSnowmanReact(smDropEl, false);
+              }
+              perchCatOnSnowman(smDropEl);
+              setTimeout(() => { suppressCatClick = false; }, 60);
+              return;
+            }
+          }
+        }
         if (wasDragging || catIsFloating) {
           dockCatSmooth();
           if (wasDragging) setTimeout(() => { suppressCatClick = false; }, 60);
@@ -6292,10 +6510,143 @@
       const activeIcecreamChips = new Set();
       const activeScallionChips = new Set();
 
+      let snowmanDodgeReturnTimer = null;
+      let lastSnowmanScallionCryAt = 0;
+      let snowmanCryIdx = 0;
+
+      const getVisibleSnowman = () => {
+        if (!document.body.classList.contains('is-christmas')) return null;
+        const sm = document.getElementById('xmasSnowman');
+        if (!sm) return null;
+        const r = sm.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0 || r.bottom < 30 || r.top > window.innerHeight - 10) return null;
+        return sm;
+      };
+
+      const showSnowmanInteractBubble = (smEl, text, durationMs = 1800) => {
+        if (!smEl) return;
+        const sr = smEl.getBoundingClientRect();
+        document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
+        const tip = document.createElement('span');
+        tip.className = 'drop-bubble';
+        tip.textContent = text;
+        tip.style.left = `${clamp(sr.left + sr.width * 0.5, 110, window.innerWidth - 110)}px`;
+        tip.style.top = `${Math.max(82, sr.top - 12)}px`;
+        document.body.appendChild(tip);
+        setTimeout(() => tip.remove(), durationMs);
+      };
+
+      const feedIcecreamToSnowman = (smEl) => {
+        if (!smEl) return;
+        const sr = smEl.getBoundingClientRect();
+        const sx = sr.left + sr.width * 0.5;
+        const sy = sr.top + sr.height * 0.45;
+        playBadgeBumpSound();
+        burstIcecreamSparks(sx, sy, 8);
+        smEl.classList.add('is-sweating');
+        setTimeout(() => smEl.classList.remove('is-sweating'), 560);
+        showSnowmanInteractBubble(smEl, '伙伴……不能吃……T^T', 2000);
+      };
+
+      let cornerUwUTimer = null;
+      const feedIcecreamToCorner = (cornerEl) => {
+        if (!cornerEl) return;
+        const cr = cornerEl.getBoundingClientRect();
+        const ex = cr.right - 28;
+        const ey = cr.bottom - 20;
+        triggerCornerPeek();
+        unlockSecret('corner_eyes');
+        playStarWishSound(1.22);
+        burstIcecreamSparks(ex, ey, 9);
+        const eyes = cornerEl.querySelector('.corner-eyes');
+        if (eyes) {
+          clearTimeout(cornerUwUTimer);
+          eyes.textContent = 'UwU';
+          cornerUwUTimer = setTimeout(() => { eyes.textContent = 'O.o'; }, 1900);
+        }
+        document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
+        const tip = document.createElement('span');
+        tip.className = 'drop-bubble';
+        tip.textContent = '角落里的神秘生物收下了这口冰淇淋UwU';
+        tip.style.left = `${clamp(cr.left + cr.width * 0.5, 174, Math.max(174, window.innerWidth - 174))}px`;
+        tip.style.top = `${Math.max(82, cr.top - 10)}px`;
+        document.body.appendChild(tip);
+        setTimeout(() => tip.remove(), 2100);
+      };
+
+      const resetSnowmanScallionDodge = () => {
+        clearTimeout(snowmanDodgeReturnTimer);
+        snowmanDodgeReturnTimer = null;
+        const sm = document.getElementById('xmasSnowman');
+        if (!sm || (!sm.dataset.dodgeX && !sm.dataset.dodgeY)) return;
+        delete sm.dataset.dodgeX;
+        delete sm.dataset.dodgeY;
+        sm.classList.remove('is-scallion-dodging');
+        sm.classList.add('is-scallion-returning');
+        sm.style.transform = '';
+        setTimeout(() => sm.classList.remove('is-scallion-returning'), 450);
+      };
+
+      const repelSnowmanFromScallion = (sx, sy) => {
+        const sm = getVisibleSnowman();
+        if (!sm) return false;
+        const r = sm.getBoundingClientRect();
+        const curX = Number(sm.dataset.dodgeX) || 0;
+        const curY = Number(sm.dataset.dodgeY) || 0;
+        const smCx = r.left + r.width * 0.5;
+        const smCy = r.top + r.height * 0.5;
+        let vx = smCx - sx;
+        let vy = smCy - sy;
+        const dist = Math.hypot(vx, vy);
+        if (dist > 220) return false;
+        if (dist < 1) { vx = 1; vy = -0.35; }
+        const ux = vx / Math.max(1, dist);
+        const uy = vy / Math.max(1, dist);
+        const push = (220 - dist) * 1.18 + 36;
+
+        // 基于雪人未偏移时的原始视口坐标严格限制逃跑范围在可视区内，绝不撑开文档高度或触发页面滚动
+        const baseLeft = r.left - curX;
+        const baseTop = r.top - curY;
+        const minDx = 18 - baseLeft;
+        const maxDx = (window.innerWidth - r.width - 18) - baseLeft;
+        const minDy = 84 - baseTop;
+        const maxDy = Math.min((window.innerHeight - r.height - 24) - baseTop, 36);
+
+        let nextX = clamp(curX + ux * push * 0.52, minDx, maxDx);
+        let nextY = clamp(curY + uy * push * 0.46, minDy, maxDy);
+        // 若被逼到屏幕边缘/死角，沿侧向/上方大幅滑步绕出死角！
+        if (Math.hypot(nextX - curX, nextY - curY) < 12) {
+          const midX = (minDx + maxDx) * 0.5;
+          const midY = (minDy + maxDy) * 0.5;
+          nextX = clamp(curX + (curX > midX ? -155 : 155), minDx, maxDx);
+          nextY = clamp(curY + (curY > midY ? -88 : 54), minDy, maxDy);
+        }
+        sm.dataset.dodgeX = nextX.toFixed(1);
+        sm.dataset.dodgeY = nextY.toFixed(1);
+        clearTimeout(snowmanDodgeReturnTimer);
+        sm.classList.remove('is-scallion-returning');
+        sm.classList.add('is-scallion-dodging');
+        const tilt = clamp(nextX * 0.045, -14, 14);
+        sm.style.transform = `translate3d(${nextX.toFixed(1)}px, ${nextY.toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg)`;
+
+        const nowS = Date.now();
+        if (nowS - lastSnowmanScallionCryAt >= 1650) {
+          lastSnowmanScallionCryAt = nowS;
+          const lines = ['救命！！别拿大葱追着雪人跑啊O.o', '离我远点啊！！大葱味会染进雪里的TwT'];
+          showSnowmanInteractBubble(sm, lines[snowmanCryIdx % lines.length], 1600);
+          snowmanCryIdx += 1;
+        }
+        snowmanDodgeReturnTimer = setTimeout(() => {
+          resetSnowmanScallionDodge();
+        }, 1600);
+        return true;
+      };
+
       const detonateScallionIcecream = (iceCtrl, scalCtrl, bx, by) => {
         if (iceCtrl) iceCtrl.cleanup();
         if (scalCtrl) scalCtrl.cleanup();
         resetPortraitScallionDodge();
+        resetSnowmanScallionDodge();
         playScallionBoomSound();
         unlockSecret('scallion_panic');
         const colors = ['#d100ff', '#28c25a', '#ffffff', '#ffe866', '#72ff9d'];
@@ -6564,6 +6915,18 @@
               feedIcecreamToPortrait(hitX, hitY, true);
               return;
             }
+            const flySm = getVisibleSnowman();
+            if (flySm && isPointOnElement(cx, cy, flySm, 20)) {
+              cleanupChip();
+              feedIcecreamToSnowman(flySm);
+              return;
+            }
+            const flyCorner = document.getElementById('cornerCard');
+            if (flyCorner && isPointOnElement(cx, cy, flyCorner, 14)) {
+              cleanupChip();
+              feedIcecreamToCorner(flyCorner);
+              return;
+            }
 
             const elapsed = now - t0;
             const speed = Math.hypot(vx, vy);
@@ -6692,8 +7055,8 @@
 
           if (dragCanTriggerTop && !dragTriggeredTop) {
             const dy = ev.clientY - dragStartY;
-            if (dy <= -12) {
-              // 轻微向上移动 -> 页面快速滚动到顶部，冰淇淋相对鼠标不动且保持拖动，到顶后界面不再滚动
+            if (dy <= -42) {
+              // 明显向上移动（放宽阈值避免横向轻抖误触）-> 页面快速滚动到顶部，冰淇淋相对鼠标不动且保持拖动，到顶后界面不再滚动
               dragTriggeredTop = true;
               dragCanTriggerTop = false;
               quickScrollToTop(300);
@@ -6738,9 +7101,19 @@
               flingVx = (last.x - first.x) / dt;
             }
           }
+          const hitCat = isPointOnElement(dropX, dropY, catButton, 18) || isPointOnElement(dropX, dropY, catSlot, 18);
+          const hitPortrait = !hitCat && isStrictlyOnPortrait(dropX, dropY);
+          const smEl = getVisibleSnowman();
+          const hitSnowman = !hitCat && !hitPortrait && smEl && isPointOnElement(dropX, dropY, smEl, 24);
+          const cornerEl = document.getElementById('cornerCard');
+          const hitCorner = !hitCat && !hitPortrait && !hitSnowman && cornerEl && isPointOnElement(dropX, dropY, cornerEl, 16);
+          const hasDirectHit = Boolean(hitCat || hitPortrait || hitSnowman || hitCorner);
+
           const portalSide = lastChipPortalSide
-            || (flingVx <= -0.68 && dropX <= window.innerWidth * 0.35 ? 'left'
-              : (flingVx >= 0.68 && dropX >= window.innerWidth * 0.65 ? 'right' : null));
+            || (!hasDirectHit
+              ? (flingVx <= -0.68 && dropX <= window.innerWidth * 0.35 ? 'left'
+                : (flingVx >= 0.68 && dropX >= window.innerWidth * 0.65 ? 'right' : null))
+              : null);
           chipVelSamples = [];
           lastChipPortalSide = null;
           if (portalSide && hasMultiversePeers()) {
@@ -6748,14 +7121,18 @@
             return;
           }
 
-          const hitCat = isPointOnElement(dropX, dropY, catButton, 18) || isPointOnElement(dropX, dropY, catSlot, 18);
-          const hitPortrait = !hitCat && isStrictlyOnPortrait(dropX, dropY);
           if (hitCat) {
             cleanupChip();
             feedIcecreamToCat();
           } else if (hitPortrait) {
             cleanupChip();
             feedIcecreamToPortrait(dropX, dropY, false);
+          } else if (hitSnowman) {
+            cleanupChip();
+            feedIcecreamToSnowman(smEl);
+          } else if (hitCorner) {
+            cleanupChip();
+            feedIcecreamToCorner(cornerEl);
           } else {
             if (!icecreamTopScrollRaf && isBesidePortrait(dropX, dropY)) {
               triggerIcecreamCry(dropX, dropY);
@@ -6943,6 +7320,7 @@
 
           if (!icecreamTopScrollRaf) {
             repelPortraitFromScallion(cx, cy);
+            repelSnowmanFromScallion(cx, cy);
           }
 
           for (const ice of activeIcecreamChips) {
@@ -6964,7 +7342,10 @@
             unlockSecret('scallion_panic');
             return;
           }
-          if (!icecreamTopScrollRaf) repelPortraitFromScallion(cx, cy);
+          if (!icecreamTopScrollRaf) {
+            repelPortraitFromScallion(cx, cy);
+            repelSnowmanFromScallion(cx, cy);
+          }
           armTimers(6000);
         };
 
@@ -6972,6 +7353,7 @@
           if (removed) return;
           removed = true;
           activeScallionChips.delete(scalCtrl);
+          resetSnowmanScallionDodge();
           clearTimeout(fadeTimer);
           clearTimeout(removeTimer);
           if (flyRaf !== null) {
@@ -7005,7 +7387,8 @@
           activeIcecreamChipDragging = true;
           startDragY = ev.clientY;
           const scroller = document.scrollingElement || document.documentElement;
-          canJumpTop = scroller.scrollTop > 4;
+          // 雪人在当前视口内时拿大葱追雪人绝不自动滚屏
+          canJumpTop = scroller.scrollTop > 4 && !getVisibleSnowman();
           jumpedTop = false;
           chip.classList.add('is-dragging');
         });
@@ -7188,7 +7571,7 @@
             e.preventDefault();
             if (nativeDragCanScrollTop && !nativeDragTriggeredTop) {
               const dy = e.clientY - nativeDragStartY;
-              if (dy <= -12) {
+              if (dy <= -42) {
                 nativeDragTriggeredTop = true;
                 nativeDragCanScrollTop = false;
                 quickScrollToTop(300);
@@ -7611,10 +7994,48 @@
     let tickerIndex = 0;
     let tickerTimer = null;
     let isTickerHovered = false;
+    let stareSixSecTimer = null;
+    let stareEscapeTimer = null;
+    const cancelSixSecStare = () => {
+      clearTimeout(stareSixSecTimer);
+      stareSixSecTimer = null;
+    };
+    const armSixSecStare = () => {
+      cancelSixSecStare();
+      if (!isTickerHovered || !ticker || stareEscapeTimer) return;
+      const cur = ticker.children[tickerIndex];
+      if (!cur || !cur.textContent || !cur.textContent.includes('如果你盯着这条资讯超过六秒')) return;
+      stareSixSecTimer = setTimeout(() => {
+        stareSixSecTimer = null;
+        if (!isTickerHovered || ticker.children[tickerIndex] !== cur) return;
+        const orig = cur.dataset.origText || cur.textContent;
+        cur.dataset.origText = orig;
+        cur.classList.add('is-stare-panicking');
+        cur.textContent = '……你真的一直在盯啊O.o（装作什么都没发生火速滚走——）';
+        stareEscapeTimer = setTimeout(() => {
+          stareEscapeTimer = null;
+          ticker.style.transition = 'transform .22s cubic-bezier(.5, 0, .9, .5)';
+          tickerIndex = (tickerIndex + 1) % ticker.children.length;
+          syncTicker(false);
+          resetTickerInterval();
+          setTimeout(() => {
+            ticker.style.transition = '';
+            cur.classList.remove('is-stare-panicking');
+            if (cur.dataset.origText) cur.textContent = cur.dataset.origText;
+          }, 260);
+        }, 920);
+      }, 6000);
+    };
     const tickerBox = ticker ? ticker.closest('.ticker') : null;
     if (tickerBox) {
-      tickerBox.addEventListener('mouseenter', () => { isTickerHovered = true; });
-      tickerBox.addEventListener('mouseleave', () => { isTickerHovered = false; });
+      tickerBox.addEventListener('mouseenter', () => {
+        isTickerHovered = true;
+        armSixSecStare();
+      });
+      tickerBox.addEventListener('mouseleave', () => {
+        isTickerHovered = false;
+        cancelSixSecStare();
+      });
       tickerBox.addEventListener('touchstart', () => { resetTickerInterval(); }, { passive: true });
     }
     const syncTicker = (instant = false) => {
@@ -7629,6 +8050,7 @@
         void ticker.offsetWidth;
         ticker.style.transition = '';
       }
+      armSixSecStare();
     };
     const resetTickerInterval = () => {
       clearInterval(tickerTimer);
@@ -11365,11 +11787,46 @@
         gravRaf = requestAnimationFrame(stepZeroGravity);
       };
 
+      let snowmanZeroGSpoken = false;
+      const showSnowmanZeroGBubble = (smEl, text, durationMs = 2100) => {
+        if (!smEl) return;
+        const sr = smEl.getBoundingClientRect();
+        document.querySelectorAll('.snowman-zerog-bubble').forEach((el) => el.remove());
+        const tip = document.createElement('span');
+        tip.className = 'drop-bubble snowman-zerog-bubble';
+        tip.textContent = text;
+        tip.style.left = `${clamp(sr.left + sr.width * 0.5, 130, Math.max(130, window.innerWidth - 130))}px`;
+        tip.style.top = `${Math.max(82, sr.top - 22)}px`;
+        document.body.appendChild(tip);
+        setTimeout(() => tip.remove(), durationMs);
+      };
+      const isSnowmanVisibleInView = () => {
+        if (!document.body.classList.contains('is-christmas')) return null;
+        const sm = document.getElementById('xmasSnowman');
+        if (!sm) return null;
+        const r = sm.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0 || r.bottom < 30 || r.top > window.innerHeight - 10) return null;
+        return sm;
+      };
+      const tryAnnounceSnowmanZeroG = () => {
+        if (!isZeroGravity || snowmanZeroGSpoken) return;
+        const sm = isSnowmanVisibleInView();
+        if (!sm) return;
+        snowmanZeroGSpoken = true;
+        showSnowmanZeroGBubble(sm, '我的头飘走啦O.o', 2300);
+      };
+      window.addEventListener('scroll', tryAnnounceSnowmanZeroG, { passive: true });
+
       const setZeroGravityState = (nextActive, fromRemote = false) => {
         if (nextActive && !isZeroGravity) {
           if (!gravItems.length) gravItems = collectGravityTargets();
           isZeroGravity = true;
+          snowmanZeroGSpoken = false;
           document.body.classList.add('is-zero-gravity');
+          const smZeroGEl = document.getElementById('xmasSnowman');
+          if (smZeroGEl && document.body.classList.contains('is-christmas')) {
+            smZeroGEl.classList.add('is-snowman-zerog');
+          }
           unlockSecret('zero_gravity');
           if (fromRemote) {
             unlockSecret('multiverse_gravity');
@@ -11382,13 +11839,29 @@
             broadcastMultiverse('gravity_sync', { active: true });
             if (hasMultiversePeers()) unlockSecret('multiverse_gravity');
           }
+          setTimeout(tryAnnounceSnowmanZeroG, 180);
           if (!gravRaf) {
             gravLastTs = performance.now();
             gravRaf = requestAnimationFrame(stepZeroGravity);
           }
         } else if (!nextActive && isZeroGravity) {
           isZeroGravity = false;
+          snowmanZeroGSpoken = false;
+          const smZeroGEl = document.getElementById('xmasSnowman');
+          if (smZeroGEl) smZeroGEl.classList.remove('is-snowman-zerog');
           onZeroGravityRestoredForLamp();
+          const smVisible = isSnowmanVisibleInView();
+          if (smVisible) {
+            setTimeout(() => {
+              if (isZeroGravity) return;
+              smVisible.classList.remove('is-reassembling');
+              void smVisible.offsetWidth;
+              smVisible.classList.add('is-reassembling');
+              playBadgeBumpSound();
+              showSnowmanZeroGBubble(smVisible, '咔哒，拼回来了呼——', 1700);
+              setTimeout(() => smVisible.classList.remove('is-reassembling'), 520);
+            }, 460);
+          }
           if (!fromRemote) {
             broadcastMultiverse('gravity_sync', { active: false });
           } else {
@@ -12218,7 +12691,7 @@
         });
       }
 
-      // 冬日车窗结霜 + 鼠标哈气擦雪（挂机 45 秒自动在四角凝结像素霜花，或连点雪人 3 下立刻结霜；鼠标划过擦散霜花，擦净触发鼓励台词）
+      // 冬日车窗结霜 + 鼠标哈气擦雪（挂机 45 秒自动在四角凝结像素霜花，或点击雪人立刻结霜；雪人不说话，擦净后仅幻末说「视野变得清晰了^_^」）
       (() => {
         const frostCanvas = document.getElementById('winterFrostCanvas');
         if (!frostCanvas || !frostCanvas.getContext) return;
@@ -12291,8 +12764,23 @@
           }
         };
 
+        const isSunBlazingNow = () => document.body.dataset.lampLevel === '4' && !isLampCurrentlyBlown();
+
+        const meltFrostBySun = () => {
+          if (!frostActive) return;
+          frostActive = false;
+          clearInterval(frostGrowthTimer);
+          frostGrowthTimer = null;
+          frostCanvas.style.opacity = '0';
+          setTimeout(() => {
+            clearFrostAll();
+            resetFrostIdleTimer();
+          }, 460);
+        };
+
         const buildCornerFrost = () => {
           if (document.hidden || !xmasEnabled || !document.body.classList.contains('is-christmas')) return;
+          if (isSunBlazingNow()) return;
           if (frostActive) return;
           syncFrostSize();
           clearFrostAll();
@@ -12384,20 +12872,7 @@
             clearFrostAll();
             resetFrostIdleTimer();
           }, 460);
-          const smEl = document.getElementById('xmasSnowman');
-          const sr = smEl ? smEl.getBoundingClientRect() : null;
-          if (sr && sr.width > 0 && sr.bottom > 60 && sr.top < window.innerHeight - 30) {
-            document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
-            const tip = document.createElement('span');
-            tip.className = 'drop-bubble';
-            tip.textContent = '视野清晰啦！谢谢帮我擦窗UwU';
-            tip.style.left = `${clamp(sr.left + sr.width * 0.5, 110, window.innerWidth - 110)}px`;
-            tip.style.top = `${Math.max(82, sr.top - 12)}px`;
-            document.body.appendChild(tip);
-            setTimeout(() => tip.remove(), 1700);
-          } else {
-            triggerPortraitSpeech('视野清晰啦！窗上的冰霜都擦干净了UwU', window.innerWidth * 0.5, 112);
-          }
+          triggerPortraitSpeech('视野变得清晰了^_^', window.innerWidth * 0.5, 112);
         };
 
         window.addEventListener('pointermove', (e) => {
@@ -12453,31 +12928,41 @@
           resetFrostIdleTimer();
         }, { passive: true });
 
-        // 连点像素雪人 3 下：雪人对着屏幕哈冷气，立刻在四角结出像素霜花供随手擦拭！
+        // 点击像素雪人：屏幕四角静默出现像素白霜（雪人不说话）
         const smEl = document.getElementById('xmasSnowman');
         if (smEl) {
-          let smClicks = 0;
-          let lastSmClickAt = 0;
           smEl.addEventListener('click', (ev) => {
             ev.stopPropagation();
             if (!xmasEnabled || !document.body.classList.contains('is-christmas')) return;
-            const now = Date.now();
-            smClicks = (now - lastSmClickAt <= 1400) ? smClicks + 1 : 1;
-            lastSmClickAt = now;
-            if (smClicks >= 3) {
-              smClicks = 0;
-              buildCornerFrost();
-              const sr = smEl.getBoundingClientRect();
-              document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
-              const tip = document.createElement('span');
-              tip.className = 'drop-bubble';
-              tip.textContent = '呼——把屏幕四角冻出霜花啦，用鼠标擦擦看O.o';
-              tip.style.left = `${clamp(sr.left + sr.width * 0.5, 140, window.innerWidth - 140)}px`;
-              tip.style.top = `${Math.max(82, sr.top - 12)}px`;
-              document.body.appendChild(tip);
-              setTimeout(() => tip.remove(), 2200);
-            }
+            buildCornerFrost();
           });
+
+          // 灯泡 5 档太阳持续亮满 5 秒 -> 雪人悄悄撑起红白像素小阳伞；同时太阳最亮时自动融化清除白霜；调暗、关灯、烧断或退出圣诞模式时收起小阳伞
+          let parasolTimer = null;
+          const syncSunEffects = () => {
+            const sunBlazing = document.body.classList.contains('is-christmas') && isSunBlazingNow();
+            if (isSunBlazingNow() && frostActive) {
+              meltFrostBySun();
+            }
+            if (sunBlazing) {
+              if (!smEl.classList.contains('has-parasol') && !parasolTimer) {
+                parasolTimer = setTimeout(() => {
+                  parasolTimer = null;
+                  if (document.body.classList.contains('is-christmas') && isSunBlazingNow()) {
+                    smEl.classList.add('has-parasol');
+                  }
+                }, 5000);
+              }
+            } else {
+              clearTimeout(parasolTimer);
+              parasolTimer = null;
+              smEl.classList.remove('has-parasol', 'is-parasol-tilted');
+              if (!frostActive) resetFrostIdleTimer();
+            }
+          };
+          const parasolObserver = new MutationObserver(syncSunEffects);
+          parasolObserver.observe(document.body, { attributes: true, attributeFilter: ['data-lamp-level', 'class'] });
+          syncSunEffects();
         }
 
         resetFrostIdleTimer();
