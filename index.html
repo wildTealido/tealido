@@ -1920,6 +1920,10 @@
       opacity: 1;
       transform: scale(1) translateY(0);
     }
+    .xmas-snowman.has-parasol.is-parasol-tracking .snowman-parasol {
+      transition: opacity .36s ease, transform .14s ease-out;
+      transform: scale(1) translateX(var(--parasol-shift-x, 0px)) rotate(var(--parasol-tilt, 0deg));
+    }
     .xmas-snowman.has-parasol.is-parasol-tilted .snowman-parasol {
       transform: scale(1) rotate(-26deg) translate(-1.2px, 2.2px);
     }
@@ -2072,6 +2076,19 @@
       22% { opacity: 1; transform: scale(1.32) translateY(2px); }
       100% { opacity: 0; transform: scale(.75) translateY(-6px); }
     }
+    .xmas-bulb-flash.is-note-pulse {
+      width: 11px;
+      height: 11px;
+      margin: -5.5px 0 0 -5.5px;
+      background: radial-gradient(circle, rgba(255, 255, 255, .72) 0%, var(--bf-col, #ffe24a) 55%, transparent 100%);
+      box-shadow: 0 0 5px var(--bf-col, #ffe24a);
+      animation: xmasBulbNotePulse .36s ease-out forwards;
+    }
+    @keyframes xmasBulbNotePulse {
+      0% { opacity: 0; transform: scale(.86); }
+      30% { opacity: .42; transform: scale(1.04); }
+      100% { opacity: 0; transform: scale(.92); }
+    }
     .xmas-lights-layer {
       position: absolute;
       left: 0;
@@ -2088,7 +2105,7 @@
       animation: xmasTwinkle var(--tw-dur, 2.4s) ease-in-out var(--tw-delay, 0s) infinite;
     }
     body.is-christmas.is-xmas-music-playing .xmas-lights-twinkle {
-      animation-duration: .88s !important;
+      animation-duration: 1.85s !important;
     }
     .xmas-bulb-yellow { fill: #ffe24a; }
     .xmas-bulb-green { fill: #34eb74; }
@@ -2243,6 +2260,15 @@
       animation: none !important;
       transform: none !important;
       filter: none !important;
+      transition: filter .14s ease, opacity .14s ease;
+    }
+    .xmas-tree-wrap .xmas-bulb.is-note-lit {
+      opacity: 1 !important;
+      filter: brightness(1.32) drop-shadow(0 0 2px rgba(255, 255, 255, .45)) !important;
+    }
+    .frost-mist.is-warm-steam {
+      background: rgba(255, 245, 210, .86);
+      box-shadow: 0 0 8px rgba(255, 224, 120, .82);
     }
     .xmas-tree-svg {
       display: block;
@@ -2963,6 +2989,10 @@
     let handleRemoteFireworkPortalIn = () => {};
     let handleRemoteFireworkNeighborNoise = () => {};
     let triggerSnowReverseTime = () => {};
+    let pulseXmasLightsForNote = () => {};
+    let meltFrostNearPoint = () => false;
+    let updateSnowmanParasolTracking = () => {};
+    let resetSnowmanParasolTracking = () => {};
     // 北京时间（UTC+8）每年 1 月 3 日一整天判定为幻末生日
     const isTealidoBirthday = () => {
       const bj = new Date(Date.now() + 8 * 3600 * 1000);
@@ -4125,13 +4155,18 @@
         catSulkTimer = setTimeout(() => clearCatSulky(), 7000);
       };
 
+      let isCatXmasPatrolling = false;
       const stopCatIdleVisit = () => {
         if (!isCatIdleVisiting) return;
         isCatIdleVisiting = false;
+        isCatXmasPatrolling = false;
         if (catIdleVisitRaf) {
           cancelAnimationFrame(catIdleVisitRaf);
           catIdleVisitRaf = null;
         }
+        catButton.classList.remove('is-sleeping');
+        const smEl = document.getElementById('xmasSnowman');
+        if (smEl && !isCatPerchingSnowman) smEl.classList.remove('is-cat-perched');
       };
       let catAwayNoteEl = null;
       let catPortalZipTimer = null;
@@ -5583,17 +5618,169 @@
         catIdleVisitRaf = requestAnimationFrame(stepIdleVisit);
       };
 
+      // 全屏壁纸「小猫圣诞自主巡逻」：在圣诞树或雪人区域发呆不动约 20 秒，小猫自己溜下来看圣诞树闪灯或蹲雪人礼帽上打小盹再乖乖回顶栏
+      let catXmasPatrolTimer = null;
+      let catXmasPatrolToggle = false;
+      const tryStartCatXmasPatrol = () => {
+        if (document.hidden || isDossierOpen() || isAnyDragging() || isCatWalking || isCatLaserChasing
+          || isCatAway || isCatVisiting || isCatThrowing || isCatSulky || isCatIdleVisiting
+          || isCatPerchingSnowman || isCatPouncing || isLongMeowing) return;
+        if (!document.body.classList.contains('is-christmas')) return;
+
+        const isVisibleInStage = (el) => {
+          if (!el) return false;
+          const r = el.getBoundingClientRect();
+          if (r.width < 24 || r.height < 24) return false;
+          const cy = r.top + r.height * 0.5;
+          return cy >= 88 && cy <= window.innerHeight - 36;
+        };
+        const smEl = document.getElementById('xmasSnowman');
+        const treeEl = document.getElementById('xmasTree');
+        const smOk = isVisibleInStage(smEl);
+        const treeOk = isVisibleInStage(treeEl);
+        if (!smOk && !treeOk) return;
+
+        let mode;
+        if (smOk && treeOk) {
+          catXmasPatrolToggle = !catXmasPatrolToggle;
+          mode = catXmasPatrolToggle ? 'snowman' : 'tree';
+        } else {
+          mode = smOk ? 'snowman' : 'tree';
+        }
+
+        const targetEl = mode === 'snowman' ? smEl : treeEl;
+        const tr = targetEl.getBoundingClientRect();
+        isCatIdleVisiting = true;
+        isCatXmasPatrolling = true;
+        consumeCatJustWoke();
+        const slotRect = catSlot.getBoundingClientRect();
+        const startX = slotRect.left;
+        const startY = slotRect.top;
+        const cw = slotRect.width || 42;
+        const ch = slotRect.height || 42;
+        const targetX = mode === 'snowman'
+          ? clamp(tr.left + tr.width * 0.48 - cw * 0.5, 16, Math.max(16, window.innerWidth - cw - 16))
+          : clamp(tr.left - cw * 0.62, 16, Math.max(16, window.innerWidth - cw - 16));
+        const targetY = mode === 'snowman'
+          ? clamp(tr.top - ch * 0.72, 76, Math.max(76, window.innerHeight - ch - 24))
+          : clamp(tr.bottom - ch - 6, 82, Math.max(82, window.innerHeight - ch - 24));
+        undockCat(startX, startY);
+        const t0 = performance.now();
+        let arrived = false;
+        let zzzCount = 0;
+        let lastPawX = startX;
+        let lastPawY = startY;
+        const dwellEnd = mode === 'snowman' ? 4.15 : 3.95;
+        const returnEnd = dwellEnd + 1.3;
+
+        const spawnPatrolZzz = () => {
+          const z = document.createElement('span');
+          z.className = 'cat-zzz';
+          z.textContent = zzzCount % 2 === 0 ? 'z' : 'Z';
+          catButton.appendChild(z);
+          setTimeout(() => z.remove(), 2350);
+        };
+
+        const stepPatrol = (now) => {
+          if (!isCatIdleVisiting || !isCatXmasPatrolling) return;
+          const t = (now - t0) / 1000;
+          if (t < 1.25) {
+            const k = t / 1.25;
+            const ease = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+            const x = startX + (targetX - startX) * ease;
+            const y = startY + (targetY - startY) * ease - Math.abs(Math.sin(k * Math.PI * 5)) * 11;
+            const rot = Math.sin(k * Math.PI * 5) * 7;
+            catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+            if (Math.hypot(x - lastPawX, y - lastPawY) >= 62) {
+              spawnCatPawprint(x + cw * 0.5, y + ch * 0.84, (Math.atan2(targetY - startY, targetX - startX) * 180) / Math.PI);
+              lastPawX = x;
+              lastPawY = y;
+            }
+          } else if (t < dwellEnd) {
+            if (!arrived) {
+              arrived = true;
+              if (mode === 'snowman') {
+                smEl.classList.add('is-cat-perched');
+                catButton.classList.add('is-sleeping');
+                showCatMeow('雪人礼帽凉凉的…眯一小会儿喵～', false);
+              } else {
+                showCatMeow('亮晶晶的圣诞树真好看喵～', false);
+                const treeBulbs = document.querySelectorAll('#xmasTree .xmas-bulb');
+                treeBulbs.forEach((tb, bi) => {
+                  if (bi % 3 === 0) {
+                    setTimeout(() => {
+                      tb.classList.add('is-note-lit');
+                      setTimeout(() => tb.classList.remove('is-note-lit'), 320);
+                    }, bi * 90);
+                  }
+                });
+              }
+            }
+            const k = t - 1.25;
+            if (mode === 'snowman') {
+              if (zzzCount === 0 && k >= 0.35) { zzzCount = 1; spawnPatrolZzz(); }
+              else if (zzzCount === 1 && k >= 1.55) { zzzCount = 2; spawnPatrolZzz(); }
+              const breath = Math.sin(k * Math.PI * 1.2) * 1.4;
+              catButton.style.transform = `translate3d(${targetX.toFixed(1)}px, ${(targetY + breath).toFixed(1)}px, 0) rotate(0deg)`;
+            } else {
+              const hop = Math.abs(Math.sin(k * Math.PI * 1.8)) * 4.5;
+              const rot = Math.sin(k * Math.PI * 1.8) * 4;
+              catButton.style.transform = `translate3d(${targetX.toFixed(1)}px, ${(targetY - hop).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+            }
+          } else if (t < returnEnd) {
+            if (mode === 'snowman') {
+              catButton.classList.remove('is-sleeping');
+              smEl.classList.remove('is-cat-perched');
+            }
+            const curSlot = catSlot.getBoundingClientRect();
+            const k = (t - dwellEnd) / 1.3;
+            const ease = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+            const x = targetX + (curSlot.left - targetX) * ease;
+            const y = targetY + (curSlot.top - targetY) * ease - Math.abs(Math.sin(k * Math.PI * 5)) * 10;
+            const rot = Math.sin(k * Math.PI * 5) * -7;
+            catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+            if (Math.hypot(x - lastPawX, y - lastPawY) >= 62) {
+              spawnCatPawprint(x + cw * 0.5, y + ch * 0.84, (Math.atan2(curSlot.top - targetY, curSlot.left - targetX) * 180) / Math.PI);
+              lastPawX = x;
+              lastPawY = y;
+            }
+          } else {
+            isCatIdleVisiting = false;
+            isCatXmasPatrolling = false;
+            catIdleVisitRaf = null;
+            dockCatSmooth();
+            clearTimeout(catXmasPatrolTimer);
+            catXmasPatrolTimer = setTimeout(tryStartCatXmasPatrol, 35000);
+            return;
+          }
+          catIdleVisitRaf = requestAnimationFrame(stepPatrol);
+        };
+        catIdleVisitRaf = requestAnimationFrame(stepPatrol);
+      };
+
       const resetCatIdleVisitTimer = () => {
         clearTimeout(catIdleVisitTimer);
+        clearTimeout(catXmasPatrolTimer);
         if (document.hidden) return;
         catIdleVisitTimer = setTimeout(tryStartCatIdleVisit, 30000);
+        catXmasPatrolTimer = setTimeout(tryStartCatXmasPatrol, 20000);
       };
       ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((evt) => {
-        window.addEventListener(evt, resetCatIdleVisitTimer, { passive: true });
+        window.addEventListener(evt, () => {
+          if (evt === 'scroll' && isCatXmasPatrolling) {
+            stopCatIdleVisit();
+            dockCatSmooth();
+          }
+          resetCatIdleVisitTimer();
+        }, { passive: true });
       });
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) clearTimeout(catIdleVisitTimer);
-        else resetCatIdleVisitTimer();
+        if (document.hidden) {
+          clearTimeout(catIdleVisitTimer);
+          clearTimeout(catXmasPatrolTimer);
+        } else {
+          resetCatIdleVisitTimer();
+        }
       });
       resetCatIdleVisitTimer();
 
@@ -6560,9 +6747,9 @@
         burstIcecreamSparks(ex, ey, 9);
         const eyes = cornerEl.querySelector('.corner-eyes');
         if (eyes) {
-          clearTimeout(cornerUwUTimer);
+          clearTimeout(eyes._restoreTimer);
           eyes.textContent = 'UwU';
-          cornerUwUTimer = setTimeout(() => { eyes.textContent = 'O.o'; }, 1900);
+          eyes._restoreTimer = setTimeout(() => { eyes.textContent = 'O.o'; }, 1900);
         }
         document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
         const tip = document.createElement('span');
@@ -8813,6 +9000,7 @@
 
     const dockLampSmooth = () => {
       stopLampSpaceDrift();
+      resetSnowmanParasolTracking();
       if (!lampSlot) return;
       const sr = lampSlot.getBoundingClientRect();
       lampButton.classList.add('is-lantern-docking');
@@ -8880,7 +9068,12 @@
         lampButton.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
 
         if (!isLampBlown && lampIndex >= 1) {
-          meltIcecreamNearRect(lampButton.getBoundingClientRect());
+          const spaceLr = lampButton.getBoundingClientRect();
+          meltIcecreamNearRect(spaceLr);
+          meltFrostNearPoint(spaceLr.left + spaceLr.width * 0.5, spaceLr.top + spaceLr.height * 0.5, lampIndex);
+          updateSnowmanParasolTracking(spaceLr.left + spaceLr.width * 0.5, spaceLr.top + spaceLr.height * 0.5);
+        } else {
+          resetSnowmanParasolTracking();
         }
         lampSpaceRaf = requestAnimationFrame(stepSpaceLamp);
       };
@@ -9024,7 +9217,11 @@
       };
 
       if (!isLampBlown && lampIndex >= 1) {
+        const lampCx = lRect.left + lRect.width * 0.5;
+        const lampCy = lRect.top + lRect.height * 0.5;
         meltIcecreamNearRect(lRect);
+        meltFrostNearPoint(lampCx, lampCy, lampIndex);
+        updateSnowmanParasolTracking(lampCx, lampCy);
 
         const cEl = document.getElementById('cornerCard');
         if (overlapsEl(cEl)) {
@@ -9081,6 +9278,7 @@
         }
       } else {
         stopSnowmanPanic();
+        resetSnowmanParasolTracking();
       }
     }, { passive: true });
 
@@ -12151,6 +12349,7 @@
             const f = NOTE_FREQS[key] || tokenToFreq(key);
             if (f) {
               playMusicBoxNote(f);
+              pulseXmasLightsForNote(f, false);
               spawnMusicNoteVisual((Number(key[0]) || 1) + idx);
             }
           }, t);
@@ -12189,6 +12388,7 @@
             const f = NOTE_FREQS[key] || tokenToFreq(key);
             if (f) {
               playMusicBoxNote(f);
+              pulseXmasLightsForNote(f, false);
               spawnMusicNoteVisual((Number(key[0]) || 1) + idx);
             }
           }, t);
@@ -12242,6 +12442,7 @@
         melodyBuf = (melodyBuf + e.key).slice(-20);
 
         playMusicBoxNote(freq);
+        pulseXmasLightsForNote(freq, true);
         spawnMusicNoteVisual(Number(e.key) || 1);
 
         if (document.body.classList.contains('is-christmas') && melodyBuf.endsWith('33333335123')) {
@@ -12398,6 +12599,15 @@
         ];
         let snowTimeScale = 1;
         let snowTargetScale = 1;
+        let snowZeroGBlend = 0;
+        let snowPtrX = -999;
+        let snowPtrY = -999;
+        let snowPtrActiveAt = 0;
+        window.addEventListener('pointermove', (e) => {
+          snowPtrX = e.clientX;
+          snowPtrY = e.clientY;
+          snowPtrActiveAt = performance.now();
+        }, { passive: true });
         let snowReverseTimer = null;
         triggerSnowReverseTime = (durationMs = 6000) => {
           snowTargetScale = -1.95;
@@ -12421,6 +12631,8 @@
                 size: i % 5 === 0 ? 4 : (i % 2 === 0 ? 3 : 2),
                 vy: 0.45 + Math.random() * 0.95,
                 vx: (Math.random() - 0.5) * 0.35,
+                dx: 0,
+                dy: 0,
                 phase: Math.random() * Math.PI * 2,
                 bucket: i % 3,
                 isCross: i % 6 === 0
@@ -12443,7 +12655,13 @@
           const dt = Math.min(64, elapsed) / 16.67;
           snowLast = now;
           snowTimeScale += (snowTargetScale - snowTimeScale) * Math.min(1, 0.09 * dt);
+          const inZeroG = document.body.classList.contains('is-zero-gravity');
+          snowZeroGBlend += ((inZeroG ? 1 : 0) - snowZeroGBlend) * Math.min(1, 0.085 * dt);
           const styles = snowTimeScale < -0.15 ? REVERSE_SNOW_STYLES : SNOW_STYLES;
+          const pushActive = snowZeroGBlend > 0.2 && (now - snowPtrActiveAt < 480);
+          const ptrLocalX = snowPtrX;
+          const ptrLocalY = snowPtrY - 70;
+          const dampPush = Math.pow(0.92, dt);
 
           ctx.clearRect(0, 0, sw, sh);
           for (let b = 0; b < 3; b++) {
@@ -12452,9 +12670,23 @@
             for (let i = 0; i < flakes.length; i++) {
               const f = flakes[i];
               if (f.bucket !== b) continue;
-              f.phase += 0.018 * dt * (snowTimeScale < 0 ? -1.2 : 1);
-              f.x += (f.vx + Math.sin(f.phase) * 0.38) * dt;
-              f.y += f.vy * snowTimeScale * dt;
+              f.phase += 0.018 * dt * (snowTimeScale < 0 ? -1.2 : (1 - snowZeroGBlend * 0.35));
+              if (pushActive) {
+                const rx = f.x - ptrLocalX;
+                const ry = f.y - ptrLocalY;
+                const dist = Math.hypot(rx, ry);
+                if (dist > 0.5 && dist < 104) {
+                  const push = (1 - dist / 104) * 1.15 * snowZeroGBlend;
+                  f.dx += (rx / dist) * push;
+                  f.dy += (ry / dist) * push;
+                }
+              }
+              const fallFactor = snowTimeScale < 0 ? snowTimeScale : snowTimeScale * (1 - snowZeroGBlend * 0.96);
+              const zeroGBobY = snowZeroGBlend > 0.02 ? Math.cos(f.phase * 1.15 + i) * 0.22 * snowZeroGBlend : 0;
+              f.x += ((f.vx * (1 - snowZeroGBlend * 0.65) + Math.sin(f.phase) * (0.38 - snowZeroGBlend * 0.16)) + f.dx) * dt;
+              f.y += (f.vy * fallFactor + zeroGBobY + f.dy) * dt;
+              f.dx *= dampPush;
+              f.dy *= dampPush;
               if (f.y > sh + 10) {
                 f.y = -8;
                 f.x = Math.random() * sw;
@@ -12875,11 +13107,51 @@
           triggerPortraitSpeech('视野变得清晰了^_^', window.innerWidth * 0.5, 112);
         };
 
+        meltFrostNearPoint = (mx, my, lampLevel = 2) => {
+          if (!frostActive || !frostCells.length) return false;
+          const rad = 52 + clamp(lampLevel, 1, 4) * 14;
+          const r2 = rad * rad;
+          let erasedNow = 0;
+          for (let i = 0; i < frostCells.length; i++) {
+            const c = frostCells[i];
+            if (c.wiped) continue;
+            const dx = c.x + CELL * 0.5 - mx;
+            const dy = c.y + CELL * 0.5 - my;
+            if (dx * dx + dy * dy <= r2) {
+              c.wiped = true;
+              wipedFrostCells += 1;
+              erasedNow += 1;
+              fctx.clearRect(c.x, c.y, CELL, CELL);
+            }
+          }
+          if (erasedNow > 0) {
+            playFrostWipeSound();
+            const now = performance.now();
+            if (now - lastMistAt > 65) {
+              lastMistAt = now;
+              const mist = document.createElement('span');
+              mist.className = 'frost-mist is-warm-steam';
+              mist.style.left = `${(mx + (Math.random() - 0.5) * 32).toFixed(1)}px`;
+              mist.style.top = `${(my + (Math.random() - 0.5) * 28).toFixed(1)}px`;
+              mist.style.setProperty('--fmx', `${((Math.random() - 0.5) * 18).toFixed(1)}px`);
+              mist.style.setProperty('--fmy', `${-(12 + Math.random() * 16).toFixed(1)}px`);
+              document.body.appendChild(mist);
+              setTimeout(() => mist.remove(), 620);
+            }
+            if (totalFrostCells > 0 && wipedFrostCells / totalFrostCells >= 0.72) {
+              finishFrostClearCelebration();
+            }
+            return true;
+          }
+          return false;
+        };
+
         window.addEventListener('pointermove', (e) => {
           if (!frostActive) {
             resetFrostIdleTimer();
             return;
           }
+          if (lampButton && lampButton.classList.contains('is-lantern-floating')) return;
           const mx = e.clientX;
           const my = e.clientY;
           const r2 = 44 * 44;
@@ -12937,6 +13209,39 @@
             buildCornerFrost();
           });
 
+          // 雪人撑起小阳伞后，拎起亮灯泡在雪人左右移动时实时歪伞挡太阳
+          updateSnowmanParasolTracking = (lampCx, lampCy) => {
+            if (!smEl || !smEl.classList.contains('has-parasol') || !document.body.classList.contains('is-christmas')) {
+              if (smEl) smEl.classList.remove('is-parasol-tracking');
+              return;
+            }
+            const sr = smEl.getBoundingClientRect();
+            if (sr.width <= 0 || sr.height <= 0 || sr.bottom < 0 || sr.top > window.innerHeight) {
+              smEl.classList.remove('is-parasol-tracking');
+              return;
+            }
+            const smCx = sr.left + sr.width * 0.5;
+            const smCy = sr.top + sr.height * 0.35;
+            const dx = lampCx - smCx;
+            const dy = lampCy - smCy;
+            if (Math.hypot(dx, dy) > 540) {
+              smEl.classList.remove('is-parasol-tracking');
+              return;
+            }
+            const normX = clamp(dx / 180, -1, 1);
+            const tiltDeg = normX >= 0 ? (normX * 36) : (normX * 32);
+            const shiftX = normX >= 0 ? (normX * 4.8) : (normX * 2.2);
+            smEl.style.setProperty('--parasol-tilt', `${tiltDeg.toFixed(1)}deg`);
+            smEl.style.setProperty('--parasol-shift-x', `${shiftX.toFixed(2)}px`);
+            smEl.classList.add('is-parasol-tracking');
+          };
+          resetSnowmanParasolTracking = () => {
+            if (!smEl) return;
+            smEl.classList.remove('is-parasol-tracking');
+            smEl.style.removeProperty('--parasol-tilt');
+            smEl.style.removeProperty('--parasol-shift-x');
+          };
+
           // 灯泡 5 档太阳持续亮满 5 秒 -> 雪人悄悄撑起红白像素小阳伞；同时太阳最亮时自动融化清除白霜；调暗、关灯、烧断或退出圣诞模式时收起小阳伞
           let parasolTimer = null;
           const syncSunEffects = () => {
@@ -12956,7 +13261,9 @@
             } else {
               clearTimeout(parasolTimer);
               parasolTimer = null;
-              smEl.classList.remove('has-parasol', 'is-parasol-tilted');
+              smEl.classList.remove('has-parasol', 'is-parasol-tilted', 'is-parasol-tracking');
+              smEl.style.removeProperty('--parasol-tilt');
+              smEl.style.removeProperty('--parasol-shift-x');
               if (!frostActive) resetFrostIdleTimer();
             }
           };
@@ -13136,9 +13443,11 @@
           const catSlotEl = document.getElementById('catSlot');
           const portraitImgEl = document.getElementById('heroPortrait');
           const snowmanEl = document.body.classList.contains('is-christmas') ? document.getElementById('xmasSnowman') : null;
+          const cornerCardEl = document.getElementById('cornerCard');
           const hitCat = hitRectWithPad(giftX, giftY, catBtnEl, 24) || hitRectWithPad(giftX, giftY, catSlotEl, 24);
           const hitPortrait = !hitCat && hitRectWithPad(giftX, giftY, portraitImgEl, 12);
           const hitSnowman = !hitCat && !hitPortrait && snowmanEl && hitRectWithPad(giftX, giftY, snowmanEl, 22);
+          const hitCorner = !hitCat && !hitPortrait && !hitSnowman && cornerCardEl && hitRectWithPad(giftX, giftY, cornerCardEl, 18);
 
           if (hitCat) {
             giftReceived = true;
@@ -13178,6 +13487,32 @@
             document.body.appendChild(tip);
             setTimeout(() => tip.remove(), 4480);
             giftRespawnTimer = setTimeout(() => dockGiftHome(true), 3600);
+          } else if (hitCorner) {
+            giftReceived = true;
+            clearGiftWhisper();
+            xmasGiftBtn.classList.add('is-received');
+            playGiftTealidoSound();
+            triggerCornerPeek();
+            unlockSecret('corner_eyes');
+            const cr = cornerCardEl.getBoundingClientRect();
+            const ex = cr.right - 28;
+            const ey = cr.bottom - 20;
+            const eyes = cornerCardEl.querySelector('.corner-eyes');
+            if (eyes) {
+              clearTimeout(eyes._restoreTimer);
+              eyes.textContent = 'OwO';
+              eyes._restoreTimer = setTimeout(() => { eyes.textContent = 'O.o'; }, 2800);
+            }
+            burstGiftSparks(ex, ey, ['#ffffff', '#ffe24a', '#e1263c', '#34eb74', '#d64dff']);
+            document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
+            const tip = document.createElement('span');
+            tip.className = 'drop-bubble';
+            tip.textContent = '暗处传来拆包装纸的沙沙声……谢谢你UwU';
+            tip.style.left = `${clamp(cr.left + cr.width * 0.5, 195, Math.max(195, window.innerWidth - 195))}px`;
+            tip.style.top = `${Math.max(82, cr.top - 12)}px`;
+            document.body.appendChild(tip);
+            setTimeout(() => tip.remove(), 2600);
+            giftRespawnTimer = setTimeout(() => dockGiftHome(true), 2800);
           }
         };
 
@@ -13624,6 +13959,35 @@
         clearTimeout(lightsResizeTimer);
         lightsResizeTimer = setTimeout(renderLightsStrand, 120);
       }, { passive: true });
+
+      // 声光钢琴彩灯：八音盒自动播放或键盘 1~7 手动弹奏时，按音高轻柔点亮对应顶栏彩灯与圣诞树像素彩球（不晃动灯带）
+      pulseXmasLightsForNote = (noteFreq, isManualKey = false) => {
+        if (!lightsHost || !xmasEnabled || !document.body.classList.contains('is-christmas') || document.hidden) return;
+        if (!lightBulbNodes.length) return;
+        const safeFreq = Math.max(220, Number(noteFreq) || 523.25);
+        const norm = clamp(Math.log2(safeFreq / 392) / 1.95, 0, 0.999);
+        const total = lightBulbNodes.length;
+        const baseIdx = Math.min(total - 1, Math.floor(norm * total));
+        const b = lightBulbNodes[baseIdx];
+        if (b) {
+          const flash = document.createElement('span');
+          flash.className = 'xmas-bulb-flash is-note-pulse';
+          flash.style.left = `${b.x.toFixed(1)}px`;
+          flash.style.top = `${b.y.toFixed(1)}px`;
+          flash.style.setProperty('--bf-col', BULB_FLASH_HEX[b.col] || '#ffe24a');
+          document.body.appendChild(flash);
+          setTimeout(() => flash.remove(), 380);
+        }
+        const treeBulbs = document.querySelectorAll('#xmasTree .xmas-bulb');
+        if (treeBulbs.length) {
+          const tb = treeBulbs[Math.min(treeBulbs.length - 1, Math.floor(norm * treeBulbs.length))];
+          if (tb) {
+            tb.classList.add('is-note-lit');
+            clearTimeout(tb._noteLitTimer);
+            tb._noteLitTimer = setTimeout(() => tb.classList.remove('is-note-lit'), isManualKey ? 260 : 220);
+          }
+        }
+      };
 
       // 光标划过顶部圣诞彩灯串时像拨风铃琴弦一样叮咚作响 + 灯泡闪亮轻晃
       let lastGarlandChimeAt = 0;
