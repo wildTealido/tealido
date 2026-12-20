@@ -1943,6 +1943,61 @@
     .xmas-snowman.is-reassembling svg {
       animation: snowmanReassemblePop .46s cubic-bezier(.22, 1.36, .36, 1);
     }
+    .snowman-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .xmas-snowman.is-blinking .snowman-eye {
+      animation: snowmanBlink .19s ease-in-out;
+    }
+    @keyframes snowmanBlink {
+      0%, 100% { transform: scaleY(1); }
+      45%, 55% { transform: scaleY(.12); }
+    }
+    .snowman-arm-l {
+      transform-box: fill-box;
+      transform-origin: right center;
+    }
+    .snowman-arm-r {
+      transform-box: fill-box;
+      transform-origin: left center;
+    }
+    .xmas-snowman.is-arm-wiggling .snowman-arm-l {
+      animation: snowmanArmWaveL .68s ease-in-out;
+    }
+    .xmas-snowman.is-arm-wiggling .snowman-arm-r {
+      animation: snowmanArmWaveR .68s ease-in-out;
+    }
+    @keyframes snowmanArmWaveL {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(16deg); }
+      70% { transform: rotate(-9deg); }
+    }
+    @keyframes snowmanArmWaveR {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(-16deg); }
+      70% { transform: rotate(9deg); }
+    }
+    .snowman-breath {
+      position: absolute;
+      left: 56%;
+      top: 41%;
+      width: 4px;
+      height: 4px;
+      pointer-events: none;
+      background: rgba(235, 248, 255, .64);
+      box-shadow: 4px -2px 0 rgba(235, 248, 255, .36);
+      animation: snowmanBreathPuff 1.55s ease-out forwards;
+    }
+    @keyframes snowmanBreathPuff {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.7); }
+      20% { opacity: .72; transform: translate3d(5px, -3px, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(17px, -13px, 0) scale(1.6); }
+    }
+    .card.is-sunlit-night {
+      border-color: #ffe878 !important;
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, .52), 0 0 22px rgba(255, 224, 96, .34) !important;
+    }
     @keyframes snowmanReassemblePop {
       0% { transform: scale(1, 1); }
       34% { transform: scale(1.10, .88) translateY(2px); }
@@ -2695,8 +2750,8 @@
           <rect x="10" y="11" width="10" height="2" fill="#ffffff" />
           <rect x="9" y="13" width="12" height="6" fill="#ffffff" />
           <rect x="19" y="13" width="2" height="6" fill="#cde6ff" />
-          <rect x="12" y="14" width="1.8" height="2" fill="#111111" />
-          <rect x="17" y="14" width="1.8" height="2" fill="#111111" />
+          <rect class="snowman-eye" x="12" y="14" width="1.8" height="2" fill="#111111" />
+          <rect class="snowman-eye" x="17" y="14" width="1.8" height="2" fill="#111111" />
           <rect x="10.5" y="16.5" width="2" height="1.3" fill="#ff94a6" />
           <rect x="18.5" y="16.5" width="2" height="1.3" fill="#ff94a6" />
           <rect x="15" y="15.6" width="4.5" height="1.8" fill="#ff7f24" />
@@ -2704,10 +2759,14 @@
         </g>
         <!-- 树枝小手 + 雪人圆肚子 + 红白条纹像素围巾与肚子纽扣 -->
         <g class="snowman-part snowman-part-body">
-          <rect x="3" y="21" width="5" height="1.6" fill="#7c4a2b" />
-          <rect x="2" y="19.5" width="2" height="1.6" fill="#7c4a2b" />
-          <rect x="22" y="21" width="5" height="1.6" fill="#7c4a2b" />
-          <rect x="26" y="19.5" width="2" height="1.6" fill="#7c4a2b" />
+          <g class="snowman-arm-l">
+            <rect x="3" y="21" width="5" height="1.6" fill="#7c4a2b" />
+            <rect x="2" y="19.5" width="2" height="1.6" fill="#7c4a2b" />
+          </g>
+          <g class="snowman-arm-r">
+            <rect x="22" y="21" width="5" height="1.6" fill="#7c4a2b" />
+            <rect x="26" y="19.5" width="2" height="1.6" fill="#7c4a2b" />
+          </g>
           <rect x="8" y="21" width="14" height="3" fill="#ffffff" />
           <rect x="7" y="24" width="16" height="9" fill="#ffffff" />
           <rect x="8" y="33" width="14" height="3" fill="#ffffff" />
@@ -2811,7 +2870,7 @@
       ['cat_view_source', '"牛奶袋中装牛奶"', '把顶栏小猫拖到页脚右下角的「幻末酱赛高！」上，召唤带代码高亮的网页源代码面板'],
       ['ascii_cat_wink', '牛奶袋中装装牛奶的牛奶袋', '打开网页源代码面板后，点击开头注释里的字符画小猫看它眨眼喵叫'],
       ['paste_source_recursion', '牛奶袋中装装牛奶的牛奶袋装……装牛奶的牛奶袋……@w@', '复制本网页的源代码后，回到网页里按 Ctrl+V / Cmd+V 直接粘贴'],
-      ['portrait_dizzy', '把幻末晃晕', '鼠标左键按住幻末立绘，然后快速左右晃动'],
+      ['birthday_melody', '幻末快乐!!!', '用键盘数字键依次弹奏 5 5 6 5 1 7，听八音盒自动续奏《生日快乐歌》'],
       ['portrait_edge', '试图拽出网页', '按住幻末立绘一直往浏览器窗口边缘外面拽'],
       ['portrait_backflip', '笨末倒置', '鼠标按住拖动首页幻末立绘时按下 Shift 键，把 Tealido 倒过来拎着'],
       ['cat_badge', '小猫拍歪编号牌', '拖着左上角小猫去撞紫色编号牌 T-01-03'],
@@ -2993,6 +3052,9 @@
     let meltFrostNearPoint = () => false;
     let updateSnowmanParasolTracking = () => {};
     let resetSnowmanParasolTracking = () => {};
+    let handleRemoteGiftPortalIn = () => {};
+    let triggerSnowWindGust = () => {};
+    let ringTopDoubleBells = () => false;
     // 北京时间（UTC+8）每年 1 月 3 日一整天判定为幻末生日
     const isTealidoBirthday = () => {
       const bj = new Date(Date.now() + 8 * 3600 * 1000);
@@ -4696,6 +4758,16 @@
           triggered = true;
         }
 
+        // 0.25) 拍到顶栏灯带最左端的圣诞双金铃铛 -> 叮铃铃刮起 3 秒雪风
+        if (document.body.classList.contains('is-christmas')
+          && cRect.left < 46 && cRect.right > 4 && cRect.top < 108 && cRect.bottom > 70) {
+          if (ringTopDoubleBells(1, true)) {
+            showCatMeow(fromLaser ? '追红点拍响双金铃铛啦喵～' : '叮铃铃～起风了喵！');
+            if (fromLaser) unlockSecret('laser_interact');
+            triggered = true;
+          }
+        }
+
         // 0.5) 捕捉关灯 0 档暗夜里怕生的小萤火虫
         if (tryCatchFireflyAtRect(cRect)) {
           showCatMeow('抓到一只会发光的小虫子啦喵！');
@@ -6283,7 +6355,6 @@
               dizzyCooldownUntil = now + 1800;
               gotDizzyDuringDrag = true;
               showPortraitBubble(pickPortraitDragLine());
-              unlockSecret('portrait_dizzy');
             }
           } else if (dragDirX === 0) {
             lastFlipAt = now;
@@ -6381,7 +6452,6 @@
           if (Math.random() < 0.5) {
             playPortraitAnim('is-dizzy', 540);
             showPortraitBubble('别晃了！幻末要晕像素了@_@');
-            unlockSecret('portrait_dizzy');
           } else {
             playPortraitAnim('is-poked', 380);
             showPortraitBubble('你为什么会注意到我(惊恐');
@@ -7481,6 +7551,61 @@
           flyRaf = requestAnimationFrame(stepFly);
         };
 
+        const ejectFromCorner = (originX, originY) => {
+          if (removed || isFlyingOff) return;
+          isFlyingOff = true;
+          clearTimeout(fadeTimer);
+          clearTimeout(removeTimer);
+          if (ptrId !== null) {
+            ptrId = null;
+            activeIcecreamChipDragging = false;
+          }
+          chip.classList.remove('is-dragging', 'is-melting');
+          chip.style.pointerEvents = 'none';
+
+          const goRight = originX <= window.innerWidth * 0.62;
+          let spdX = (goRight ? 1 : -1) * (0.68 + Math.random() * 0.22);
+          let spdY = -0.46;
+          const spinDir = goRight ? 1 : -1;
+          let angle = 0;
+          let prevT = performance.now();
+          const startT = prevT;
+
+          const stepEject = (now) => {
+            if (removed) return;
+            const dt = Math.min(32, Math.max(4, now - prevT));
+            prevT = now;
+            cx += spdX * dt;
+            cy += spdY * dt;
+            spdY += 0.00145 * dt;
+            spdX *= Math.pow(0.985, dt / 16);
+            angle += spinDir * 1.15 * dt;
+
+            const minX = 46;
+            const maxX = Math.max(46, window.innerWidth - 46);
+            const minY = 78;
+            const maxY = Math.max(78, window.innerHeight - 40);
+            if (cx <= minX) { cx = minX; spdX = Math.abs(spdX) * 0.55; }
+            else if (cx >= maxX) { cx = maxX; spdX = -Math.abs(spdX) * 0.55; }
+            if (cy <= minY) { cy = minY; spdY = Math.abs(spdY) * 0.45; }
+            else if (cy >= maxY) { cy = maxY; spdY = -Math.abs(spdY) * 0.35; }
+
+            chip.style.left = `${cx.toFixed(1)}px`;
+            chip.style.top = `${cy.toFixed(1)}px`;
+            chip.style.transform = `translate(-50%, -50%) rotate(${angle.toFixed(1)}deg)`;
+            if (now - startT >= 640) {
+              isFlyingOff = false;
+              flyRaf = null;
+              chip.style.transform = 'translate(-50%, -50%)';
+              chip.style.pointerEvents = '';
+              armTimers(6000);
+              return;
+            }
+            flyRaf = requestAnimationFrame(stepEject);
+          };
+          flyRaf = requestAnimationFrame(stepEject);
+        };
+
         const scalCtrl = {
           el: chip,
           getX: () => cx,
@@ -7527,6 +7652,38 @@
             cleanupScallion();
             triggerCatSpeech('喵呜！！猫最讨厌大葱味了喵>_<');
             unlockSecret('scallion_panic');
+            return;
+          }
+          const cornerEl = document.getElementById('cornerCard');
+          if (cornerEl && isPointOnElement(cx, cy, cornerEl, 16)) {
+            clearTimeout(fadeTimer);
+            clearTimeout(removeTimer);
+            const cr = cornerEl.getBoundingClientRect();
+            const cMidX = cr.left + cr.width * 0.5;
+            const cMidY = cr.top + cr.height * 0.5;
+            triggerCornerPeek();
+            unlockSecret('corner_eyes');
+            unlockSecret('scallion_panic');
+            const eyes = cornerEl.querySelector('.corner-eyes');
+            if (eyes) {
+              clearTimeout(eyes._restoreTimer);
+              eyes.textContent = '>_<';
+              eyes._restoreTimer = setTimeout(() => { eyes.textContent = 'O.o'; }, 2100);
+            }
+            setTimeout(() => {
+              if (removed) return;
+              playBadgeBumpSound();
+              burstIcecreamSparks(cr.right - 28, cr.bottom - 20, 7);
+              document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
+              const tip = document.createElement('span');
+              tip.className = 'drop-bubble';
+              tip.textContent = '谁往暗处塞大葱啊喂>_<';
+              tip.style.left = `${clamp(cMidX, 150, Math.max(150, window.innerWidth - 150))}px`;
+              tip.style.top = `${Math.max(82, cr.top - 12)}px`;
+              document.body.appendChild(tip);
+              setTimeout(() => tip.remove(), 2200);
+              ejectFromCorner(cMidX, cMidY);
+            }, 140);
             return;
           }
           if (!icecreamTopScrollRaf) {
@@ -8974,6 +9131,8 @@
     let lampSpaceRaf = null;
     let lampDockTimer = null;
     let lampHitCorner = false;
+    let lampHitNight = false;
+    let lampHitDiet = false;
     let lampHitPortrait = false;
     let spaceSunSpeechDone = false;
     const prevIsDraggingForLamp = isAnyDragging;
@@ -9236,6 +9395,35 @@
           lampHitCorner = false;
         }
 
+        const nEl = document.getElementById('nightCard');
+        if (overlapsEl(nEl)) {
+          if (!lampHitNight) {
+            lampHitNight = true;
+            unlockSecret('lamp_lantern');
+            nEl.classList.add('is-sunlit-night');
+            clearTimeout(nEl._sunlitTimer);
+            nEl._sunlitTimer = setTimeout(() => nEl.classList.remove('is-sunlit-night'), 1800);
+            triggerPortraitSpeech(
+              lampIndex === 4 ? '救命！强行天亮了啦>_<' : '别把夜晚照成白天啊，我还要睡觉呢TwT',
+              lRect.left + 46,
+              lRect.top
+            );
+          }
+        } else {
+          lampHitNight = false;
+        }
+
+        const dEl = document.getElementById('dietCard');
+        if (overlapsEl(dEl)) {
+          if (!lampHitDiet) {
+            lampHitDiet = true;
+            unlockSecret('lamp_lantern');
+            triggerPortraitSpeech('离我的冰淇淋远一点！要晒化啦TwT', lRect.left + 46, lRect.top);
+          }
+        } else {
+          lampHitDiet = false;
+        }
+
         const pEl = document.getElementById('heroPortrait');
         if (overlapsEl(pEl)) {
           if (!lampHitPortrait) {
@@ -9277,6 +9465,10 @@
           stopSnowmanPanic();
         }
       } else {
+        lampHitCorner = false;
+        lampHitNight = false;
+        lampHitDiet = false;
+        lampHitPortrait = false;
         stopSnowmanPanic();
         resetSnowmanParasolTracking();
       }
@@ -11168,6 +11360,9 @@
         } else if (msg.type === 'icecream_portal_send') {
           unlockSecret('multiverse_sync');
           handleRemoteIcecreamPortalIn(msg.side, msg.yRatio);
+        } else if (msg.type === 'gift_portal_send') {
+          unlockSecret('multiverse_sync');
+          handleRemoteGiftPortalIn(msg.side, msg.yRatio);
         } else if (msg.type === 'gravity_sync') {
           applyRemoteZeroGravity(Boolean(msg.active));
         } else if (msg.type === 'firework_portal') {
@@ -12376,18 +12571,20 @@
         startBirthdayMusicBox();
       };
 
-      startBirthdayMusicBox = () => {
+      startBirthdayMusicBox = (restOnly = false) => {
         clearPendingBirthdayAutoPlay();
         stopXmasJingleBells();
         unlockSharedAudio();
         jinglePlaying = true;
         document.body.classList.add('is-xmas-music-playing');
-        let t = 40;
-        BIRTHDAY_SONG.forEach(([key, dur], idx) => {
+        const seq = restOnly ? BIRTHDAY_SONG.slice(6) : BIRTHDAY_SONG;
+        const octaveMul = restOnly ? 2 : 1;
+        let t = restOnly ? 420 : 40;
+        seq.forEach(([key, dur], idx) => {
           const timerId = setTimeout(() => {
             const f = NOTE_FREQS[key] || tokenToFreq(key);
             if (f) {
-              playMusicBoxNote(f);
+              playMusicBoxNote(f * octaveMul);
               pulseXmasLightsForNote(f, false);
               spawnMusicNoteVisual((Number(key[0]) || 1) + idx);
             }
@@ -12430,6 +12627,7 @@
         }
       }
 
+      let birthdayMelodyCooldownUntil = 0;
       window.addEventListener('keydown', (e) => {
         if (isDossierOpen() || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
         if (e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable)) return;
@@ -12439,15 +12637,32 @@
         const now = Date.now();
         if (now - lastNoteAt > 3600) melodyBuf = '';
         lastNoteAt = now;
+        // 前面已经连按了 5565 时，再按 1 自动升一个八度唱成高音 Do（C6），让 556517 音高严丝合缝衔接《生日快乐歌》
+        const playFreq = (e.key === '1' && melodyBuf.endsWith('5565')) ? (freq * 2) : freq;
         melodyBuf = (melodyBuf + e.key).slice(-20);
 
-        playMusicBoxNote(freq);
-        pulseXmasLightsForNote(freq, true);
+        playMusicBoxNote(playFreq);
+        pulseXmasLightsForNote(playFreq, true);
         spawnMusicNoteVisual(Number(e.key) || 1);
 
         if (document.body.classList.contains('is-christmas') && melodyBuf.endsWith('33333335123')) {
           melodyBuf = '';
           startXmasJingleBells(true);
+          return;
+        }
+
+        // 手动弹出 556517（《生日快乐歌》前六个音）：自动续奏整首并撒一轮彩屑，解锁成就 04「幻末快乐!!!」
+        if (melodyBuf.endsWith('556517') && now > birthdayMelodyCooldownUntil) {
+          melodyBuf = '';
+          birthdayMelodyCooldownUntil = now + 9000;
+          unlockSecret('birthday_melody');
+          launchPartyPixels(44, false, BIRTHDAY_CONFETTI_COLORS);
+          startBirthdayMusicBox(true);
+          triggerPortraitSpeech(
+            isTealidoBirthday() ? '哇！亲手弹的生日快乐歌UwU' : '诶？今天还没到生日……提前祝我生日快乐吗UwU',
+            window.innerWidth * 0.5,
+            112
+          );
           return;
         }
 
@@ -12600,6 +12815,16 @@
         let snowTimeScale = 1;
         let snowTargetScale = 1;
         let snowZeroGBlend = 0;
+        let snowWind = 0;
+        let snowWindTarget = 0;
+        let snowWindTimer = null;
+        triggerSnowWindGust = (dir = 1, durationMs = 3000) => {
+          snowWindTarget = (dir >= 0 ? 1 : -1) * 2.55;
+          clearTimeout(snowWindTimer);
+          snowWindTimer = setTimeout(() => {
+            snowWindTarget = 0;
+          }, durationMs);
+        };
         let snowPtrX = -999;
         let snowPtrY = -999;
         let snowPtrActiveAt = 0;
@@ -12655,6 +12880,7 @@
           const dt = Math.min(64, elapsed) / 16.67;
           snowLast = now;
           snowTimeScale += (snowTargetScale - snowTimeScale) * Math.min(1, 0.09 * dt);
+          snowWind += (snowWindTarget - snowWind) * Math.min(1, 0.065 * dt);
           const inZeroG = document.body.classList.contains('is-zero-gravity');
           snowZeroGBlend += ((inZeroG ? 1 : 0) - snowZeroGBlend) * Math.min(1, 0.085 * dt);
           const styles = snowTimeScale < -0.15 ? REVERSE_SNOW_STYLES : SNOW_STYLES;
@@ -12683,7 +12909,8 @@
               }
               const fallFactor = snowTimeScale < 0 ? snowTimeScale : snowTimeScale * (1 - snowZeroGBlend * 0.96);
               const zeroGBobY = snowZeroGBlend > 0.02 ? Math.cos(f.phase * 1.15 + i) * 0.22 * snowZeroGBlend : 0;
-              f.x += ((f.vx * (1 - snowZeroGBlend * 0.65) + Math.sin(f.phase) * (0.38 - snowZeroGBlend * 0.16)) + f.dx) * dt;
+              const windStepX = snowWind * (0.72 + f.bucket * 0.22) * (1 - snowZeroGBlend * 0.55);
+              f.x += ((f.vx * (1 - snowZeroGBlend * 0.65) + Math.sin(f.phase) * (0.38 - snowZeroGBlend * 0.16)) + windStepX + f.dx) * dt;
               f.y += (f.vy * fallFactor + zeroGBobY + f.dy) * dt;
               f.dx *= dampPush;
               f.dy *= dampPush;
@@ -13270,6 +13497,37 @@
           const parasolObserver = new MutationObserver(syncSunEffects);
           parasolObserver.observe(document.body, { attributes: true, attributeFilter: ['data-lamp-level', 'class'] });
           syncSunEffects();
+
+          // 像素雪人「活着的小动作」：静音、克制的自然眨眼 / 冷空气像素小白气 / 轻晃树枝小手
+          let snowmanIdleTimer = null;
+          const scheduleSnowmanLivingTick = () => {
+            clearTimeout(snowmanIdleTimer);
+            const delay = 5600 + Math.random() * 4200;
+            snowmanIdleTimer = setTimeout(() => {
+              if (!document.hidden && xmasEnabled && document.body.classList.contains('is-christmas')
+                && !smEl.classList.contains('is-sweating') && !smEl.classList.contains('is-snowman-zerog')) {
+                const roll = Math.random();
+                if (roll < 0.54) {
+                  smEl.classList.remove('is-blinking');
+                  void smEl.offsetWidth;
+                  smEl.classList.add('is-blinking');
+                  setTimeout(() => smEl.classList.remove('is-blinking'), 220);
+                } else if (roll < 0.80) {
+                  const puff = document.createElement('span');
+                  puff.className = 'snowman-breath';
+                  smEl.appendChild(puff);
+                  setTimeout(() => puff.remove(), 1600);
+                } else {
+                  smEl.classList.remove('is-arm-wiggling');
+                  void smEl.offsetWidth;
+                  smEl.classList.add('is-arm-wiggling');
+                  setTimeout(() => smEl.classList.remove('is-arm-wiggling'), 740);
+                }
+              }
+              scheduleSnowmanLivingTick();
+            }, delay);
+          };
+          scheduleSnowmanLivingTick();
         }
 
         resetFrostIdleTimer();
@@ -13298,6 +13556,166 @@
         let giftRespawnTimer = null;
         let giftFloating = false;
         let giftReceived = false;
+        let giftVelSamples = [];
+        let lastGiftPortalSide = null;
+
+        const deliverGiftToSnowman = (snowmanEl) => {
+          playGiftTealidoSound();
+          unlockSecret('christmas_snowman_gift');
+          const sr = snowmanEl.getBoundingClientRect();
+          const sx = sr.left + sr.width * 0.5;
+          const sy = sr.top + sr.height * 0.42;
+          snowmanEl.classList.remove('is-happy');
+          void snowmanEl.offsetWidth;
+          snowmanEl.classList.add('is-happy');
+          setTimeout(() => snowmanEl.classList.remove('is-happy'), 1200);
+          burstGiftSparks(sx, sy, ['#ffffff', '#7ce8ff', '#ffe24a', '#ff384e', '#34eb74']);
+          document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
+          const tip = document.createElement('span');
+          tip.className = 'drop-bubble is-long-speech';
+          tip.textContent = '这真的是送给我的吗?!!! 我还以为我根本不可能会收到圣诞礼物的QwQ 谢谢你!!!';
+          tip.style.left = `${clamp(sx, 140, window.innerWidth - 140)}px`;
+          tip.style.top = `${Math.max(88, sr.top - 16)}px`;
+          document.body.appendChild(tip);
+          setTimeout(() => tip.remove(), 4480);
+        };
+
+        const deliverGiftToCorner = (cornerCardEl) => {
+          playGiftTealidoSound();
+          triggerCornerPeek();
+          unlockSecret('corner_eyes');
+          const cr = cornerCardEl.getBoundingClientRect();
+          const ex = cr.right - 28;
+          const ey = cr.bottom - 20;
+          const eyes = cornerCardEl.querySelector('.corner-eyes');
+          if (eyes) {
+            clearTimeout(eyes._restoreTimer);
+            eyes.textContent = 'OwO';
+            eyes._restoreTimer = setTimeout(() => { eyes.textContent = 'O.o'; }, 2800);
+          }
+          burstGiftSparks(ex, ey, ['#ffffff', '#ffe24a', '#e1263c', '#34eb74', '#d64dff']);
+          document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
+          const tip = document.createElement('span');
+          tip.className = 'drop-bubble';
+          tip.textContent = '暗处传来拆包装纸的沙沙声……谢谢你UwU';
+          tip.style.left = `${clamp(cr.left + cr.width * 0.5, 195, Math.max(195, window.innerWidth - 195))}px`;
+          tip.style.top = `${Math.max(82, cr.top - 12)}px`;
+          document.body.appendChild(tip);
+          setTimeout(() => tip.remove(), 2600);
+        };
+
+        const sendGiftThroughPortal = (side, gx, gy) => {
+          giftReceived = true;
+          clearGiftWhisper();
+          xmasGiftBtn.classList.add('is-received');
+          playStarWishSound(1.32);
+          burstGiftSparks(gx, gy, ['#ffffff', '#ffe24a', '#e1263c', '#34eb74', '#d64dff']);
+          const yRatio = clamp(gy / Math.max(1, window.innerHeight), 0.14, 0.84);
+          broadcastMultiverse('gift_portal_send', { side, yRatio });
+          triggerPortraitSpeech('诶？！圣诞礼物飞到隔壁宇宙去啦O.o', clamp(gx, 165, Math.max(165, window.innerWidth - 165)), clamp(gy, 92, Math.max(92, window.innerHeight - 60)));
+          giftRespawnTimer = setTimeout(() => dockGiftHome(true), 2400);
+        };
+
+        // 平行宇宙跨窗接收隔壁标签页空投的「圣诞礼物」：滑行落地，滑进幻末/雪人/角落/小猫可直接签收，也可手动点击拆开
+        handleRemoteGiftPortalIn = (fromSide, yRatio = 0.4) => {
+          if (!document.body.classList.contains('is-christmas')) return;
+          const enterFromRight = fromSide === 'left';
+          let px = enterFromRight ? window.innerWidth - 28 : 28;
+          let py = clamp((Number(yRatio) || 0.4) * window.innerHeight, 88, Math.max(88, window.innerHeight - 68));
+          const parcel = document.createElement('button');
+          parcel.type = 'button';
+          parcel.className = 'xmas-gift-btn is-floating';
+          parcel.setAttribute('aria-label', '来自隔壁宇宙的圣诞礼物');
+          parcel.innerHTML = xmasGiftBtn.innerHTML;
+          parcel.style.left = `${px}px`;
+          parcel.style.top = `${py}px`;
+          document.body.appendChild(parcel);
+
+          if (!document.hidden) playStarWishSound(1.45);
+          burstGiftSparks(px, py, ['#ffffff', '#ffe24a', '#e1263c', '#34eb74', '#d64dff']);
+          triggerPortraitSpeech('诶？！隔壁宇宙寄来了一份跨次元圣诞快递O.o', window.innerWidth * 0.5, 112);
+
+          let vx = enterFromRight ? -0.82 : 0.82;
+          let vy = -0.05;
+          let rot = 0;
+          const spin = (vx >= 0 ? 1 : -1) * 0.24;
+          let removed = false;
+          let glideRaf = null;
+          let lifeTimer = null;
+          let lastTs = performance.now();
+          const t0 = lastTs;
+
+          const removeParcel = () => {
+            if (removed) return;
+            removed = true;
+            if (glideRaf) cancelAnimationFrame(glideRaf);
+            clearTimeout(lifeTimer);
+            parcel.remove();
+          };
+
+          parcel.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (removed) return;
+            playGiftTealidoSound();
+            burstGiftSparks(px, py, ['#ffffff', '#ffe24a', '#e1263c', '#34eb74', '#d64dff']);
+            triggerPortraitSpeech('收下来自隔壁宇宙的圣诞祝福UwU', px, py);
+            removeParcel();
+          });
+
+          const stepInbound = (now) => {
+            if (removed) return;
+            const dt = Math.min(32, Math.max(4, now - lastTs));
+            lastTs = now;
+            const drag = Math.pow(0.955, dt / 16);
+            vx *= drag;
+            vy *= drag;
+            px = clamp(px + vx * dt, 26, Math.max(26, window.innerWidth - 26));
+            py = clamp(py + vy * dt, 76, Math.max(76, window.innerHeight - 36));
+            rot += spin * dt;
+            parcel.style.left = `${px.toFixed(1)}px`;
+            parcel.style.top = `${py.toFixed(1)}px`;
+            parcel.style.transform = `translate(-50%, -50%) rotate(${rot.toFixed(1)}deg)`;
+
+            const catBtnEl = document.getElementById('catButton');
+            const catSlotEl = document.getElementById('catSlot');
+            const portraitImgEl = document.getElementById('heroPortrait');
+            const snowmanEl = document.getElementById('xmasSnowman');
+            const cornerCardEl = document.getElementById('cornerCard');
+            if (hitRectWithPad(px, py, catBtnEl, 20) || hitRectWithPad(px, py, catSlotEl, 20)) {
+              removeParcel();
+              triggerCatGiftDrop();
+              burstGiftSparks(px, py, ['#ffe042', '#ffffff', '#ff2e44', '#38b6ff']);
+              return;
+            }
+            if (hitRectWithPad(px, py, portraitImgEl, 10)) {
+              removeParcel();
+              triggerPortraitSpeech('放在尾巴上正合适UwU', px, py);
+              burstGiftSparks(px, py, ['#ffffff', '#ffe042', '#e1263c', '#d64dff']);
+              return;
+            }
+            if (snowmanEl && hitRectWithPad(px, py, snowmanEl, 18)) {
+              removeParcel();
+              deliverGiftToSnowman(snowmanEl);
+              return;
+            }
+            if (cornerCardEl && hitRectWithPad(px, py, cornerCardEl, 16)) {
+              removeParcel();
+              deliverGiftToCorner(cornerCardEl);
+              return;
+            }
+            if (Math.hypot(vx, vy) < 0.08 || now - t0 > 960) {
+              glideRaf = null;
+              parcel.style.transform = 'translate(-50%, -50%)';
+              lifeTimer = setTimeout(() => {
+                parcel.classList.add('is-received');
+                setTimeout(removeParcel, 360);
+              }, 5500);
+              return;
+            }
+            glideRaf = requestAnimationFrame(stepInbound);
+          };
+          glideRaf = requestAnimationFrame(stepInbound);
+        };
 
         const clearGiftTimers = () => {
           clearTimeout(giftRespawnTimer);
@@ -13399,6 +13817,16 @@
           lastGiftInteractAt = Date.now();
           if (ev.clientY < giftMinY) giftMinY = ev.clientY;
           placeFloatingGift(ev.clientX, ev.clientY);
+          const perfNowGift = performance.now();
+          giftVelSamples.push({ x: ev.clientX, y: ev.clientY, t: perfNowGift });
+          while (giftVelSamples.length > 2 && perfNowGift - giftVelSamples[0].t > 100) giftVelSamples.shift();
+          if (ev.clientX <= 22) {
+            lastGiftPortalSide = 'left';
+          } else if (ev.clientX >= window.innerWidth - 22) {
+            lastGiftPortalSide = 'right';
+          } else {
+            lastGiftPortalSide = null;
+          }
 
           const scroller = document.scrollingElement || document.documentElement;
           // 为了增强送雪人礼物的挑战难度：任何阶段只要向下拖动礼物，立刻直接滚动回页面最顶部！
@@ -13448,6 +13876,29 @@
           const hitPortrait = !hitCat && hitRectWithPad(giftX, giftY, portraitImgEl, 12);
           const hitSnowman = !hitCat && !hitPortrait && snowmanEl && hitRectWithPad(giftX, giftY, snowmanEl, 22);
           const hitCorner = !hitCat && !hitPortrait && !hitSnowman && cornerCardEl && hitRectWithPad(giftX, giftY, cornerCardEl, 18);
+          const hasDirectGiftHit = Boolean(hitCat || hitPortrait || hitSnowman || hitCorner);
+
+          let giftFlingVx = 0;
+          if (giftVelSamples.length >= 2) {
+            const nowG = performance.now();
+            const freshG = giftVelSamples.filter((s) => nowG - s.t <= 120);
+            if (freshG.length >= 2) {
+              const firstG = freshG[0];
+              const lastG = freshG[freshG.length - 1];
+              giftFlingVx = (lastG.x - firstG.x) / Math.max(10, lastG.t - firstG.t);
+            }
+          }
+          const giftPortalSide = lastGiftPortalSide
+            || (!hasDirectGiftHit
+              ? (giftFlingVx <= -0.68 && giftX <= window.innerWidth * 0.35 ? 'left'
+                : (giftFlingVx >= 0.68 && giftX >= window.innerWidth * 0.65 ? 'right' : null))
+              : null);
+          giftVelSamples = [];
+          lastGiftPortalSide = null;
+          if (giftPortalSide && hasMultiversePeers()) {
+            sendGiftThroughPortal(giftPortalSide, giftX, giftY);
+            return;
+          }
 
           if (hitCat) {
             giftReceived = true;
@@ -13468,50 +13919,13 @@
             giftReceived = true;
             clearGiftWhisper();
             xmasGiftBtn.classList.add('is-received');
-            playGiftTealidoSound();
-            unlockSecret('christmas_snowman_gift');
-            const sr = snowmanEl.getBoundingClientRect();
-            const sx = sr.left + sr.width * 0.5;
-            const sy = sr.top + sr.height * 0.42;
-            snowmanEl.classList.remove('is-happy');
-            void snowmanEl.offsetWidth;
-            snowmanEl.classList.add('is-happy');
-            setTimeout(() => snowmanEl.classList.remove('is-happy'), 1200);
-            burstGiftSparks(sx, sy, ['#ffffff', '#7ce8ff', '#ffe24a', '#ff384e', '#34eb74']);
-            document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
-            const tip = document.createElement('span');
-            tip.className = 'drop-bubble is-long-speech';
-            tip.textContent = '这真的是送给我的吗?!!! 我还以为我根本不可能会收到圣诞礼物的QwQ 谢谢你!!!';
-            tip.style.left = `${clamp(sx, 140, window.innerWidth - 140)}px`;
-            tip.style.top = `${Math.max(88, sr.top - 16)}px`;
-            document.body.appendChild(tip);
-            setTimeout(() => tip.remove(), 4480);
+            deliverGiftToSnowman(snowmanEl);
             giftRespawnTimer = setTimeout(() => dockGiftHome(true), 3600);
           } else if (hitCorner) {
             giftReceived = true;
             clearGiftWhisper();
             xmasGiftBtn.classList.add('is-received');
-            playGiftTealidoSound();
-            triggerCornerPeek();
-            unlockSecret('corner_eyes');
-            const cr = cornerCardEl.getBoundingClientRect();
-            const ex = cr.right - 28;
-            const ey = cr.bottom - 20;
-            const eyes = cornerCardEl.querySelector('.corner-eyes');
-            if (eyes) {
-              clearTimeout(eyes._restoreTimer);
-              eyes.textContent = 'OwO';
-              eyes._restoreTimer = setTimeout(() => { eyes.textContent = 'O.o'; }, 2800);
-            }
-            burstGiftSparks(ex, ey, ['#ffffff', '#ffe24a', '#e1263c', '#34eb74', '#d64dff']);
-            document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
-            const tip = document.createElement('span');
-            tip.className = 'drop-bubble';
-            tip.textContent = '暗处传来拆包装纸的沙沙声……谢谢你UwU';
-            tip.style.left = `${clamp(cr.left + cr.width * 0.5, 195, Math.max(195, window.innerWidth - 195))}px`;
-            tip.style.top = `${Math.max(82, cr.top - 12)}px`;
-            document.body.appendChild(tip);
-            setTimeout(() => tip.remove(), 2600);
+            deliverGiftToCorner(cornerCardEl);
             giftRespawnTimer = setTimeout(() => dockGiftHome(true), 2800);
           }
         };
@@ -13543,6 +13957,8 @@
           giftCanTriggerDir = true;
           giftTriggeredDir = false;
           giftDownKicked = false;
+          giftVelSamples = [];
+          lastGiftPortalSide = null;
           try { xmasGiftBtn.setPointerCapture(ev.pointerId); } catch (_) {}
           window.addEventListener('pointermove', onGiftMove);
           window.addEventListener('touchmove', onGiftTouchMove, { passive: false });
@@ -13989,7 +14405,55 @@
         }
       };
 
-      // 光标划过顶部圣诞彩灯串时像拨风铃琴弦一样叮咚作响 + 灯泡闪亮轻晃
+      // 灯带最左端双金铃铛清脆叮铃声 + 触发 3 秒轻柔雪风（不晃动灯带）
+      const playDoubleBellSound = () => {
+        withAudio((ctx, out) => {
+          const ringOne = (offset, baseFreq) => {
+            const t0 = ctx.currentTime + 0.004 + offset;
+            [1, 1.5, 2.02].forEach((mult, idx) => {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = idx === 0 ? 'sine' : 'triangle';
+              osc.frequency.setValueAtTime(baseFreq * mult, t0);
+              const peak = idx === 0 ? 0.062 : (idx === 1 ? 0.024 : 0.014);
+              const decay = idx === 0 ? 0.56 : 0.28;
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.linearRampToValueAtTime(peak, t0 + 0.004);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+              osc.connect(g);
+              g.connect(out);
+              osc.start(t0);
+              osc.stop(t0 + decay + 0.03);
+            });
+          };
+          ringOne(0, 1318.51);
+          ringOne(0.105, 1661.22);
+        });
+      };
+
+      let lastDoubleBellAt = 0;
+      ringTopDoubleBells = (dir = 1) => {
+        if (!lightsHost || !xmasEnabled || !document.body.classList.contains('is-christmas') || document.hidden) return false;
+        const now = performance.now();
+        if (now - lastDoubleBellAt < 1600) return false;
+        lastDoubleBellAt = now;
+        playDoubleBellSound();
+        triggerSnowWindGust(dir, 3000);
+        [[16, 86], [26, 88]].forEach(([bx, by], idx) => {
+          setTimeout(() => {
+            const flash = document.createElement('span');
+            flash.className = 'xmas-bulb-flash is-note-pulse';
+            flash.style.left = `${bx}px`;
+            flash.style.top = `${by}px`;
+            flash.style.setProperty('--bf-col', '#ffe24a');
+            document.body.appendChild(flash);
+            setTimeout(() => flash.remove(), 380);
+          }, idx * 95);
+        });
+        return true;
+      };
+
+      // 光标划过顶部圣诞彩灯串时像拨风铃琴弦一样叮咚作响 + 灯泡闪亮轻晃；划过最左端双金铃铛则响起叮铃铃并刮起 3 秒雪风
       let lastGarlandChimeAt = 0;
       let garlandSwayTimer = null;
       let prevBrushX = null;
@@ -14001,11 +14465,14 @@
           prevBrushX = null;
           return;
         }
-        const now = performance.now();
-        if (now - lastGarlandChimeAt < 58) return;
         const x = e.clientX;
         const dir = prevBrushX === null ? 1 : (x >= prevBrushX ? 1 : -1);
         prevBrushX = x;
+        if (x >= 2 && x <= 44 && y >= 70 && y <= 108) {
+          if (ringTopDoubleBells(dir)) return;
+        }
+        const now = performance.now();
+        if (now - lastGarlandChimeAt < 58) return;
         for (let i = 0; i < lightBulbNodes.length; i++) {
           const b = lightBulbNodes[i];
           if (now - b.lastAt < 420) continue;
