@@ -1588,7 +1588,7 @@
       .dossier-progress-wrap, .dossier-list { padding-left: 14px; padding-right: 14px; }
       .dossier-foot { flex-direction: column; align-items: flex-end; padding: 10px 14px; }
     }
-    /* ========== 圣诞节专属主题（全站红紫微绿渐变 + 全站白边 + 全年落雪 + 12/1–1/15 图鉴旁像素圣诞树 + 像素风花环彩灯） ========== */
+    /* ========== 圣诞节专属主题（全站红紫微绿渐变 + 全站白边 + 全年落雪 + 12/1–3/1 图鉴旁像素圣诞树 + 像素风花环彩灯） ========== */
     .xmas-snow-canvas {
       display: block;
       position: fixed;
@@ -11441,7 +11441,7 @@
       document.body.appendChild(layer);
     })();
 
-    // 24) 全年飘雪画布 + 圣诞节限定主题（每年北京时间 12 月 1 日至次年 1 月 15 日显示图鉴旁可切换像素圣诞树、彩灯与圣诞主题；1 月 3 日绿底标签变为 Happy Birthday!）
+    // 24) 全年飘雪画布 + 圣诞/新年限定主题（每年北京时间 12 月 1 日至次年 3 月 1 日保留图鉴旁可切换像素圣诞树、彩灯与主题；1 月 3 日绿底标签变为 Happy Birthday!，1 月 4 日至 3 月 1 日变为 Happy New Year!）
     (() => {
       // 全年飘雪粒子画布（低负载优化：1x 像素风画布避开顶栏毛玻璃层、按透明度分桶批量绘制、限制 60fps、后台自动休眠）
       const snowCanvas = document.getElementById('xmasSnowCanvas');
@@ -11527,7 +11527,7 @@
         const bj = new Date(Date.now() + 8 * 3600 * 1000);
         const m = bj.getUTCMonth() + 1;
         const d = bj.getUTCDate();
-        return m === 12 || (m === 1 && d <= 15);
+        return m === 12 || m === 1 || m === 2 || (m === 3 && d === 1);
       };
       if (!isChristmasSeason()) return;
 
@@ -11771,10 +11771,23 @@
 
       const xmasGreetingBtn = document.getElementById('xmasGreeting');
       if (xmasGreetingBtn) {
-        if (isTealidoBirthday()) {
-          xmasGreetingBtn.textContent = 'Happy Birthday!';
-          xmasGreetingBtn.setAttribute('aria-label', 'Happy Birthday!');
-        }
+        const getWinterGreetingText = () => {
+          const bj = new Date(Date.now() + 8 * 3600 * 1000);
+          const m = bj.getUTCMonth() + 1;
+          const d = bj.getUTCDate();
+          if (m === 1 && d === 3) return 'Happy Birthday!';
+          if ((m === 1 && d >= 4) || m === 2 || (m === 3 && d === 1)) return 'Happy New Year!';
+          return 'Merry Christmas';
+        };
+        const syncWinterGreetingText = () => {
+          const label = getWinterGreetingText();
+          if (xmasGreetingBtn.textContent !== label) {
+            xmasGreetingBtn.textContent = label;
+            xmasGreetingBtn.setAttribute('aria-label', label);
+          }
+        };
+        syncWinterGreetingText();
+        setInterval(syncWinterGreetingText, 60000);
         xmasGreetingBtn.addEventListener('click', () => {
           if (!xmasEnabled) return;
           startXmasJingleBells(false);
