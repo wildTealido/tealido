@@ -2115,34 +2115,81 @@
       transition: transform .22s cubic-bezier(.22, 1.28, .36, 1);
     }
     .xmas-bulb-flash {
-      position: fixed;
-      z-index: 6;
-      width: 14px;
-      height: 14px;
-      margin: -7px 0 0 -7px;
+      position: absolute;
+      z-index: 2;
+      width: 24px;
+      height: 24px;
+      margin: -12px 0 0 -12px;
       border-radius: 50%;
       pointer-events: none;
-      background: radial-gradient(circle, #ffffff 0%, var(--bf-col, #ffe24a) 48%, transparent 100%);
-      box-shadow: 0 0 10px #ffffff, 0 0 18px var(--bf-col, #ffe24a);
-      animation: xmasBulbFlash .46s cubic-bezier(.18, .85, .32, 1) forwards;
+      background: radial-gradient(circle, rgba(255, 246, 212, .48) 0%, color-mix(in srgb, var(--bf-col, #ffe24a) 58%, #fff1c2) 34%, transparent 72%);
+      box-shadow: 0 0 8px color-mix(in srgb, var(--bf-col, #ffe24a) 32%, transparent);
+      animation: xmasBulbFlash .64s cubic-bezier(.22, .68, .32, 1) forwards;
+    }
+    .xmas-bulb-flash::before,
+    .xmas-bulb-flash::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      background: #fff6d6;
+      opacity: .72;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      image-rendering: pixelated;
+    }
+    .xmas-bulb-flash::before {
+      width: 2px;
+      height: 12px;
+      box-shadow: 0 0 3px rgba(255, 238, 170, .48);
+    }
+    .xmas-bulb-flash::after {
+      width: 12px;
+      height: 2px;
+      box-shadow: 0 0 3px rgba(255, 238, 170, .48);
     }
     @keyframes xmasBulbFlash {
-      0% { opacity: 0; transform: scale(.45) translateY(0); }
-      22% { opacity: 1; transform: scale(1.32) translateY(2px); }
-      100% { opacity: 0; transform: scale(.75) translateY(-6px); }
+      0% { opacity: 0; transform: scale(.78) translateY(0); }
+      28% { opacity: .64; transform: scale(1.06) translateY(0.5px); }
+      100% { opacity: 0; transform: scale(.92) translateY(-4px); }
     }
     .xmas-bulb-flash.is-note-pulse {
-      width: 11px;
-      height: 11px;
-      margin: -5.5px 0 0 -5.5px;
-      background: radial-gradient(circle, rgba(255, 255, 255, .72) 0%, var(--bf-col, #ffe24a) 55%, transparent 100%);
-      box-shadow: 0 0 5px var(--bf-col, #ffe24a);
-      animation: xmasBulbNotePulse .36s ease-out forwards;
+      width: 16px;
+      height: 16px;
+      margin: -8px 0 0 -8px;
+      background: radial-gradient(circle, rgba(255, 246, 214, .40) 0%, color-mix(in srgb, var(--bf-col, #ffe24a) 44%, #fff1c2) 44%, transparent 74%);
+      box-shadow: none;
+      animation: xmasBulbNotePulse .48s ease-out forwards;
+    }
+    .xmas-bulb-flash.is-note-pulse::before {
+      height: 8px;
+      opacity: .56;
+    }
+    .xmas-bulb-flash.is-note-pulse::after {
+      width: 8px;
+      opacity: .56;
     }
     @keyframes xmasBulbNotePulse {
       0% { opacity: 0; transform: scale(.86); }
-      30% { opacity: .42; transform: scale(1.04); }
-      100% { opacity: 0; transform: scale(.92); }
+      32% { opacity: .38; transform: scale(1.02); }
+      100% { opacity: 0; transform: scale(.94); }
+    }
+    .xmas-bulb-spark {
+      position: absolute;
+      z-index: 2;
+      width: 3px;
+      height: 3px;
+      margin: -1.5px 0 0 -1.5px;
+      pointer-events: none;
+      image-rendering: pixelated;
+      background: var(--sp-col, #fff2be);
+      box-shadow: 0 0 3px var(--sp-col, #ffe28a);
+      animation: xmasBulbSpark .66s cubic-bezier(.18, .64, .32, 1) forwards;
+    }
+    @keyframes xmasBulbSpark {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.85); }
+      20% { opacity: .76; transform: translate3d(calc(var(--sdx, 0px) * .35), 2px, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(var(--sdx, 0px), var(--sdy, 14px), 0) scale(.6); }
     }
     .xmas-lights-layer {
       position: absolute;
@@ -2169,7 +2216,7 @@
     .xmas-bulb-blue { fill: #46beff; }
     @keyframes xmasTwinkle {
       0%, 100% { opacity: 1; }
-      50% { opacity: .54; }
+      50% { opacity: .72; }
     }
     .hero-badge-row {
       display: flex;
@@ -3599,47 +3646,161 @@
       });
     };
 
+    let ambientReverbCtx = null;
+    let ambientReverbBus = null;
+    let ambientReverbNode = null;
+    const starShimmerBufCache = new Map();
+
+    // 共享轻量立体声冬夜星空混响（离线丝绒尾音，供流星许愿与圣诞彩灯复用，零外部音频）
+    const getSharedAmbientReverbBus = (ctx, out) => {
+      if (!ctx.createConvolver) return null;
+      if (ambientReverbCtx === ctx && ambientReverbBus) return ambientReverbBus;
+      ambientReverbCtx = ctx;
+      ambientReverbBus = ctx.createGain();
+      ambientReverbBus.gain.value = 0.30;
+
+      const sr = ctx.sampleRate;
+      const dur = 1.45;
+      const len = Math.floor(sr * dur);
+      const ir = ctx.createBuffer(2, len, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = ir.getChannelData(ch);
+        let seed = (ch === 0 ? 521039 : 914723) >>> 0;
+        let lp = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / sr;
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          const white = (seed / 4294967296) * 2 - 1;
+          const env = (1 - Math.exp(-t / 0.020)) * Math.exp(-t / 0.40);
+          // 随时间逐步柔化高频，让尾音像冬夜雪地星空一样清澈丝绒
+          const lpAlpha = 0.25 * Math.exp(-t / 0.48) + 0.052;
+          lp += lpAlpha * (white - lp);
+          data[i] = lp * env;
+        }
+      }
+      ambientReverbNode = ctx.createConvolver();
+      ambientReverbNode.buffer = ir;
+      const wetFilter = ctx.createBiquadFilter();
+      wetFilter.type = 'lowpass';
+      wetFilter.frequency.value = 4800;
+      const wetHp = ctx.createBiquadFilter();
+      wetHp.type = 'highpass';
+      wetHp.frequency.value = 250;
+
+      ambientReverbBus.connect(ambientReverbNode);
+      ambientReverbNode.connect(wetHp);
+      wetHp.connect(wetFilter);
+      wetFilter.connect(out);
+      return ambientReverbBus;
+    };
+
+    // 离线物理建模「星辰琉璃钟/钢片琴」主音（温润 C6 基频 + 温暖下八度衬底 + 细腻泛音与空气尾音）
     const getStarChimeBuffer = (ctx) => {
       if (cachedStarChimeBuf && cachedStarChimeBuf.sampleRate === ctx.sampleRate) return cachedStarChimeBuf;
       const sr = ctx.sampleRate;
-      const dur = 0.78;
+      const dur = 1.42;
       const len = Math.floor(sr * dur);
       const raw = new Float64Array(len);
-      const f0 = 1760; // 清澈玻璃风铃基频
+      const f0 = 1046.50; // 温润清透的 C6，彻底告别尖锐刺耳的 1760Hz 单音“嘀”
       let seed = 910377 >>> 0;
-      const hpA = Math.exp((-2 * Math.PI * 3200) / sr);
-      const lpA = 1 - Math.exp((-2 * Math.PI * 7600) / sr);
+      const hpA = Math.exp((-2 * Math.PI * 2400) / sr);
+      const lpA = 1 - Math.exp((-2 * Math.PI * 6200) / sr);
       let prevIn = 0;
       let hpOut = 0;
       let lpOut = 0;
       for (let i = 0; i < len; i++) {
         const t = i / sr;
-        const attack = 1 - Math.exp(-t / 0.0012);
-        // 真实玻璃风铃的微弱双频拍音（3.2Hz）+ 非谐波玻璃泛音（2.756×、4.02×）
-        const fund = (Math.sin(2 * Math.PI * f0 * t) * 0.56 + Math.sin(2 * Math.PI * (f0 + 3.2) * t) * 0.44) * Math.exp(-t / 0.23);
-        const warm = Math.sin(2 * Math.PI * (f0 * 0.5) * t) * Math.exp(-t / 0.16) * 0.16;
-        const glassMode1 = Math.sin(2 * Math.PI * (f0 * 2.756) * t) * Math.exp(-t / 0.052) * 0.26;
-        const glassMode2 = Math.sin(2 * Math.PI * (f0 * 4.02) * t) * Math.exp(-t / 0.020) * 0.10;
-        // 2ms 极轻玻璃珠轻触瞬态
+        const attack = 1 - Math.exp(-t / 0.0032);
+        const w = 2 * Math.PI * f0 * t;
+        // 双微失谐温柔拍音 + 温暖八度衬底 + 钢片琴/琉璃泛音族
+        const warmSub = Math.sin(w * 0.5) * Math.exp(-t / 0.42) * 0.22;
+        const fund = (Math.sin(w) * 0.54 + Math.sin(2 * Math.PI * (f0 + 2.15) * t) * 0.46) * Math.exp(-t / 0.48);
+        const body = Math.sin(w * 2.001 + 0.2) * Math.exp(-t / 0.24) * 0.20;
+        const glass1 = Math.sin(w * 2.756 + 0.5) * Math.exp(-t / 0.115) * 0.12;
+        const glass2 = Math.sin(w * 3.992 + 0.9) * Math.exp(-t / 0.048) * 0.045;
+        // 极其轻柔的星芒触碰瞬态
         seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
         const white = (seed / 4294967296) * 2 - 1;
         hpOut = hpA * (hpOut + white - prevIn);
         prevIn = white;
         lpOut += lpA * (hpOut - lpOut);
-        const tap = lpOut * Math.exp(-t / 0.0018) * 0.32;
-        raw[i] = (fund + warm + glassMode1 + glassMode2) * attack + tap;
+        const tap = lpOut * Math.exp(-t / 0.0026) * 0.11;
+        raw[i] = (warmSub + fund + body + glass1 + glass2) * attack + tap;
       }
-      cachedStarChimeBuf = finalizeCleanBuffer(ctx, raw, 0.20);
+      cachedStarChimeBuf = finalizeCleanBuffer(ctx, raw, 0.24);
       return cachedStarChimeBuf;
     };
 
-    const playStarWishSound = (pitchRate = 1) => {
+    // 星尘微粒轻音（用于捕捉流星后绽放的竖琴/风铃上行尾韵）
+    const getStarShimmerNoteBuffer = (ctx, freq) => {
+      const key = `${ctx.sampleRate}:${freq.toFixed(1)}`;
+      const cached = starShimmerBufCache.get(key);
+      if (cached) return cached;
+      const sr = ctx.sampleRate;
+      const dur = 0.88;
+      const len = Math.floor(sr * dur);
+      const raw = new Float64Array(len);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const attack = 1 - Math.exp(-t / 0.0045);
+        const w = 2 * Math.PI * freq * t;
+        const core = (Math.sin(w) * 0.58 + Math.sin(w * 1.0024 + 0.3) * 0.42) * Math.exp(-t / 0.26);
+        const over = Math.sin(w * 2.002) * Math.exp(-t / 0.11) * 0.14;
+        raw[i] = (core + over) * attack;
+      }
+      const buf = finalizeCleanBuffer(ctx, raw, 0.18);
+      starShimmerBufCache.set(key, buf);
+      return buf;
+    };
+
+    const playStarWishSound = (pitchRate = 1, opts = null) => {
       withAudio((ctx, out) => {
-        const src = ctx.createBufferSource();
-        src.buffer = getStarChimeBuffer(ctx);
-        if (pitchRate !== 1) src.playbackRate.value = pitchRate;
-        src.connect(out);
-        src.start(ctx.currentTime + 0.004);
+        const reverbBus = getSharedAmbientReverbBus(ctx, out);
+        const now = ctx.currentTime + 0.004;
+        const panVal = (opts && typeof opts.pan === 'number') ? clamp(opts.pan, -0.72, 0.72) : 0;
+
+        const playNode = (buffer, startAt, rate, vol, pan) => {
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+          if (rate !== 1) src.playbackRate.value = rate;
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = Math.min(7200, 4800 + (rate > 1 ? 1400 : 800));
+          const g = ctx.createGain();
+          g.gain.value = vol;
+          src.connect(lp);
+          lp.connect(g);
+          if (ctx.createStereoPanner) {
+            const panner = ctx.createStereoPanner();
+            panner.pan.value = clamp(pan, -0.82, 0.82);
+            g.connect(panner);
+            panner.connect(out);
+            if (reverbBus) panner.connect(reverbBus);
+          } else {
+            g.connect(out);
+            if (reverbBus) g.connect(reverbBus);
+          }
+          src.start(startAt);
+        };
+
+        if (opts && opts.shimmer) {
+          // 捕捉流星许愿专属：温暖 Cmaj9 星空竖琴绽放琶音（C5 衬底 + E6/G6/B6/D7 细碎星尘散开）
+          playNode(getStarChimeBuffer(ctx), now, 1.0, 0.54, panVal * 0.8);
+          playNode(getStarShimmerNoteBuffer(ctx, 523.25), now + 0.006, 1.0, 0.34, panVal - 0.14);
+          const sparkleSeq = [
+            [0.048, 1318.51, 0.30, panVal + 0.16],
+            [0.102, 1567.98, 0.25, panVal - 0.22],
+            [0.162, 1975.53, 0.19, panVal + 0.26],
+            [0.232, 2349.32, 0.13, panVal - 0.08]
+          ];
+          sparkleSeq.forEach(([dt, freq, vol, sp]) => {
+            playNode(getStarShimmerNoteBuffer(ctx, freq), now + dt, 1.0, vol, sp);
+          });
+          return;
+        }
+
+        // 其余调用兼容原 pitchRate 接口，同时升级为温润琉璃钟 + 立体声空气混响
+        playNode(getStarChimeBuffer(ctx), now, pitchRate, 0.52, panVal);
       });
     };
 
@@ -10738,7 +10899,8 @@
             ? opts.onCatCatch(cx, cy, fromLaser)
             : null;
           if (!customResult || !customResult.skipDefaultSound) {
-            playStarWishSound();
+            const starPan = (cx / Math.max(320, window.innerWidth) - 0.5) * 1.1;
+            playStarWishSound(1, { shimmer: true, pan: starPan });
           }
           burstWishSparks(cx, cy);
           unlockSecret('shooting_star');
@@ -10754,7 +10916,7 @@
           const cx = sr.left + sr.width * 0.5 || startX;
           const cy = sr.top + sr.height * 0.5 || startY;
           star.remove();
-          playStarWishSound();
+          playStarWishSound(1, { shimmer: true, pan: (cx / Math.max(320, window.innerWidth) - 0.5) * 1.1 });
           burstWishSparks(cx, cy);
           unlockSecret('shooting_star');
           unlockSecret('portrait_catch_star');
@@ -10770,7 +10932,7 @@
           const cx = clickX || (sr.left + sr.width * 0.5) || startX;
           const cy = clickY || (sr.top + sr.height * 0.5) || startY;
           star.remove();
-          playStarWishSound();
+          playStarWishSound(1, { shimmer: true, pan: (cx / Math.max(320, window.innerWidth) - 0.5) * 1.1 });
           burstWishSparks(cx, cy);
           unlockSecret('shooting_star');
           triggerPortraitSpeech('许愿成功！希望明天有吃不完的冰淇淋UwU', cx, cy);
@@ -14039,55 +14201,11 @@
         green: '#34eb74',
         purple: '#dc5eff'
       };
-      const CHIME_PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98];
-      let garlandReverbNode = null;
-      let garlandReverbBus = null;
-      let garlandReverbCtx = null;
+      // 与整站《Jingle Bells》同调（C 大调）的圣诞颂歌 Cmaj9 琶音
+      const CHIME_PENTATONIC = [523.25, 659.25, 783.99, 987.77, 1046.50, 1174.66, 1318.51, 1567.98, 1760.00];
       const garlandChimeBufCache = new Map();
       const doubleBellBufCache = new Map();
-
-      // 共享轻量立体声冬夜空气混响（离线丝绒尾音，零外部音频）
-      const getGarlandReverbBus = (ctx, out) => {
-        if (!ctx.createConvolver) return null;
-        if (garlandReverbCtx === ctx && garlandReverbBus) return garlandReverbBus;
-        garlandReverbCtx = ctx;
-        garlandReverbBus = ctx.createGain();
-        garlandReverbBus.gain.value = 0.28;
-
-        const sr = ctx.sampleRate;
-        const dur = 1.35;
-        const len = Math.floor(sr * dur);
-        const ir = ctx.createBuffer(2, len, sr);
-        for (let ch = 0; ch < 2; ch++) {
-          const data = ir.getChannelData(ch);
-          let seed = (ch === 0 ? 521039 : 914723) >>> 0;
-          let lp = 0;
-          for (let i = 0; i < len; i++) {
-            const t = i / sr;
-            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-            const white = (seed / 4294967296) * 2 - 1;
-            const env = (1 - Math.exp(-t / 0.018)) * Math.exp(-t / 0.36);
-            // 随时间逐步柔化高频，让尾音像冬夜雪地里的玻璃共鸣一样干净不浑浊
-            const lpAlpha = 0.26 * Math.exp(-t / 0.45) + 0.055;
-            lp += lpAlpha * (white - lp);
-            data[i] = lp * env;
-          }
-        }
-        garlandReverbNode = ctx.createConvolver();
-        garlandReverbNode.buffer = ir;
-        const wetFilter = ctx.createBiquadFilter();
-        wetFilter.type = 'lowpass';
-        wetFilter.frequency.value = 4600;
-        const wetHp = ctx.createBiquadFilter();
-        wetHp.type = 'highpass';
-        wetHp.frequency.value = 260;
-
-        garlandReverbBus.connect(garlandReverbNode);
-        garlandReverbNode.connect(wetHp);
-        wetHp.connect(wetFilter);
-        wetFilter.connect(out);
-        return garlandReverbBus;
-      };
+      const getGarlandReverbBus = getSharedAmbientReverbBus;
 
       // 离线物理建模「吹制玻璃彩灯风铃」音色：双微失谐基频拍音 + 非谐波玻璃模态 + 轻触瞬态
       const getGarlandChimeBuffer = (ctx, freq) => {
@@ -14121,22 +14239,22 @@
           const attack = 1 - Math.exp(-t / 0.0022);
           const w1 = 2 * Math.PI * freq * t;
           const w2 = 2 * Math.PI * (freq + beatHz) * t;
-          // 柔和微失谐玻璃基频（有自然呼吸拍音）
-          const fund = (Math.sin(w1) * 0.54 + Math.sin(w2) * 0.46) * Math.exp(-t / tauMain);
-          // 少量温和二次泛音与空心玻璃的非谐波泛音族
-          const body = Math.sin(w1 * 2.002 + 0.14) * Math.exp(-t / tauWarm) * 0.16;
-          const glass1 = Math.sin(w1 * 2.756 + 0.4) * Math.exp(-t / tauMode1) * 0.17;
-          const glass2 = Math.sin(w1 * 4.072 + 1.1) * Math.exp(-t / tauMode2) * 0.068;
-          const spark = freq < 1200
-            ? Math.sin(w1 * 5.404 + 0.7) * Math.exp(-t / tauSpark) * 0.028
+          // 柔和微失谐基频（钢片琴/吹制玻璃的自然温暖呼吸拍音）
+          const fund = (Math.sin(w1) * 0.56 + Math.sin(w2) * 0.44) * Math.exp(-t / tauMain);
+          // 温润八音盒/钢片琴二次泛音 + 收敛柔化的非谐波玻璃泛音族
+          const body = Math.sin(w1 * 2.002 + 0.14) * Math.exp(-t / tauWarm) * 0.21;
+          const glass1 = Math.sin(w1 * 2.756 + 0.4) * Math.exp(-t / tauMode1) * 0.12;
+          const glass2 = Math.sin(w1 * 4.072 + 1.1) * Math.exp(-t / tauMode2) * 0.044;
+          const spark = freq < 1250
+            ? Math.sin(w1 * 5.404 + 0.7) * Math.exp(-t / tauSpark) * 0.018
             : 0;
-          // 极轻指尖轻碰玻璃罩瞬态
+          // 极轻雪橇小金铃般细腻的高频空气微颤瞬态
           seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
           const white = (seed / 4294967296) * 2 - 1;
           hpOut = hpA * (hpOut + white - prevIn);
           prevIn = white;
           lpOut += lpA * (hpOut - lpOut);
-          const tap = lpOut * Math.exp(-t / 0.0020) * 0.16;
+          const tap = lpOut * Math.exp(-t / 0.0024) * 0.12;
           raw[i] = (fund + body + glass1 + glass2 + spark) * attack + tap;
         }
         const buf = finalizeCleanBuffer(ctx, raw, 0.24);
@@ -14292,7 +14410,8 @@
       };
       const renderLightsStrand = () => {
         if (!lightsHost) return;
-        const w = Math.max(320, window.innerWidth);
+        const hostW = lightsHost.getBoundingClientRect().width;
+        const w = Math.max(320, Math.round(hostW || document.documentElement.clientWidth || window.innerWidth));
         const h = 68;
         const swagW = w <= 640 ? 118 : 162;
         const swagCount = Math.ceil(w / swagW) + 1;
@@ -14396,12 +14515,15 @@
             const phase = bulbIdx & 1;
             const nodeIdx = bulbIdx;
             bulbIdx += 1;
-            if (bx >= 4 && bx <= w - 4) {
-              nextBulbNodes.push({ x: bx, y: 70 + ly, col, idx: nodeIdx, lastAt: 0 });
+            const bxI = Math.round(bx);
+            const lyI = Math.round(ly);
+            if (bxI >= 4 && bxI <= w - 4) {
+              // 与 SVG <g transform="translate(bxI, lyI)"> + 灯泡发光中心 cy="1" 绝对像素级对齐（相对 lightsHost 坐标）
+              nextBulbNodes.push({ x: bxI, y: lyI + 1, col, idx: nodeIdx, lastAt: 0 });
             }
             cordsSvg += `<rect x="${(bx - 0.55).toFixed(1)}" y="${by.toFixed(1)}" width="1.15" height="${cord.toFixed(1)}" fill="${cordCol}"/>` +
               `<rect x="${(bx - 2).toFixed(1)}" y="${(by + cord - 1).toFixed(1)}" width="4" height="2.5" fill="#ffffff"/>`;
-            twinkleBuckets[phase] += `<g transform="translate(${Math.round(bx)}, ${Math.round(ly)})">${buildPixelBulbSvg(shapeIdx, col)}</g>`;
+            twinkleBuckets[phase] += `<g transform="translate(${bxI}, ${lyI})">${buildPixelBulbSvg(shapeIdx, col)}</g>`;
           }
 
           // 下层红绿双股纤细副灯线上点缀 2 颗像素微光星珠
@@ -14546,7 +14668,7 @@
           `</defs>`;
 
         const wrapSvgUrl = (inner) =>
-          `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMinYMin meet">${defsSvg}${inner}</svg>`)}`;
+          `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMinYMin meet">${defsSvg}${inner}</svg>`)}`;
 
         // 预烘焙为 3 张 GPU 硬件位图纹理（1 张纯静态松枝挂饰层 + 2 张奇偶相位 GPU 透明度闪烁灯泡层），消除数百个实时 SVG DOM 节点的每帧重绘
         const staticInner =
@@ -14563,10 +14685,11 @@
           `${bowsSvg}` +
           `${frontBellsSvg}`;
 
+        const layerStyle = `width:${w}px;height:${h}px;`;
         lightsHost.innerHTML =
-          `<img class="xmas-lights-layer" decoding="async" alt="" src="${wrapSvgUrl(staticInner)}"/>` +
-          `<img class="xmas-lights-layer xmas-lights-twinkle" style="--tw-dur:2.3s;--tw-delay:0s" decoding="async" alt="" src="${wrapSvgUrl(twinkleBuckets[0])}"/>` +
-          `<img class="xmas-lights-layer xmas-lights-twinkle" style="--tw-dur:2.6s;--tw-delay:1.15s" decoding="async" alt="" src="${wrapSvgUrl(twinkleBuckets[1])}"/>`;
+          `<img class="xmas-lights-layer" style="${layerStyle}" decoding="async" alt="" src="${wrapSvgUrl(staticInner)}"/>` +
+          `<img class="xmas-lights-layer xmas-lights-twinkle" style="${layerStyle}--tw-dur:2.3s;--tw-delay:0s" decoding="async" alt="" src="${wrapSvgUrl(twinkleBuckets[0])}"/>` +
+          `<img class="xmas-lights-layer xmas-lights-twinkle" style="${layerStyle}--tw-dur:2.6s;--tw-delay:1.15s" decoding="async" alt="" src="${wrapSvgUrl(twinkleBuckets[1])}"/>`;
         lightBulbNodes = nextBulbNodes;
       };
       renderLightsStrand();
@@ -14588,11 +14711,11 @@
         if (b) {
           const flash = document.createElement('span');
           flash.className = 'xmas-bulb-flash is-note-pulse';
-          flash.style.left = `${b.x.toFixed(1)}px`;
-          flash.style.top = `${b.y.toFixed(1)}px`;
+          flash.style.left = `${b.x}px`;
+          flash.style.top = `${b.y}px`;
           flash.style.setProperty('--bf-col', BULB_FLASH_HEX[b.col] || '#ffe24a');
-          document.body.appendChild(flash);
-          setTimeout(() => flash.remove(), 380);
+          lightsHost.appendChild(flash);
+          setTimeout(() => flash.remove(), 500);
         }
         const treeBulbs = document.querySelectorAll('#xmasTree .xmas-bulb');
         if (treeBulbs.length) {
@@ -14643,15 +14766,15 @@
         lastDoubleBellAt = now;
         playDoubleBellSound();
         triggerSnowWindGust(dir, 3000);
-        [[16, 86], [26, 88]].forEach(([bx, by], idx) => {
+        [[15.6, 16.3], [24.1, 17.5]].forEach(([bx, by], idx) => {
           setTimeout(() => {
             const flash = document.createElement('span');
             flash.className = 'xmas-bulb-flash is-note-pulse';
-            flash.style.left = `${bx}px`;
-            flash.style.top = `${by}px`;
+            flash.style.left = `${bx.toFixed(1)}px`;
+            flash.style.top = `${by.toFixed(1)}px`;
             flash.style.setProperty('--bf-col', '#ffe24a');
-            document.body.appendChild(flash);
-            setTimeout(() => flash.remove(), 380);
+            lightsHost.appendChild(flash);
+            setTimeout(() => flash.remove(), 500);
           }, idx * 95);
         });
         return true;
@@ -14664,15 +14787,16 @@
       window.addEventListener('pointermove', (e) => {
         if (!lightsHost || !xmasEnabled || !document.body.classList.contains('is-christmas')) return;
         if (document.hidden || isDossierOpen() || isAnyDragging()) return;
-        const y = e.clientY;
-        if (y < 68 || y > 144) {
+        const hostRect = lightsHost.getBoundingClientRect();
+        const lx = e.clientX - hostRect.left;
+        const ly = e.clientY - hostRect.top;
+        if (ly < -4 || ly > 76) {
           prevBrushX = null;
           return;
         }
-        const x = e.clientX;
-        const dir = prevBrushX === null ? 1 : (x >= prevBrushX ? 1 : -1);
-        prevBrushX = x;
-        if (x >= 2 && x <= 44 && y >= 70 && y <= 108) {
+        const dir = prevBrushX === null ? 1 : (lx >= prevBrushX ? 1 : -1);
+        prevBrushX = lx;
+        if (lx >= 2 && lx <= 44 && ly >= 0 && ly <= 38) {
           if (ringTopDoubleBells(dir)) return;
         }
         const now = performance.now();
@@ -14681,10 +14805,10 @@
         for (let i = 0; i < lightBulbNodes.length; i++) {
           const b = lightBulbNodes[i];
           if (now - b.lastAt < 420) continue;
-          if (Math.abs(x - b.x) <= 18 && Math.abs(y - b.y) <= 22) {
+          if (Math.abs(lx - b.x) <= 18 && Math.abs(ly - b.y) <= 22) {
             b.lastAt = now;
             lastGarlandChimeAt = now;
-            const normX = clamp(b.x / Math.max(320, window.innerWidth), 0, 1);
+            const normX = clamp(b.x / Math.max(320, hostRect.width || window.innerWidth), 0, 1);
             const noteIdx = Math.min(
               CHIME_PENTATONIC.length - 1,
               Math.max(0, Math.floor(normX * CHIME_PENTATONIC.length))
@@ -14695,11 +14819,24 @@
             playGarlandChimeNote(CHIME_PENTATONIC[noteIdx], panPos, velocity);
             const flash = document.createElement('span');
             flash.className = 'xmas-bulb-flash';
-            flash.style.left = `${b.x.toFixed(1)}px`;
-            flash.style.top = `${b.y.toFixed(1)}px`;
+            flash.style.left = `${b.x}px`;
+            flash.style.top = `${b.y}px`;
             flash.style.setProperty('--bf-col', BULB_FLASH_HEX[b.col] || '#ffe24a');
-            document.body.appendChild(flash);
-            setTimeout(() => flash.remove(), 480);
+            lightsHost.appendChild(flash);
+            setTimeout(() => flash.remove(), 680);
+            // 圣诞微光像素星屑（克制飘落 2 粒暖金/霜白或红绿点缀）
+            const sparkCols = ['#fff5cc', '#ffe28a', BULB_FLASH_HEX[b.col] || '#ffe24a'];
+            for (let si = 0; si < 2; si++) {
+              const sp = document.createElement('span');
+              sp.className = 'xmas-bulb-spark';
+              sp.style.left = `${(b.x + (Math.random() - 0.5) * 10).toFixed(1)}px`;
+              sp.style.top = `${(b.y + (Math.random() - 0.5) * 6).toFixed(1)}px`;
+              sp.style.setProperty('--sp-col', sparkCols[(si + noteIdx) % sparkCols.length]);
+              sp.style.setProperty('--sdx', `${(dir * (4 + Math.random() * 8) + (Math.random() - 0.5) * 10).toFixed(1)}px`);
+              sp.style.setProperty('--sdy', `${(10 + Math.random() * 10).toFixed(1)}px`);
+              lightsHost.appendChild(sp);
+              setTimeout(() => sp.remove(), 700);
+            }
             lightsHost.style.transform = `translate3d(${(dir * 2.2).toFixed(1)}px, 1.5px, 0)`;
             clearTimeout(garlandSwayTimer);
             garlandSwayTimer = setTimeout(() => {
