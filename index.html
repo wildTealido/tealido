@@ -638,7 +638,7 @@
     }
     .drop-bubble {
       position: fixed;
-      z-index: 30;
+      z-index: 48;
       pointer-events: none;
       white-space: nowrap;
       font-size: 17px;
@@ -6568,7 +6568,7 @@
         delete portraitStage.dataset.dodgeY;
         portraitStage.classList.remove('is-scallion-dodging');
         portraitStage.classList.add('is-scallion-returning');
-        portraitStage.style.transform = '';
+        portraitStage.style.transform = document.body.classList.contains('is-zero-gravity') ? (portraitStage._gravTransform || '') : '';
         setTimeout(() => portraitStage.classList.remove('is-scallion-returning'), 440);
       };
 
@@ -6655,6 +6655,17 @@
         nativeDragCanScrollTop = false;
         nativeDragTriggeredTop = false;
         nativeDragFearedSun = false;
+      };
+
+      const isPointOnSnowman = (x, y, smEl, pad = 20) => {
+        if (!smEl) return false;
+        const r = smEl.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > window.innerHeight) return false;
+        const zeroG = smEl.classList.contains('is-snowman-zerog');
+        const extraTop = zeroG ? 38 : 0;
+        const extraSide = zeroG ? 14 : 0;
+        return x >= r.left - pad - extraSide && x <= r.right + pad + extraSide
+          && y >= r.top - pad - extraTop && y <= r.bottom + pad;
       };
 
       const isPointOnElement = (x, y, el, pad = 20, target = null) => {
@@ -6787,8 +6798,10 @@
         const tip = document.createElement('span');
         tip.className = 'drop-bubble';
         tip.textContent = text;
-        tip.style.left = `${clamp(sr.left + sr.width * 0.5, 110, window.innerWidth - 110)}px`;
-        tip.style.top = `${Math.max(82, sr.top - 12)}px`;
+        const zeroGTopLift = smEl.classList.contains('is-snowman-zerog') ? 44 : 0;
+        const baseTop = sr.top - 12 - zeroGTopLift;
+        tip.style.left = `${clamp(sr.left + sr.width * 0.5, 130, Math.max(130, window.innerWidth - 130))}px`;
+        tip.style.top = `${Math.max(82, baseTop)}px`;
         document.body.appendChild(tip);
         setTimeout(() => tip.remove(), durationMs);
       };
@@ -6831,6 +6844,7 @@
         setTimeout(() => tip.remove(), 2100);
       };
 
+      let snowmanDodgeClearClsTimer = null;
       const resetSnowmanScallionDodge = () => {
         clearTimeout(snowmanDodgeReturnTimer);
         snowmanDodgeReturnTimer = null;
@@ -6840,8 +6854,12 @@
         delete sm.dataset.dodgeY;
         sm.classList.remove('is-scallion-dodging');
         sm.classList.add('is-scallion-returning');
-        sm.style.transform = '';
-        setTimeout(() => sm.classList.remove('is-scallion-returning'), 450);
+        sm.style.transform = document.body.classList.contains('is-zero-gravity') ? (sm._gravTransform || '') : '';
+        clearTimeout(snowmanDodgeClearClsTimer);
+        snowmanDodgeClearClsTimer = setTimeout(() => {
+          snowmanDodgeClearClsTimer = null;
+          sm.classList.remove('is-scallion-returning');
+        }, 450);
       };
 
       const repelSnowmanFromScallion = (sx, sy) => {
@@ -6864,10 +6882,14 @@
         // 基于雪人未偏移时的原始视口坐标严格限制逃跑范围在可视区内，绝不撑开文档高度或触发页面滚动
         const baseLeft = r.left - curX;
         const baseTop = r.top - curY;
-        const minDx = 18 - baseLeft;
-        const maxDx = (window.innerWidth - r.width - 18) - baseLeft;
-        const minDy = 84 - baseTop;
-        const maxDy = Math.min((window.innerHeight - r.height - 24) - baseTop, 36);
+        const rawMinDx = 18 - baseLeft;
+        const rawMaxDx = (window.innerWidth - r.width - 18) - baseLeft;
+        const minDx = Math.min(rawMinDx, rawMaxDx);
+        const maxDx = Math.max(rawMinDx, rawMaxDx);
+        const rawMinDy = 84 - baseTop;
+        const rawMaxDy = Math.min((window.innerHeight - r.height - 24) - baseTop, 36);
+        const minDy = Math.min(rawMinDy, rawMaxDy);
+        const maxDy = Math.max(rawMinDy, rawMaxDy);
 
         let nextX = clamp(curX + ux * push * 0.52, minDx, maxDx);
         let nextY = clamp(curY + uy * push * 0.46, minDy, maxDy);
@@ -6881,6 +6903,8 @@
         sm.dataset.dodgeX = nextX.toFixed(1);
         sm.dataset.dodgeY = nextY.toFixed(1);
         clearTimeout(snowmanDodgeReturnTimer);
+        clearTimeout(snowmanDodgeClearClsTimer);
+        snowmanDodgeClearClsTimer = null;
         sm.classList.remove('is-scallion-returning');
         sm.classList.add('is-scallion-dodging');
         const tilt = clamp(nextX * 0.045, -14, 14);
@@ -7173,7 +7197,7 @@
               return;
             }
             const flySm = getVisibleSnowman();
-            if (flySm && isPointOnElement(cx, cy, flySm, 20)) {
+            if (flySm && isPointOnSnowman(cx, cy, flySm, 20)) {
               cleanupChip();
               feedIcecreamToSnowman(flySm);
               return;
@@ -7361,7 +7385,7 @@
           const hitCat = isPointOnElement(dropX, dropY, catButton, 18) || isPointOnElement(dropX, dropY, catSlot, 18);
           const hitPortrait = !hitCat && isStrictlyOnPortrait(dropX, dropY);
           const smEl = getVisibleSnowman();
-          const hitSnowman = !hitCat && !hitPortrait && smEl && isPointOnElement(dropX, dropY, smEl, 24);
+          const hitSnowman = !hitCat && !hitPortrait && smEl && isPointOnSnowman(dropX, dropY, smEl, 24);
           const cornerEl = document.getElementById('cornerCard');
           const hitCorner = !hitCat && !hitPortrait && !hitSnowman && cornerEl && isPointOnElement(dropX, dropY, cornerEl, 16);
           const hasDirectHit = Boolean(hitCat || hitPortrait || hitSnowman || hitCorner);
@@ -12134,12 +12158,15 @@
       };
 
       const clearGravityTransforms = () => {
+        const isDodgingScallion = (el) => el.classList.contains('is-scallion-dodging') || el.classList.contains('is-scallion-returning');
         gravItems.forEach((item) => {
-          if (item.kind === 'portrait' && portraitStage && portraitStage.classList.contains('is-dragging')) return;
+          if (item.kind === 'portrait' && portraitStage && (portraitStage.classList.contains('is-dragging') || isDodgingScallion(portraitStage))) return;
+          if (item.el.id === 'xmasSnowman' && isDodgingScallion(item.el)) return;
           if (item.kind === 'gift' && (item.el.classList.contains('is-dragging') || item.el.classList.contains('is-received'))) return;
           if (item.el === lampButton && lampButton.classList.contains('is-lantern-floating')) return;
           item.el.style.transform = '';
           item.el.style.willChange = '';
+          delete item.el._gravTransform;
         });
         document.body.classList.remove('is-zero-gravity');
       };
@@ -12157,7 +12184,9 @@
 
         const ease = gravWeight * gravWeight * (3 - 2 * gravWeight);
         for (const item of gravItems) {
-          if (item.kind === 'portrait' && portraitStage && portraitStage.classList.contains('is-dragging')) continue;
+          const dodgingScallion = item.el.classList.contains('is-scallion-dodging') || item.el.classList.contains('is-scallion-returning');
+          if (item.kind === 'portrait' && portraitStage && (portraitStage.classList.contains('is-dragging') || dodgingScallion)) continue;
+          if (item.el.id === 'xmasSnowman' && dodgingScallion) continue;
           if (item.kind === 'cat' && catButton && (catButton.classList.contains('is-floating') || catButton.classList.contains('is-sulky'))) continue;
           if (item.kind === 'gift' && (item.el.classList.contains('is-dragging') || item.el.classList.contains('is-received'))) continue;
           if (item.el === lampButton && lampButton.classList.contains('is-lantern-floating')) continue;
@@ -12165,11 +12194,11 @@
           const y = (item.lift + Math.cos(gravTime * item.fy + item.py) * item.ay) * ease;
           const rot = Math.sin(gravTime * item.fr + item.pr) * item.ar * ease;
           item.el.style.willChange = 'transform';
-          if (item.kind === 'gift' && item.el.classList.contains('is-floating')) {
-            item.el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
-          } else {
-            item.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
-          }
+          const nextTransform = (item.kind === 'gift' && item.el.classList.contains('is-floating'))
+            ? `translate(-50%, -50%) translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`
+            : `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+          item.el._gravTransform = nextTransform;
+          item.el.style.transform = nextTransform;
         }
 
         if (!isZeroGravity && gravWeight <= 0.001) {
@@ -12189,7 +12218,7 @@
         tip.className = 'drop-bubble snowman-zerog-bubble';
         tip.textContent = text;
         tip.style.left = `${clamp(sr.left + sr.width * 0.5, 130, Math.max(130, window.innerWidth - 130))}px`;
-        tip.style.top = `${Math.max(82, sr.top - 22)}px`;
+        tip.style.top = `${Math.max(82, sr.top - 52)}px`;
         document.body.appendChild(tip);
         setTimeout(() => tip.remove(), durationMs);
       };
@@ -13784,7 +13813,11 @@
           if (!el) return false;
           const r = el.getBoundingClientRect();
           if (r.width <= 0 || r.height <= 0) return false;
-          return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+          const isZeroGSnowman = el.id === 'xmasSnowman' && el.classList.contains('is-snowman-zerog');
+          const extraTop = isZeroGSnowman ? 38 : 0;
+          const extraSide = isZeroGSnowman ? 14 : 0;
+          return x >= r.left - pad - extraSide && x <= r.right + pad + extraSide
+            && y >= r.top - pad - extraTop && y <= r.bottom + pad;
         };
 
         const placeFloatingGift = (x, y) => {
