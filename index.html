@@ -1863,8 +1863,23 @@
     body.is-christmas[data-lamp-level="2"] .portrait img { filter: drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff) drop-shadow(0 -2px 0 #ffffff) drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 12px rgba(255, 224, 90, .28)); }
     body.is-christmas[data-lamp-level="3"] .portrait img { filter: drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff) drop-shadow(0 -2px 0 #ffffff) drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 19px rgba(255, 234, 114, .44)); }
     body.is-christmas[data-lamp-level="4"] .portrait img { filter: drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff) drop-shadow(0 -2px 0 #ffffff) drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72)) drop-shadow(0 0 28px rgba(255, 244, 146, .66)); }
+    .lamp-icicles-svg {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 82px;
+      height: 82px;
+      transform: translate(-50%, -50%);
+      overflow: visible;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .45s ease;
+    }
     body.is-christmas .pixel-lamp[data-level="0"] {
       filter: drop-shadow(1.5px 0 0 rgba(255, 255, 255, .92)) drop-shadow(-1.5px 0 0 rgba(255, 255, 255, .92)) drop-shadow(0 1.5px 0 rgba(255, 255, 255, .92)) drop-shadow(0 -1.5px 0 rgba(255, 255, 255, .92));
+    }
+    body.is-christmas .pixel-lamp[data-level="0"]:not(.is-blown) + .lamp-icicles-svg {
+      opacity: 1;
     }
     body.is-christmas .card {
       background: linear-gradient(135deg, rgba(82, 17, 37, .88) 0%, rgba(44, 18, 66, .88) 52%, rgba(30, 14, 50, .88) 88%, rgba(20, 42, 34, .88) 100%);
@@ -2789,7 +2804,39 @@
       <g class="lamp-nub"><rect x="7" y="14" width="2" height="1"/></g>
       <g class="lamp-shine"><rect x="5" y="3" width="1" height="1"/></g>
       <g class="lamp-filament"><rect x="6" y="4" width="1" height="3"/><rect x="9" y="4" width="1" height="3"/><rect x="7" y="6" width="2" height="1"/></g>
-    </g></svg></button></div><div class="lamp-copy"><p id="lampMessage" aria-live="polite">It’s time to sleep!</p></div></div><div class="xmas-snowman" id="xmasSnowman" aria-hidden="true">
+    </g></svg><svg class="lamp-icicles-svg" viewBox="0 0 16 16" aria-hidden="true">
+      <defs>
+        <linearGradient id="lampIcicleGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+          <stop offset="52%" stop-color="#d8f4ff" stop-opacity=".86"/>
+          <stop offset="100%" stop-color="#98deff" stop-opacity=".62"/>
+        </linearGradient>
+      </defs>
+      <!-- 东北屋檐风细长冰溜子：明显左少右多、左短右长，打破对称感，仅贴合黑色灯泡外侧白色描边 -->
+      <!-- 左侧（6 根错落中短冰溜子，自然不空荡、同时保持与右侧明显不对称） -->
+      <polygon points="2.76,9.0 3.28,9.0 3.01,11.05" fill="url(#lampIcicleGrad)" opacity=".88"/>
+      <line x1="3.00" y1="9.2" x2="3.01" y2="10.3" stroke="#ffffff" stroke-width="0.20" opacity=".82"/>
+      <polygon points="3.90,10.02 4.36,10.02 4.13,11.75" fill="url(#lampIcicleGrad)" opacity=".86"/>
+      <polygon points="4.52,10.02 4.86,10.02 4.69,10.95" fill="url(#lampIcicleGrad)" opacity=".76"/>
+      <polygon points="5.18,13.0 5.66,13.0 5.41,14.85" fill="url(#lampIcicleGrad)" opacity=".90"/>
+      <polygon points="6.28,14.0 6.72,14.0 6.50,15.65" fill="url(#lampIcicleGrad)" opacity=".88"/>
+      <polygon points="7.10,15.0 7.46,15.0 7.28,16.1" fill="url(#lampIcicleGrad)" opacity=".80"/>
+      <!-- 右侧与底部偏右（明显多且错落绵密，主溜子集中在右下侧与底端） -->
+      <polygon points="7.78,15.0 8.26,15.0 8.02,17.25" fill="url(#lampIcicleGrad)" opacity=".95"/>
+      <line x1="8.00" y1="15.2" x2="8.01" y2="16.4" stroke="#ffffff" stroke-width="0.20" opacity=".88"/>
+      <polygon points="8.46,15.0 8.88,15.0 8.68,16.25" fill="url(#lampIcicleGrad)" opacity=".84"/>
+      <polygon points="9.18,14.0 9.70,14.0 9.45,16.95" fill="url(#lampIcicleGrad)" opacity=".95"/>
+      <line x1="9.42" y1="14.2" x2="9.44" y2="15.9" stroke="#ffffff" stroke-width="0.20" opacity=".90"/>
+      <polygon points="10.02,13.0 10.52,13.0 10.28,15.75" fill="url(#lampIcicleGrad)" opacity=".93"/>
+      <line x1="10.25" y1="13.2" x2="10.27" y2="14.8" stroke="#ffffff" stroke-width="0.20" opacity=".86"/>
+      <polygon points="10.64,13.0 11.00,13.0 10.82,14.4" fill="url(#lampIcicleGrad)" opacity=".82"/>
+      <polygon points="11.28,10.02 11.82,10.02 11.56,12.55" fill="url(#lampIcicleGrad)" opacity=".92"/>
+      <line x1="11.54" y1="10.22" x2="11.56" y2="11.7" stroke="#ffffff" stroke-width="0.20" opacity=".86"/>
+      <polygon points="11.90,10.02 12.24,10.02 12.08,11.2" fill="url(#lampIcicleGrad)" opacity=".78"/>
+      <polygon points="12.48,9.0 13.04,9.0 12.78,11.45" fill="url(#lampIcicleGrad)" opacity=".90"/>
+      <line x1="12.74" y1="9.2" x2="12.77" y2="10.55" stroke="#ffffff" stroke-width="0.20" opacity=".84"/>
+      <polygon points="13.48,8.0 13.88,8.0 13.68,9.25" fill="url(#lampIcicleGrad)" opacity=".78"/>
+    </svg></button></div><div class="lamp-copy"><p id="lampMessage" aria-live="polite">It’s time to sleep!</p></div></div><div class="xmas-snowman" id="xmasSnowman" aria-hidden="true">
       <svg viewBox="0 0 32 40" shape-rendering="crispEdges">
         <!-- 灯泡 5 档太阳持续 5 秒时雪人悄悄撑起的迷你红白像素小阳伞 -->
         <g class="snowman-parasol">
