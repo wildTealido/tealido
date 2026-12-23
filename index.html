@@ -1806,25 +1806,55 @@
       border-bottom: 2px solid rgba(255, 255, 255, .92);
       box-shadow: 0 2px 16px rgba(0, 0, 0, .34);
     }
+    body.is-christmas header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        -45deg,
+        #e1263c 0px,
+        #e1263c 10px,
+        #fff7e6 10px,
+        #fff7e6 16px,
+        #18a354 16px,
+        #18a354 26px,
+        #fff7e6 26px,
+        #fff7e6 32px
+      );
+      opacity: .9;
+    }
     body.is-christmas .eyebrow {
       border: 2px solid #ffffff;
+      box-shadow: 4px 4px 0 #147a3f, 0 0 12px rgba(225, 38, 60, .38);
     }
     body.is-christmas .button {
       border: 2px solid #ffffff;
     }
+    body.is-christmas .button.primary {
+      background: linear-gradient(180deg, #ef3349 0%, #c91c30 100%);
+      box-shadow: 4px 4px 0 #147a3f, 0 0 14px rgba(225, 38, 60, .34);
+    }
     body.is-christmas .button:not(.primary) {
-      background: #147a3f;
+      background: linear-gradient(180deg, #1ea857 0%, #137039 100%);
+      box-shadow: 4px 4px 0 #c91c30, 0 0 14px rgba(30, 168, 87, .28);
     }
     body.is-christmas .button:not(.primary):hover {
-      background: #1b944e;
+      background: linear-gradient(180deg, #27be65 0%, #178646 100%);
     }
     body.is-christmas .portrait::before {
-      background: rgba(124, 42, 184, .30);
-      border: 2px solid rgba(255, 255, 255, .92);
+      background: rgba(196, 28, 52, .30);
+      border: 2px solid rgba(255, 255, 255, .94);
+      box-shadow: 0 0 28px rgba(225, 38, 60, .28), inset 0 0 24px rgba(255, 214, 108, .12);
     }
     body.is-christmas .portrait::after {
-      border: 2px solid rgba(255, 255, 255, .82);
-      opacity: .56;
+      background: rgba(24, 152, 76, .16);
+      border: 2px solid rgba(110, 232, 158, .88);
+      opacity: .78;
+      box-shadow: 0 0 24px rgba(30, 168, 87, .24);
     }
     body.is-christmas .portrait img {
       filter: drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff) drop-shadow(0 -2px 0 #ffffff) drop-shadow(11px 13px 0 var(--black)) drop-shadow(18px 19px 0 rgba(209, 0, 255, .72));
@@ -1839,7 +1869,7 @@
     body.is-christmas .card {
       background: linear-gradient(135deg, rgba(82, 17, 37, .88) 0%, rgba(44, 18, 66, .88) 52%, rgba(30, 14, 50, .88) 88%, rgba(20, 42, 34, .88) 100%);
       border: 2px solid #ffffff;
-      box-shadow: 6px 6px 0 rgba(0, 0, 0, .52), 0 0 14px rgba(255, 255, 255, .10);
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, .52), 0 0 18px rgba(255, 224, 138, .12);
     }
     body.is-christmas .card::before {
       content: "";
@@ -2063,7 +2093,7 @@
     body.is-christmas .lamp-panel {
       background: linear-gradient(135deg, #521125 0%, #2c1242 50%, #210f38 88%, #152b24 100%);
       border: 2px solid #ffffff;
-      box-shadow: 7px 7px 0 #c91c30, 0 0 18px rgba(255, 255, 255, .12);
+      box-shadow: 7px 7px 0 #c91c30, 0 0 20px rgba(255, 224, 132, .15);
     }
     body.is-christmas .ticker {
       background: linear-gradient(90deg, #521125 0%, #2c1242 48%, #210f38 88%, #152b24 100%);
@@ -2227,11 +2257,12 @@
     body.is-christmas .xmas-greeting {
       display: inline-flex;
       align-items: center;
+      gap: 7px;
       padding: 3px 13px;
-      background: #147a3f;
+      background: linear-gradient(180deg, #1ea857 0%, #137039 100%);
       color: #ffffff;
       border: 2px solid #ffffff;
-      box-shadow: 4px 4px 0 #c91c30;
+      box-shadow: 4px 4px 0 #c91c30, 0 0 12px rgba(255, 224, 96, .24);
       font-family: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", var(--font-main);
       font-size: 15px;
       font-weight: 900;
@@ -2240,6 +2271,13 @@
       user-select: none;
       cursor: pointer;
       transition: transform .16s ease, box-shadow .16s ease, filter .2s ease;
+    }
+    body.is-christmas .xmas-greeting::before {
+      content: "✦";
+      color: #ffe24a;
+      font-size: 13px;
+      line-height: 1;
+      text-shadow: 0 0 6px rgba(255, 226, 74, .78), 1px 1px 0 #000;
     }
     body.is-christmas .xmas-greeting:hover {
       transform: translate(2px, 2px);
@@ -13038,7 +13076,7 @@
           sh = Math.max(1, window.innerHeight - 70);
           snowCanvas.width = sw;
           snowCanvas.height = sh;
-          const targetCount = sw <= 640 ? 34 : 52;
+          const targetCount = sw <= 640 ? 46 : 74;
           if (!flakes.length) {
             for (let i = 0; i < targetCount; i++) {
               flakes.push({
@@ -13051,7 +13089,7 @@
                 dy: 0,
                 phase: Math.random() * Math.PI * 2,
                 bucket: i % 3,
-                isCross: i % 6 === 0
+                isCross: i % 5 === 0
               });
             }
           }
