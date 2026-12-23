@@ -14040,31 +14040,198 @@
         purple: '#dc5eff'
       };
       const CHIME_PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98];
-      const playGarlandChimeNote = (freq) => {
+      let garlandReverbNode = null;
+      let garlandReverbBus = null;
+      let garlandReverbCtx = null;
+      const garlandChimeBufCache = new Map();
+      const doubleBellBufCache = new Map();
+
+      // 共享轻量立体声冬夜空气混响（离线丝绒尾音，零外部音频）
+      const getGarlandReverbBus = (ctx, out) => {
+        if (!ctx.createConvolver) return null;
+        if (garlandReverbCtx === ctx && garlandReverbBus) return garlandReverbBus;
+        garlandReverbCtx = ctx;
+        garlandReverbBus = ctx.createGain();
+        garlandReverbBus.gain.value = 0.28;
+
+        const sr = ctx.sampleRate;
+        const dur = 1.35;
+        const len = Math.floor(sr * dur);
+        const ir = ctx.createBuffer(2, len, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = ir.getChannelData(ch);
+          let seed = (ch === 0 ? 521039 : 914723) >>> 0;
+          let lp = 0;
+          for (let i = 0; i < len; i++) {
+            const t = i / sr;
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            const white = (seed / 4294967296) * 2 - 1;
+            const env = (1 - Math.exp(-t / 0.018)) * Math.exp(-t / 0.36);
+            // 随时间逐步柔化高频，让尾音像冬夜雪地里的玻璃共鸣一样干净不浑浊
+            const lpAlpha = 0.26 * Math.exp(-t / 0.45) + 0.055;
+            lp += lpAlpha * (white - lp);
+            data[i] = lp * env;
+          }
+        }
+        garlandReverbNode = ctx.createConvolver();
+        garlandReverbNode.buffer = ir;
+        const wetFilter = ctx.createBiquadFilter();
+        wetFilter.type = 'lowpass';
+        wetFilter.frequency.value = 4600;
+        const wetHp = ctx.createBiquadFilter();
+        wetHp.type = 'highpass';
+        wetHp.frequency.value = 260;
+
+        garlandReverbBus.connect(garlandReverbNode);
+        garlandReverbNode.connect(wetHp);
+        wetHp.connect(wetFilter);
+        wetFilter.connect(out);
+        return garlandReverbBus;
+      };
+
+      // 离线物理建模「吹制玻璃彩灯风铃」音色：双微失谐基频拍音 + 非谐波玻璃模态 + 轻触瞬态
+      const getGarlandChimeBuffer = (ctx, freq) => {
+        const key = `${ctx.sampleRate}:${freq.toFixed(2)}`;
+        const cached = garlandChimeBufCache.get(key);
+        if (cached) return cached;
+
+        const sr = ctx.sampleRate;
+        // 高音自然衰减更快、低音更温润绵长
+        const pitchScale = Math.max(0.55, Math.min(1.25, 783.99 / freq));
+        const dur = Math.min(1.38, Math.max(0.68, 0.92 * pitchScale));
+        const len = Math.floor(sr * dur);
+        const raw = new Float64Array(len);
+
+        const beatHz = 1.85 + Math.min(2.2, freq / 780);
+        const tauMain = 0.34 * pitchScale;
+        const tauWarm = 0.19 * pitchScale;
+        const tauMode1 = 0.095 * pitchScale;
+        const tauMode2 = 0.044 * pitchScale;
+        const tauSpark = 0.022 * pitchScale;
+
+        let seed = Math.floor(freq * 137.3 + 20261223) >>> 0;
+        const hpA = Math.exp((-2 * Math.PI * 2600) / sr);
+        const lpA = 1 - Math.exp((-2 * Math.PI * 7400) / sr);
+        let prevIn = 0;
+        let hpOut = 0;
+        let lpOut = 0;
+
+        for (let i = 0; i < len; i++) {
+          const t = i / sr;
+          const attack = 1 - Math.exp(-t / 0.0022);
+          const w1 = 2 * Math.PI * freq * t;
+          const w2 = 2 * Math.PI * (freq + beatHz) * t;
+          // 柔和微失谐玻璃基频（有自然呼吸拍音）
+          const fund = (Math.sin(w1) * 0.54 + Math.sin(w2) * 0.46) * Math.exp(-t / tauMain);
+          // 少量温和二次泛音与空心玻璃的非谐波泛音族
+          const body = Math.sin(w1 * 2.002 + 0.14) * Math.exp(-t / tauWarm) * 0.16;
+          const glass1 = Math.sin(w1 * 2.756 + 0.4) * Math.exp(-t / tauMode1) * 0.17;
+          const glass2 = Math.sin(w1 * 4.072 + 1.1) * Math.exp(-t / tauMode2) * 0.068;
+          const spark = freq < 1200
+            ? Math.sin(w1 * 5.404 + 0.7) * Math.exp(-t / tauSpark) * 0.028
+            : 0;
+          // 极轻指尖轻碰玻璃罩瞬态
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          const white = (seed / 4294967296) * 2 - 1;
+          hpOut = hpA * (hpOut + white - prevIn);
+          prevIn = white;
+          lpOut += lpA * (hpOut - lpOut);
+          const tap = lpOut * Math.exp(-t / 0.0020) * 0.16;
+          raw[i] = (fund + body + glass1 + glass2 + spark) * attack + tap;
+        }
+        const buf = finalizeCleanBuffer(ctx, raw, 0.24);
+        garlandChimeBufCache.set(key, buf);
+        return buf;
+      };
+
+      // 离线物理建模「黄铜小金铃铛」：金属壳非谐波泛音 + 双珠轻磕内壁瞬态
+      const getDoubleBellBuffer = (ctx, baseFreq) => {
+        const key = `${ctx.sampleRate}:${baseFreq.toFixed(2)}`;
+        const cached = doubleBellBufCache.get(key);
+        if (cached) return cached;
+
+        const sr = ctx.sampleRate;
+        const dur = 1.05;
+        const len = Math.floor(sr * dur);
+        const raw = new Float64Array(len);
+
+        const modes = [
+          [1.000, 0.48, 0.34],
+          [1.003, 0.30, 0.29],
+          [2.004, 0.20, 0.18],
+          [2.760, 0.26, 0.125],
+          [3.788, 0.14, 0.072],
+          [5.042, 0.085, 0.036]
+        ];
+        const clapperHits = [0.000, 0.022];
+        let seed = Math.floor(baseFreq * 91.7 + 77103) >>> 0;
+        const hpA = Math.exp((-2 * Math.PI * 3400) / sr);
+        const lpA = 1 - Math.exp((-2 * Math.PI * 9600) / sr);
+        let prevIn = 0;
+        let hpOut = 0;
+        let lpOut = 0;
+
+        for (let i = 0; i < len; i++) {
+          const t = i / sr;
+          const attack = 1 - Math.exp(-t / 0.0009);
+          let sig = 0;
+          for (let m = 0; m < modes.length; m++) {
+            const [ratio, amp, tau] = modes[m];
+            const phase = 2 * Math.PI * baseFreq * ratio * t + m * 0.43;
+            sig += Math.sin(phase) * amp * Math.exp(-t / tau);
+          }
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          const white = (seed / 4294967296) * 2 - 1;
+          hpOut = hpA * (hpOut + white - prevIn);
+          prevIn = white;
+          lpOut += lpA * (hpOut - lpOut);
+
+          let metallicTap = 0;
+          for (let h = 0; h < clapperHits.length; h++) {
+            const dt = t - clapperHits[h];
+            if (dt >= 0 && dt < 0.014) {
+              const weight = h === 0 ? 0.30 : 0.13;
+              metallicTap += lpOut * Math.exp(-dt / 0.0022) * weight;
+            }
+          }
+          raw[i] = sig * attack + metallicTap;
+        }
+        const buf = finalizeCleanBuffer(ctx, raw, 0.25);
+        doubleBellBufCache.set(key, buf);
+        return buf;
+      };
+
+      const playGarlandChimeNote = (freq, panPos = 0, velocity = 1) => {
         withAudio((ctx, out) => {
           const now = ctx.currentTime + 0.002;
-          const osc1 = ctx.createOscillator();
-          const osc2 = ctx.createOscillator();
-          const g1 = ctx.createGain();
-          const g2 = ctx.createGain();
-          osc1.type = 'sine';
-          osc2.type = 'triangle';
-          osc1.frequency.setValueAtTime(freq, now);
-          osc2.frequency.setValueAtTime(freq * 2, now);
-          g1.gain.setValueAtTime(0.0001, now);
-          g1.gain.linearRampToValueAtTime(0.075, now + 0.004);
-          g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
-          g2.gain.setValueAtTime(0.0001, now);
-          g2.gain.linearRampToValueAtTime(0.022, now + 0.003);
-          g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
-          osc1.connect(g1);
-          osc2.connect(g2);
-          g1.connect(out);
-          g2.connect(out);
-          osc1.start(now);
-          osc2.start(now);
-          osc1.stop(now + 0.38);
-          osc2.stop(now + 0.16);
+          const src = ctx.createBufferSource();
+          src.buffer = getGarlandChimeBuffer(ctx, freq);
+          // 极其微小的自然音准呼吸（±4 cents），避免连续划动听起来机械
+          src.playbackRate.value = Math.pow(2, ((Math.random() - 0.5) * 8) / 1200);
+
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 5600 + 2200 * clamp(velocity, 0.35, 1.15);
+
+          const gain = ctx.createGain();
+          gain.gain.value = 0.56 * clamp(velocity, 0.35, 1.05);
+
+          src.connect(lp);
+          lp.connect(gain);
+
+          if (ctx.createStereoPanner) {
+            const panner = ctx.createStereoPanner();
+            panner.pan.value = clamp(panPos, -0.72, 0.72);
+            gain.connect(panner);
+            panner.connect(out);
+            const reverbBus = getGarlandReverbBus(ctx, out);
+            if (reverbBus) panner.connect(reverbBus);
+          } else {
+            gain.connect(out);
+            const reverbBus = getGarlandReverbBus(ctx, out);
+            if (reverbBus) gain.connect(reverbBus);
+          }
+          src.start(now);
         });
       };
       const buildPixelBulbSvg = (shapeIdx, col) => {
@@ -14438,29 +14605,33 @@
         }
       };
 
-      // 灯带最左端双金铃铛清脆叮铃声 + 触发 3 秒轻柔雪风（不晃动灯带）
+      // 灯带最左端黄铜双金铃铛清脆叮铃声（物理建模金属泛音 + 轻柔冬夜空气混响）+ 触发 3 秒轻柔雪风
       const playDoubleBellSound = () => {
         withAudio((ctx, out) => {
-          const ringOne = (offset, baseFreq) => {
+          const reverbBus = getGarlandReverbBus(ctx, out);
+          const ringOne = (offset, baseFreq, panVal, vol) => {
             const t0 = ctx.currentTime + 0.004 + offset;
-            [1, 1.5, 2.02].forEach((mult, idx) => {
-              const osc = ctx.createOscillator();
-              const g = ctx.createGain();
-              osc.type = idx === 0 ? 'sine' : 'triangle';
-              osc.frequency.setValueAtTime(baseFreq * mult, t0);
-              const peak = idx === 0 ? 0.062 : (idx === 1 ? 0.024 : 0.014);
-              const decay = idx === 0 ? 0.56 : 0.28;
-              g.gain.setValueAtTime(0.0001, t0);
-              g.gain.linearRampToValueAtTime(peak, t0 + 0.004);
-              g.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
-              osc.connect(g);
+            const src = ctx.createBufferSource();
+            src.buffer = getDoubleBellBuffer(ctx, baseFreq);
+            const g = ctx.createGain();
+            g.gain.value = vol;
+            src.connect(g);
+            if (ctx.createStereoPanner) {
+              const panner = ctx.createStereoPanner();
+              panner.pan.value = panVal;
+              g.connect(panner);
+              panner.connect(out);
+              if (reverbBus) panner.connect(reverbBus);
+            } else {
               g.connect(out);
-              osc.start(t0);
-              osc.stop(t0 + decay + 0.03);
-            });
+              if (reverbBus) g.connect(reverbBus);
+            }
+            src.start(t0);
           };
-          ringOne(0, 1318.51);
-          ringOne(0.105, 1661.22);
+          ringOne(0, 1318.51, -0.48, 0.56);
+          ringOne(0.095, 1661.22, -0.32, 0.48);
+          // 轻微晃动余振的第三下轻碰
+          ringOne(0.24, 1567.98, -0.40, 0.17);
         });
       };
 
@@ -14505,18 +14676,23 @@
           if (ringTopDoubleBells(dir)) return;
         }
         const now = performance.now();
-        if (now - lastGarlandChimeAt < 58) return;
+        const deltaMs = now - lastGarlandChimeAt;
+        if (deltaMs < 62) return;
         for (let i = 0; i < lightBulbNodes.length; i++) {
           const b = lightBulbNodes[i];
           if (now - b.lastAt < 420) continue;
           if (Math.abs(x - b.x) <= 18 && Math.abs(y - b.y) <= 22) {
             b.lastAt = now;
             lastGarlandChimeAt = now;
+            const normX = clamp(b.x / Math.max(320, window.innerWidth), 0, 1);
             const noteIdx = Math.min(
               CHIME_PENTATONIC.length - 1,
-              Math.max(0, Math.floor((b.x / Math.max(320, window.innerWidth)) * CHIME_PENTATONIC.length))
+              Math.max(0, Math.floor(normX * CHIME_PENTATONIC.length))
             );
-            playGarlandChimeNote(CHIME_PENTATONIC[noteIdx]);
+            const panPos = (normX - 0.5) * 1.3;
+            // 快速连刷一排彩灯时轻柔收力，听感更像丝滑的玻璃风铃滑音
+            const velocity = clamp(0.68 + Math.min(deltaMs, 420) / 1300, 0.68, 1.0);
+            playGarlandChimeNote(CHIME_PENTATONIC[noteIdx], panPos, velocity);
             const flash = document.createElement('span');
             flash.className = 'xmas-bulb-flash';
             flash.style.left = `${b.x.toFixed(1)}px`;
