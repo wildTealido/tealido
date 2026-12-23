@@ -1108,6 +1108,16 @@
     }
     .card.is-peeking .corner-eyes { opacity: .82; transform: translateY(0); }
     .card-number { color: var(--purple); font-size: 13px; font-weight: 900; letter-spacing: .04em; text-shadow: -1px -1px 0 var(--black), 1px -1px 0 var(--black), -1px 1px 0 var(--black), 1px 1px 0 var(--black); }
+    body.is-late-night .xmas-lights {
+      filter: brightness(.82) saturate(.90);
+    }
+    body.is-late-night .midnight-stars {
+      opacity: .68;
+    }
+    body.is-late-night .aurora-breath {
+      opacity: .34 !important;
+      animation: none;
+    }
     .card h3 { margin: 11px 0 7px; font-size: 24px; }
     .card p { margin: 8px 0 0; color: var(--white); font-size: 17px; letter-spacing: .02em; }
     .lamp-panel { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 16px; padding: 12px 18px; background: linear-gradient(135deg, #551678, #241035); border: 2px solid var(--black); box-shadow: 5px 5px 0 var(--purple), 0 0 0 rgba(255, 220, 72, 0); transition: box-shadow .65s ease; }
@@ -1918,7 +1928,7 @@
     /* 除字体外整体元素统一加上一圈霜白描边，底色以红 → 紫为主（已清除右侧绿色极光） */
     body.is-christmas header {
       background: linear-gradient(90deg, rgba(82, 17, 37, .98) 0%, rgba(44, 18, 66, .98) 52%, rgba(28, 12, 46, .98) 100%);
-      border-bottom: 2px solid rgba(255, 255, 255, .94);
+      border-bottom: 3px solid #e1263c;
       box-shadow: 0 3px 18px rgba(0, 0, 0, .42);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
@@ -1928,21 +1938,14 @@
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 0;
-      height: 4px;
+      bottom: -6px;
+      height: 14px;
       pointer-events: none;
-      background: repeating-linear-gradient(
-        -45deg,
-        #e1263c 0px,
-        #e1263c 10px,
-        #fff7e6 10px,
-        #fff7e6 16px,
-        #18a354 16px,
-        #18a354 26px,
-        #fff7e6 26px,
-        #fff7e6 32px
-      );
-      opacity: .9;
+      image-rendering: pixelated;
+      background-repeat: repeat-x;
+      background-position: left top;
+      background-size: 720px 14px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 7' shape-rendering='crispEdges'%3E%3Crect x='3' y='2.6' width='14' height='1.5' fill='%23ffffff'/%3E%3Crect x='7' y='1.6' width='6' height='1.2' fill='%23ffffff'/%3E%3Crect x='42' y='2.4' width='52' height='1.8' fill='%23ffffff'/%3E%3Crect x='51' y='1.0' width='28' height='1.6' fill='%23ffffff'/%3E%3Crect x='58' y='0.2' width='12' height='1.0' fill='%23ffffff'/%3E%3Crect x='56' y='4.2' width='1.3' height='2.2' fill='%23d6f3ff'/%3E%3Crect x='67' y='4.2' width='1.0' height='1.3' fill='%23bceaff'/%3E%3Crect x='84' y='4.2' width='1.2' height='1.8' fill='%23d6f3ff'/%3E%3Crect x='136' y='2.9' width='9' height='1.3' fill='%23ffffff'/%3E%3Crect x='158' y='2.2' width='5' height='2.0' fill='%231ea857'/%3E%3Crect x='165' y='2.2' width='5' height='2.0' fill='%23188c48'/%3E%3Crect x='162.6' y='1.7' width='2.6' height='2.1' fill='%23ff384e'/%3E%3Crect x='163.1' y='1.9' width='0.9' height='0.9' fill='%23ffffff'/%3E%3Crect x='198' y='2.7' width='22' height='1.5' fill='%23ffffff'/%3E%3Crect x='204' y='1.5' width='10' height='1.3' fill='%23ffffff'/%3E%3Crect x='211' y='4.2' width='1.1' height='1.6' fill='%23d6f3ff'/%3E%3Crect x='262' y='2.8' width='6' height='1.4' fill='%23ffffff'/%3E%3Crect x='284' y='2.5' width='44' height='1.7' fill='%23ffffff'/%3E%3Crect x='294' y='1.2' width='24' height='1.5' fill='%23ffffff'/%3E%3Crect x='300' y='4.2' width='1.2' height='2.0' fill='%23d6f3ff'/%3E%3Crect x='316' y='4.2' width='1.0' height='1.3' fill='%23bceaff'/%3E%3Crect x='338' y='2.9' width='11' height='1.3' fill='%23ffffff'/%3E%3C/svg%3E");
     }
     body.is-christmas .eyebrow {
       border: 2px solid #ffffff;
@@ -2305,8 +2308,8 @@
       image-rendering: pixelated;
       background-repeat: repeat-x;
       background-position: left top;
-      background-size: 320px 16px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 8' shape-rendering='crispEdges'%3E%3Crect x='2' y='3' width='36' height='1.6' fill='%23ffffff'/%3E%3Crect x='10' y='1.8' width='18' height='1.4' fill='%23ffffff'/%3E%3Crect x='14' y='4.6' width='1.4' height='2.2' fill='%23d6f3ff'/%3E%3Crect x='26' y='4.6' width='1.2' height='1.6' fill='%23bceaff'/%3E%3Crect x='54' y='3.2' width='26' height='1.4' fill='%23ffffff'/%3E%3Crect x='62' y='2' width='10' height='1.4' fill='%23ffffff'/%3E%3Crect x='94' y='2.8' width='42' height='1.7' fill='%23ffffff'/%3E%3Crect x='102' y='1.5' width='22' height='1.4' fill='%23ffffff'/%3E%3Crect x='108' y='4.5' width='1.3' height='2.6' fill='%23d6f3ff'/%3E%3Crect x='124' y='4.5' width='1.2' height='1.8' fill='%23bceaff'/%3E%3Crect x='142' y='2.4' width='5' height='2.2' fill='%231ea857'/%3E%3Crect x='149' y='2.4' width='5' height='2.2' fill='%23188c48'/%3E%3Crect x='146.5' y='2.0' width='2.6' height='2.2' fill='%23ff384e'/%3E%3Crect x='147' y='2.2' width='0.9' height='0.9' fill='%23ffffff'/%3E%3C/svg%3E");
+      background-size: 680px 16px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 8' shape-rendering='crispEdges'%3E%3Crect x='6' y='2.8' width='48' height='1.7' fill='%23ffffff'/%3E%3Crect x='14' y='1.4' width='26' height='1.5' fill='%23ffffff'/%3E%3Crect x='22' y='0.6' width='11' height='1.0' fill='%23ffffff'/%3E%3Crect x='19' y='4.5' width='1.3' height='2.5' fill='%23d6f3ff'/%3E%3Crect x='39' y='4.5' width='1.1' height='1.6' fill='%23bceaff'/%3E%3Crect x='76' y='3.2' width='10' height='1.4' fill='%23ffffff'/%3E%3Crect x='128' y='2.9' width='24' height='1.5' fill='%23ffffff'/%3E%3Crect x='134' y='1.7' width='11' height='1.3' fill='%23ffffff'/%3E%3Crect x='142' y='4.4' width='1.1' height='1.8' fill='%23d6f3ff'/%3E%3Crect x='184' y='3.1' width='7' height='1.4' fill='%23ffffff'/%3E%3Crect x='204' y='2.6' width='44' height='1.8' fill='%23ffffff'/%3E%3Crect x='214' y='1.3' width='22' height='1.4' fill='%23ffffff'/%3E%3Crect x='221' y='4.4' width='1.3' height='2.4' fill='%23d6f3ff'/%3E%3Crect x='236' y='4.4' width='1.1' height='1.5' fill='%23bceaff'/%3E%3Crect x='272' y='2.4' width='5' height='2.2' fill='%231ea857'/%3E%3Crect x='279' y='2.4' width='5' height='2.2' fill='%23188c48'/%3E%3Crect x='276.5' y='2.0' width='2.6' height='2.2' fill='%23ff384e'/%3E%3Crect x='277' y='2.2' width='0.9' height='0.9' fill='%23ffffff'/%3E%3Crect x='308' y='3.0' width='16' height='1.5' fill='%23ffffff'/%3E%3Crect x='313' y='1.9' width='7' height='1.2' fill='%23ffffff'/%3E%3C/svg%3E");
     }
     body.is-christmas .dossier-modal,
     body.is-christmas .source-modal {
@@ -9403,11 +9406,60 @@
       triggerLampBlow(safeLevel, true);
     };
 
+    // 冰溜子融化滴水轻音：微弱碎冰轻裂 + 一声清润小水滴叮咚
+    const playIcicleMeltSound = () => {
+      withAudio((ctx, out) => {
+        const now = ctx.currentTime + 0.004;
+        // 极轻的高频冰晶轻裂
+        const noiseLen = Math.floor(ctx.sampleRate * 0.022);
+        const buf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < noiseLen; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.0045));
+        }
+        const nSrc = ctx.createBufferSource();
+        nSrc.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 5400;
+        bp.Q.value = 2.6;
+        const ng = ctx.createGain();
+        ng.gain.value = 0.042;
+        nSrc.connect(bp);
+        bp.connect(ng);
+        ng.connect(out);
+        nSrc.start(now);
+
+        // 紧随一声轻柔小水滴上滑清响
+        const dropT = now + 0.068;
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(920, dropT);
+        osc.frequency.exponentialRampToValueAtTime(1440, dropT + 0.052);
+        og.gain.setValueAtTime(0.0001, dropT);
+        og.gain.linearRampToValueAtTime(0.026, dropT + 0.008);
+        og.gain.exponentialRampToValueAtTime(0.0001, dropT + 0.095);
+        osc.connect(og);
+        og.connect(out);
+        osc.start(dropT);
+        osc.stop(dropT + 0.11);
+      });
+    };
+
+    // 深夜（0:00–5:00）温柔夜灯模式同步
+    const syncLateNightVisual = () => {
+      document.body.classList.toggle('is-late-night', isLateNightNow());
+    };
+    syncLateNightVisual();
+    setInterval(syncLateNightVisual, 60000);
+
     // 圣诞模式限定：冰溜子融化滴水 & 轻划 0 档灯泡抖落细霜
     const triggerLampIcicleMelt = (withChips = false) => {
       if (!document.body.classList.contains('is-christmas') || !lampButton) return;
       const r = lampButton.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0 || r.bottom <= 0 || r.top >= window.innerHeight) return;
+      playIcicleMeltSound();
       const scale = r.width / 92;
       // 对应右侧与底部主冰溜子尖端位置（16×16 viewBox → 82×82 居中）
       const tips = [
@@ -14880,11 +14932,39 @@
         const hostW = lightsHost.getBoundingClientRect().width;
         const w = Math.max(320, Math.round(hostW || document.documentElement.clientWidth || window.innerWidth));
         const h = 68;
-        const swagW = w <= 640 ? 118 : 162;
+        const swagW = w <= 640 ? 124 : 162;
         const swagCount = Math.ceil(w / swagW) + 1;
         const colors = ['yellow', 'red', 'blue', 'green', 'purple'];
-        const cordLens = [1.5, 5.5, 5.5, 1.5];
+        const cordLens = w <= 640 ? [2.0, 5.5, 2.0] : [1.5, 5.5, 5.5, 1.5];
         const cordColors = ['rgba(222, 68, 84, .50)', 'rgba(46, 166, 94, .50)'];
+        // 预先确定右端收尾红金圣诞球位置，并建立全局防重叠占位表（杜绝任何宽度下灯泡/星珠/铃铛/圣诞球相叠）
+        const endBx = Math.max(80, w - 20);
+        const endS = Math.floor(endBx / swagW);
+        const endX0 = endS * swagW;
+        const endT = clamp((endBx - endX0) / swagW, 0, 1);
+        const endMt = 1 - endT;
+        const endCtrlY = (endS % 2 === 0) ? 27 : 33;
+        const endBy = Math.round(endMt * endMt * 4.5 + 2 * endMt * endT * endCtrlY + endT * endT * 4.5);
+        const endDropY = endBy + 14;
+        const placedDecor = [
+          { x: 20, y: 17, r: 23 },          // 最左端双金铃铛安全区
+          { x: endBx, y: endDropY + 2, r: 21 } // 最右端收尾红金圣诞球安全区
+        ];
+        const hasCollision = (cx, cy, minGap) => {
+          for (let i = 0; i < placedDecor.length; i++) {
+            const p = placedDecor[i];
+            if (Math.hypot(cx - p.x, cy - p.y) < Math.max(minGap, p.r)) return true;
+          }
+          return false;
+        };
+        const placedBulbs = [];
+        const hasBulbCollision = (cx, cy, minDist) => {
+          for (let i = 0; i < placedBulbs.length; i++) {
+            const p = placedBulbs[i];
+            if (Math.hypot(cx - p.x, cy - p.y) < minDist) return true;
+          }
+          return false;
+        };
         let pineD = '';
         let shadowD = '';
         let snowD = '';
@@ -14966,24 +15046,29 @@
             }
           }
 
-          // 主花环上错落悬挂 4 盏玻璃彩灯泡（首段左端为双金铃铛留出整洁空间，不重叠）
-          const ts = (s === 0) ? (w <= 640 ? [0.37, 0.55, 0.71, 0.86] : [0.28, 0.46, 0.65, 0.83]) : [0.17, 0.39, 0.61, 0.83];
+          // 主花环错落悬挂彩灯泡（手机端每段 3 盏、宽屏每段 4 盏；首段避开左端双金铃铛，并通过防重叠表避免与右端圣诞球及邻灯贴叠）
+          const ts = w <= 640
+            ? (s === 0 ? [0.40, 0.63, 0.85] : [0.22, 0.50, 0.78])
+            : (s === 0 ? [0.32, 0.50, 0.68, 0.85] : [0.16, 0.39, 0.62, 0.84]);
           for (let k = 0; k < ts.length; k++) {
             const t = ts[k];
             const mt = 1 - t;
             const bx = mt * mt * x0 + 2 * mt * t * midX + t * t * x2;
             const by = mt * mt * 4.5 + 2 * mt * t * ctrlY + t * t * 4.5;
             if (bx < -12 || bx > w + 12) continue;
+            const cord = cordLens[k % cordLens.length];
+            const ly = by + cord + 6.4;
+            const bxI = Math.round(bx);
+            const lyI = Math.round(ly);
+            if (bxI < 40 && s === 0) continue;
+            if (hasCollision(bxI, lyI + 1, 20) || hasBulbCollision(bxI, lyI + 1, 20)) continue;
             const col = colors[bulbIdx % colors.length];
             const shapeIdx = (s + k) % 4;
-            const cord = cordLens[k];
             const cordCol = cordColors[(s + k) % 2];
-            const ly = by + cord + 6.4;
             const phase = bulbIdx & 1;
             const nodeIdx = bulbIdx;
             bulbIdx += 1;
-            const bxI = Math.round(bx);
-            const lyI = Math.round(ly);
+            placedBulbs.push({ x: bxI, y: lyI + 1 });
             if (bxI >= 4 && bxI <= w - 4) {
               // 与 SVG <g transform="translate(bxI, lyI)"> + 灯泡发光中心 cy="1" 绝对像素级对齐（相对 lightsHost 坐标）
               nextBulbNodes.push({ x: bxI, y: lyI + 1, col, idx: nodeIdx, lastAt: 0 });
@@ -14993,26 +15078,32 @@
             twinkleBuckets[phase] += `<g transform="translate(${bxI}, ${lyI})">${buildPixelBulbSvg(shapeIdx, col)}</g>`;
           }
 
-          // 下层红绿双股纤细副灯线上点缀 2 颗像素微光星珠
-          const subTs = (s === 0) ? [0.38, 0.72] : [0.30, 0.70];
+          // 下层红绿双股纤细副灯线上的像素微光星珠：严格放在相邻主灯泡空隙正中，并强制远离所有主灯/铃铛/右端球（间距 ≥ 15px）
+          const subTs = w <= 640
+            ? (s === 0 ? [0.515, 0.74] : [0.36, 0.64])
+            : (s === 0 ? [0.41, 0.765] : [0.275, 0.73]);
           for (let sk = 0; sk < subTs.length; sk++) {
             const st = subTs[sk];
             const smt = 1 - st;
             const sbx = smt * smt * x0 + 2 * smt * st * midX + st * st * x2;
             const sby = smt * smt * 7.0 + 2 * smt * st * subCtrlY + st * st * 7.0;
-            if (sbx < -10 || sbx > w + 10) continue;
+            const sbxI = Math.round(sbx);
+            const sbyI = Math.round(sby);
+            if (sbxI < 40 || sbxI > w - 10) continue;
+            if (hasCollision(sbxI, sbyI, 18) || hasBulbCollision(sbxI, sbyI, 16)) continue;
             const scol = colors[(bulbIdx + 2) % colors.length];
             const phase = bulbIdx & 1;
             bulbIdx += 1;
-            twinkleBuckets[phase] += `<g transform="translate(${Math.round(sbx)}, ${Math.round(sby)})" shape-rendering="crispEdges">` +
+            placedBulbs.push({ x: sbxI, y: sbyI });
+            twinkleBuckets[phase] += `<g transform="translate(${sbxI}, ${sbyI})" shape-rendering="crispEdges">` +
               `<circle cx="0" cy="0" r="6" fill="url(#xg-${scol})"/>` +
               `<rect x="-2" y="-2" width="4" height="4" class="xmas-bulb-${scol}"/>` +
               `<rect x="-1" y="-1" width="1.5" height="1.5" fill="#ffffff"/>` +
               `</g>`;
           }
 
-          // 每个宽弧节点：冬青松叶红金像素蝴蝶结 + 小冰凌 + 七款精致像素圣诞挂饰
-          if (s > 0 && x0 <= w + 16) {
+          // 每个宽弧节点：冬青松叶红金像素蝴蝶结 + 小冰凌 + 七款精致像素圣诞挂饰（避开右端收尾圣诞球）
+          if (s > 0 && x0 <= w + 16 && Math.abs(Math.round(x0) - endBx) >= 24) {
             const jx = Math.round(x0);
             const pCordCol = cordColors[s % 2];
             const pKind = s % 7;
@@ -15138,6 +15229,19 @@
           `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMinYMin meet">${defsSvg}${inner}</svg>`)}`;
 
         // 预烘焙为 3 张 GPU 硬件位图纹理（1 张纯静态松枝挂饰层 + 2 张奇偶相位 GPU 透明度闪烁灯泡层），消除数百个实时 SVG DOM 节点的每帧重绘
+        // 灯带最右端收尾像素红金圣诞球（与最左端双金铃铛前后呼应）
+        const rightBaubleSvg = `<g shape-rendering="crispEdges">` +
+          `<circle cx="${endBx}" cy="${endDropY + 5}" r="11" fill="url(#xg-red)"/>` +
+          `<rect x="${endBx - 0.5}" y="${endBy}" width="1.1" height="10" fill="#ffe24a" opacity=".88"/>` +
+          `<rect x="${endBx - 2}" y="${endDropY - 4}" width="4" height="2" fill="#ffe24a"/>` +
+          `<rect x="${endBx - 1}" y="${endDropY - 5.5}" width="2" height="1.5" fill="#fff6b8"/>` +
+          `<rect x="${endBx - 3}" y="${endDropY - 2}" width="6" height="1.5" fill="#e1263c"/>` +
+          `<rect x="${endBx - 4.5}" y="${endDropY - 0.5}" width="9" height="5" fill="#e1263c"/>` +
+          `<rect x="${endBx - 3}" y="${endDropY + 4.5}" width="6" height="1.5" fill="#c91c30"/>` +
+          `<rect x="${endBx - 4.5}" y="${endDropY + 1.5}" width="9" height="1.2" fill="#ffe24a"/>` +
+          `<rect x="${endBx - 2.6}" y="${endDropY + 0.1}" width="1.6" height="1.6" fill="#ffffff" opacity=".9"/>` +
+          `</g>`;
+
         const staticInner =
           `<path fill="none" stroke="rgba(44,162,92,.42)" stroke-width="1.2" stroke-linecap="round" d="${subWireD}"/>` +
           `<path fill="none" stroke="rgba(222,62,80,.38)" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" d="${subWireD}"/>` +
@@ -15150,7 +15254,8 @@
           `${boughAccentsSvg}` +
           `${cordsSvg}` +
           `${bowsSvg}` +
-          `${frontBellsSvg}`;
+          `${frontBellsSvg}` +
+          `${rightBaubleSvg}`;
 
         const layerStyle = `width:${w}px;height:${h}px;`;
         lightsHost.innerHTML =
