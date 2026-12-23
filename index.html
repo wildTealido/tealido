@@ -158,8 +158,25 @@
       color: #fff;
       text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
     }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: rgba(209, 0, 255, .64) #170a26; }
     html.is-drag-scrolling { scroll-behavior: auto !important; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track {
+      background: linear-gradient(180deg, #240c22 0%, #180929 56%, #120720 100%);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #d100ff 0%, #9b3eff 54%, #521d8a 100%);
+      border: 1.5px solid #160926;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #e45cff 0%, #b366ff 54%, #6a2fb0 100%);
+    }
+    body.is-christmas ::selection {
+      background: #e1263c;
+      color: #fff;
+      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+    }
     body {
       margin: 0;
       color: var(--white);
@@ -179,11 +196,37 @@
       pointer-events: none;
       background-image:
         radial-gradient(rgba(255, 255, 255, .18) 1px, transparent 1px),
-        radial-gradient(circle at 12% 16%, rgba(225, 38, 60, .26) 0, transparent 36%),
-        radial-gradient(circle at 58% 48%, rgba(144, 38, 198, .28) 0, transparent 50%),
-        radial-gradient(circle at 98% 92%, rgba(28, 152, 82, .08) 0, transparent 22%),
-        linear-gradient(125deg, #430d20 0%, #240e38 42%, #1d0c32 86%, #162222 100%);
-      background-size: 46px 46px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+        radial-gradient(circle at 12% 16%, rgba(225, 38, 60, .24) 0, transparent 36%),
+        radial-gradient(circle at 58% 48%, rgba(144, 38, 198, .28) 0, transparent 52%),
+        linear-gradient(125deg, #430d20 0%, #240e38 44%, #1d0c32 82%, #150924 100%);
+      background-size: 46px 46px, 100% 100%, 100% 100%, 100% 100%;
+    }
+    /* 全模式通用的极微弱右上角呼吸极光（无绿色：普通模式淡紫粉/星蓝，圣诞模式暖金/淡绯粉） */
+    .aurora-breath {
+      position: fixed;
+      inset: -80px;
+      z-index: -1;
+      pointer-events: none;
+      contain: layout style paint;
+      --aurora-shift-y: 0px;
+      --aurora-shift-x: 0px;
+      background:
+        radial-gradient(ellipse 46% 34% at 86% 18%, rgba(192, 92, 255, .12) 0%, rgba(112, 138, 255, .05) 48%, transparent 76%),
+        radial-gradient(ellipse 32% 24% at 72% 10%, rgba(235, 160, 255, .08) 0%, transparent 72%);
+      opacity: .55;
+      translate: var(--aurora-shift-x) var(--aurora-shift-y);
+      transition: translate .55s ease-out;
+      will-change: opacity, transform, translate;
+      animation: auroraBreath 11s ease-in-out infinite alternate;
+    }
+    body.is-christmas .aurora-breath {
+      background:
+        radial-gradient(ellipse 46% 34% at 86% 18%, rgba(255, 214, 128, .12) 0%, rgba(236, 98, 146, .06) 48%, transparent 76%),
+        radial-gradient(ellipse 30% 22% at 70% 10%, rgba(255, 178, 118, .08) 0%, transparent 72%);
+    }
+    @keyframes auroraBreath {
+      0% { opacity: .42; transform: translate3d(0, 0, 0) scale(1); }
+      100% { opacity: .92; transform: translate3d(-10px, 6px, 0) scale(1.04); }
     }
     body::after { display: none; }
     .lamp-ambient {
@@ -510,6 +553,23 @@
         drop-shadow(-1px 1px 0 #000)
         drop-shadow(1px 1px 0 #000)
         drop-shadow(0 0 10px rgba(209, 0, 255, .74));
+    }
+    body.is-christmas .obs-roman.is-current {
+      filter:
+        drop-shadow(-1px -1px 0 #000)
+        drop-shadow(1px -1px 0 #000)
+        drop-shadow(-1px 1px 0 #000)
+        drop-shadow(1px 1px 0 #000)
+        drop-shadow(0 0 9px rgba(255, 224, 112, .68))
+        drop-shadow(0 0 14px rgba(225, 38, 60, .48));
+    }
+    body.is-christmas .obs-label {
+      text-shadow:
+        -1px -1px 0 rgba(0, 0, 0, .88),
+         1px -1px 0 rgba(0, 0, 0, .88),
+        -1px  1px 0 rgba(0, 0, 0, .88),
+         1px  1px 0 rgba(0, 0, 0, .88),
+         0    0   12px rgba(255, 228, 128, .54);
     }
     .obs-label {
       margin-left: 38px;
@@ -839,9 +899,9 @@
       top: 0;
       z-index: 47;
       padding: 1px 6px;
-      background: var(--purple);
+      background: #c48842;
       border: 0;
-      box-shadow: 0 3px 12px rgba(209, 0, 255, .48);
+      box-shadow: 0 3px 12px rgba(196, 136, 66, .48);
       color: #fff;
       font-size: 17px;
       font-weight: 800;
@@ -1789,14 +1849,37 @@
     .ticker-holly {
       display: none;
       position: absolute;
-      right: -8px;
-      top: -9px;
-      width: 18px;
-      height: 14px;
+      right: -11px;
+      top: -12px;
+      width: 28px;
+      height: 19px;
       pointer-events: none;
-      filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, .55));
+      filter: drop-shadow(1px 1.5px 0 rgba(0, 0, 0, .58));
     }
-    body.is-christmas .ticker-holly { display: block; }
+    .ticker-snow-cap {
+      display: none;
+      position: absolute;
+      left: -3px;
+      top: -6px;
+      width: 44px;
+      height: 12px;
+      pointer-events: none;
+      filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, .42));
+    }
+    body.is-christmas .ticker-holly,
+    body.is-christmas .ticker-snow-cap,
+    body.is-christmas .ticker-candy-cane { display: block; }
+    .ticker-candy-cane {
+      display: none;
+      position: absolute;
+      left: -12px;
+      bottom: -8px;
+      width: 15px;
+      height: 22px;
+      pointer-events: none;
+      transform: rotate(-16deg);
+      filter: drop-shadow(1px 1.5px 0 rgba(0, 0, 0, .62));
+    }
     .footer-brand-wrap {
       display: inline-flex;
       align-items: center;
@@ -1824,18 +1907,17 @@
     body.is-christmas::before {
       background-image:
         radial-gradient(rgba(255, 255, 255, .22) 1.1px, transparent 1.1px),
-        radial-gradient(circle at 12% 16%, rgba(225, 38, 60, .26) 0, transparent 36%),
-        radial-gradient(circle at 58% 48%, rgba(144, 38, 198, .28) 0, transparent 50%),
-        radial-gradient(circle at 98% 92%, rgba(28, 152, 82, .08) 0, transparent 22%),
-        linear-gradient(125deg, #430d20 0%, #240e38 42%, #1d0c32 86%, #162222 100%);
-      background-size: 46px 46px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+        radial-gradient(circle at 12% 16%, rgba(225, 38, 60, .28) 0, transparent 38%),
+        radial-gradient(circle at 58% 48%, rgba(144, 38, 198, .28) 0, transparent 52%),
+        linear-gradient(125deg, #430d20 0%, #240e38 44%, #1d0c32 82%, #150924 100%);
+      background-size: 46px 46px, 100% 100%, 100% 100%, 100% 100%;
     }
     body.is-christmas .dark-cursor-glow {
-      background: radial-gradient(circle 220px at 50% 50%, rgba(225, 38, 60, .14) 0%, rgba(180, 64, 255, .11) 48%, rgba(30, 168, 87, .04) 85%, transparent 100%);
+      background: radial-gradient(circle 220px at 50% 50%, rgba(225, 38, 60, .14) 0%, rgba(180, 64, 255, .11) 52%, transparent 100%);
     }
-    /* 除字体外整体元素统一加上一圈霜白描边，底色以红 → 紫为主、右侧点缀微弱圣诞绿 */
+    /* 除字体外整体元素统一加上一圈霜白描边，底色以红 → 紫为主（已清除右侧绿色极光） */
     body.is-christmas header {
-      background: linear-gradient(90deg, rgba(82, 17, 37, .98) 0%, rgba(44, 18, 66, .98) 48%, rgba(32, 13, 52, .98) 88%, rgba(20, 40, 34, .98) 100%);
+      background: linear-gradient(90deg, rgba(82, 17, 37, .98) 0%, rgba(44, 18, 66, .98) 52%, rgba(28, 12, 46, .98) 100%);
       border-bottom: 2px solid rgba(255, 255, 255, .94);
       box-shadow: 0 3px 18px rgba(0, 0, 0, .42);
       backdrop-filter: blur(8px);
@@ -1952,9 +2034,28 @@
       100% { opacity: 0; transform: translate(calc(-50% + var(--fc-dx, 0px)), var(--fc-dy, 22px)) scale(.45) rotate(120deg); }
     }
     body.is-christmas .card {
-      background: linear-gradient(135deg, rgba(82, 17, 37, .88) 0%, rgba(44, 18, 66, .88) 52%, rgba(30, 14, 50, .88) 88%, rgba(20, 42, 34, .88) 100%);
+      background: linear-gradient(135deg, rgba(82, 17, 37, .88) 0%, rgba(44, 18, 66, .88) 54%, rgba(28, 12, 46, .88) 100%);
       border: 2px solid #ffffff;
       box-shadow: 6px 6px 0 rgba(0, 0, 0, .52), 0 0 18px rgba(255, 224, 138, .12);
+    }
+    .icecream-chill-word {
+      position: relative;
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .icecream-chill-mist {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      pointer-events: none;
+      background: rgba(232, 248, 255, .72);
+      box-shadow: 0 0 4px rgba(176, 232, 255, .65);
+      animation: icChillRise 1.65s ease-out forwards;
+    }
+    @keyframes icChillRise {
+      0% { opacity: 0; transform: translate3d(0, 2px, 0) scale(.7); }
+      22% { opacity: .78; }
+      100% { opacity: 0; transform: translate3d(var(--ic-dx, 4px), -16px, 0) scale(1.25); }
     }
     body.is-christmas .card::before {
       content: "";
@@ -2175,25 +2276,46 @@
       18% { opacity: 1; transform: translate3d(var(--swx, 6px), 4px, 0) scale(1); }
       100% { opacity: 0; transform: translate3d(calc(var(--swx, 6px) * 1.8), 26px, 0) scale(.85); }
     }
+    body.is-christmas[data-lamp-level="3"] .xmas-snowman {
+      filter: drop-shadow(4px 5px 0 rgba(0, 0, 0, .54)) drop-shadow(0 0 10px rgba(255, 224, 112, .26));
+    }
+    body.is-christmas[data-lamp-level="4"] .xmas-snowman {
+      filter: drop-shadow(4px 5px 0 rgba(0, 0, 0, .54)) drop-shadow(0 0 18px rgba(255, 234, 128, .44));
+    }
     body.is-christmas .lamp-panel {
-      background: linear-gradient(135deg, #521125 0%, #2c1242 50%, #210f38 88%, #152b24 100%);
+      background: linear-gradient(135deg, #521125 0%, #2c1242 54%, #1e0d33 100%);
       border: 2px solid #ffffff;
       box-shadow: 7px 7px 0 #c91c30, 0 0 20px rgba(255, 224, 132, .15);
     }
     body.is-christmas .ticker {
-      background: linear-gradient(90deg, #521125 0%, #2c1242 48%, #210f38 88%, #152b24 100%);
+      position: relative;
+      background: linear-gradient(90deg, #521125 0%, #2c1242 54%, #1d0c32 100%);
       border-top: 3px solid #e1263c;
       border-bottom: 3px solid #1ea857;
       box-shadow: 0 3px 16px rgba(0, 0, 0, .34);
     }
+    body.is-christmas .ticker::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -8px;
+      height: 16px;
+      pointer-events: none;
+      image-rendering: pixelated;
+      background-repeat: repeat-x;
+      background-position: left top;
+      background-size: 320px 16px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 8' shape-rendering='crispEdges'%3E%3Crect x='2' y='3' width='36' height='1.6' fill='%23ffffff'/%3E%3Crect x='10' y='1.8' width='18' height='1.4' fill='%23ffffff'/%3E%3Crect x='14' y='4.6' width='1.4' height='2.2' fill='%23d6f3ff'/%3E%3Crect x='26' y='4.6' width='1.2' height='1.6' fill='%23bceaff'/%3E%3Crect x='54' y='3.2' width='26' height='1.4' fill='%23ffffff'/%3E%3Crect x='62' y='2' width='10' height='1.4' fill='%23ffffff'/%3E%3Crect x='94' y='2.8' width='42' height='1.7' fill='%23ffffff'/%3E%3Crect x='102' y='1.5' width='22' height='1.4' fill='%23ffffff'/%3E%3Crect x='108' y='4.5' width='1.3' height='2.6' fill='%23d6f3ff'/%3E%3Crect x='124' y='4.5' width='1.2' height='1.8' fill='%23bceaff'/%3E%3Crect x='142' y='2.4' width='5' height='2.2' fill='%231ea857'/%3E%3Crect x='149' y='2.4' width='5' height='2.2' fill='%23188c48'/%3E%3Crect x='146.5' y='2.0' width='2.6' height='2.2' fill='%23ff384e'/%3E%3Crect x='147' y='2.2' width='0.9' height='0.9' fill='%23ffffff'/%3E%3C/svg%3E");
+    }
     body.is-christmas .dossier-modal,
     body.is-christmas .source-modal {
-      background: linear-gradient(150deg, #240915 0%, #170a27 56%, #130b22 90%, #0f1d19 100%);
+      background: linear-gradient(150deg, #240915 0%, #170a27 58%, #130921 100%);
       border: 2px solid rgba(255, 255, 255, .92);
     }
     body.is-christmas .dossier-head,
     body.is-christmas .source-head {
-      background: linear-gradient(90deg, #521125 0%, #2c1242 50%, #210f38 88%, #152b24 100%);
+      background: linear-gradient(90deg, #521125 0%, #2c1242 54%, #1d0c32 100%);
       border-bottom: 2px solid rgba(255, 255, 255, .78);
     }
     body.is-christmas .dossier-id,
@@ -2339,6 +2461,7 @@
       gap: 12px;
     }
     body.is-christmas .xmas-greeting {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 7px;
@@ -2355,6 +2478,18 @@
       user-select: none;
       cursor: pointer;
       transition: transform .16s ease, box-shadow .16s ease, filter .2s ease;
+    }
+    body.is-christmas .xmas-greeting::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      top: -5px;
+      width: 56px;
+      height: 10px;
+      pointer-events: none;
+      image-rendering: pixelated;
+      background-repeat: no-repeat;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 10' shape-rendering='crispEdges'%3E%3Crect x='2' y='2' width='22' height='2.5' fill='%23ffffff'/%3E%3Crect x='6' y='0.5' width='12' height='2' fill='%23ffffff'/%3E%3Crect x='24' y='3' width='14' height='1.6' fill='%23ffffff'/%3E%3Crect x='5' y='4.5' width='3' height='2' fill='%23d8f3ff'/%3E%3Crect x='14' y='4.5' width='2' height='3' fill='%23bceaff'/%3E%3Crect x='29' y='4.5' width='1.5' height='2.2' fill='%23d8f3ff'/%3E%3C/svg%3E");
     }
     body.is-christmas .xmas-greeting::before {
       content: "✦";
@@ -2397,6 +2532,18 @@
       position: relative;
       flex: 0 0 auto;
       width: 162px;
+    }
+    .xmas-tree-stage::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      width: 132px;
+      height: 20px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 50%, rgba(10, 4, 18, .56) 0%, rgba(14, 6, 26, .24) 55%, transparent 78%);
     }
     body.has-xmas-tree .xmas-tree-stage {
       display: block;
@@ -2668,12 +2815,13 @@
       cursor: none !important;
     }
     @media print {
-      .xmas-snow-canvas, .winter-frost-canvas, .xmas-lights, .xmas-tree-stage, .xmas-gift-btn, .xmas-snowman, .winter-fireworks-canvas, .wand-orbit-star, .wand-dust, .frost-mist, .xmas-bulb-spark, .ticker-holly, .footer-xmas-minis, .lamp-melt-drop, .lamp-frost-chip { display: none !important; }
+      .aurora-breath, .xmas-snow-canvas, .winter-frost-canvas, .xmas-lights, .xmas-tree-stage, .xmas-gift-btn, .xmas-snowman, .winter-fireworks-canvas, .wand-orbit-star, .wand-dust, .frost-mist, .xmas-bulb-spark, .ticker-holly, .ticker-snow-cap, .ticker-candy-cane, .footer-xmas-minis, .lamp-melt-drop, .lamp-frost-chip, .icecream-chill-mist { display: none !important; }
     }
   </style>
 </head>
 <body>
   <div class="lamp-ambient" aria-hidden="true"></div>
+  <div class="aurora-breath" aria-hidden="true"></div>
   <div class="dark-cursor-glow" id="darkCursorGlow" aria-hidden="true"></div>
   <header><div class="wrap"><nav>
     <div class="brand-group" id="brandGroup">
@@ -2859,7 +3007,7 @@
  <section id="habits"><div class="wrap"><h2 class="headline section-title">幻末的生活习性</h2><div class="grid">
    <article class="card" id="cornerCard"><div class="card-number">栖息地</div><p>常出没于没人的角落</p><span class="corner-eyes" aria-hidden="true">O.o</span></article>
       <article class="card" id="nightCard"><div class="card-number">出没时间</div><p>多于夜晚进行活动（肯定不是因为睡不着TwT</p></article>
-      <article class="card" id="dietCard"><div class="card-number">饮食习惯</div><p>喜欢的食物是…<span style="white-space:nowrap">冰淇淋</span><br />！</p></article>
+      <article class="card" id="dietCard"><div class="card-number">饮食习惯</div><p>喜欢的食物是…<span class="icecream-chill-word" id="dietIcecreamWord">冰淇淋</span><br />！</p></article>
     </div></div></section>
     <section id="lamp"><div class="wrap lamp-row"><div class="lamp-panel"><div class="lamp-slot" id="lampSlot"><button class="lamp-button" id="lampButton" type="button" aria-label="点击让小灯泡变亮"><svg id="pixelLamp" class="pixel-lamp" data-level="0" viewBox="0 0 16 16" role="img" aria-label="可点击的像素灯泡"><g shape-rendering="crispEdges">
       <!-- 保持原始 16x16 无描边像素造型，按顶/上/中/下分区控制亮度层次 -->
@@ -2998,7 +3146,7 @@
   </main>
   <div class="ticker" aria-label="循环播放的底部文本">
     <div class="wrap ticker-inner">
-      <div class="ticker-label" id="tickerLabel">幻末资讯<svg class="ticker-holly" viewBox="0 0 18 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="5" width="5" height="3" fill="#136b37"/><rect x="1" y="6" width="5" height="3" fill="#1ea857"/><rect x="10" y="5" width="6" height="3" fill="#136b37"/><rect x="12" y="6" width="5" height="3" fill="#1ea857"/><rect x="6" y="6" width="3" height="3" fill="#e1263c"/><rect x="9" y="6" width="3" height="3" fill="#e1263c"/><rect x="7" y="3" width="4" height="4" fill="#ff384e"/><rect x="8" y="3" width="1.5" height="1.5" fill="#ffffff"/></svg></div>
+      <div class="ticker-label" id="tickerLabel">幻末资讯<svg class="ticker-snow-cap" viewBox="0 0 44 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="26" height="2.4" fill="#ffffff"/><rect x="6" y="1" width="14" height="2.2" fill="#ffffff"/><rect x="28" y="4" width="10" height="1.5" fill="#ffffff"/><rect x="7" y="5.4" width="2" height="2.4" fill="#d8f4ff"/><rect x="16" y="5.4" width="1.8" height="3.6" fill="#bceaff"/><rect x="24" y="5.4" width="1.5" height="2.0" fill="#d8f4ff"/></svg><svg class="ticker-candy-cane" viewBox="0 0 10 15" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="5" height="2" fill="#ff384e"/><rect x="1" y="1" width="2.2" height="2.2" fill="#ffffff"/><rect x="6" y="1" width="2.4" height="2.4" fill="#e1263c"/><rect x="6" y="3.4" width="2.4" height="2.2" fill="#ffffff"/><rect x="6" y="5.6" width="2.4" height="2.4" fill="#e1263c"/><rect x="6" y="8" width="2.4" height="2.2" fill="#ffffff"/><rect x="6" y="10.2" width="2.4" height="2.4" fill="#e1263c"/><rect x="6" y="12.6" width="2.4" height="1.8" fill="#ffffff"/></svg><svg class="ticker-holly" viewBox="0 0 28 19" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="7" width="7" height="3.5" fill="#115e30"/><rect x="0" y="8.5" width="6" height="3.5" fill="#1ea857"/><rect x="4" y="5" width="5" height="2.8" fill="#25bf64"/><rect x="18" y="7" width="8" height="3.5" fill="#115e30"/><rect x="20" y="8.5" width="7" height="3.5" fill="#1ea857"/><rect x="19" y="5" width="5" height="2.8" fill="#25bf64"/><rect x="10" y="10" width="3" height="5" fill="#c91c30"/><rect x="15" y="10" width="3" height="5" fill="#c91c30"/><rect x="8.5" y="7" width="4" height="4" fill="#e1263c"/><rect x="15.5" y="7" width="4" height="4" fill="#e1263c"/><rect x="12" y="5" width="4.5" height="4.5" fill="#ff384e"/><rect x="13" y="5.3" width="1.6" height="1.6" fill="#ffffff"/><rect x="11.5" y="1.5" width="5" height="3" fill="#ffe24a"/><rect x="12.5" y="2" width="1.5" height="1.5" fill="#fff8c4"/></svg></div>
       <div class="ticker-window"><div id="tickerTrack" class="ticker-track">
         <div class="ticker-item">一只野生的幻末出没中</div>
         <div class="ticker-item">幻末，本质上是宇宙中最神秘的高智慧产物，但是吃起来是苹果味的！</div>
@@ -8969,6 +9117,23 @@
         }, 2200);
       });
 
+      const spawnTagFrost = () => {
+        if (!document.body.classList.contains('is-christmas')) return;
+        const tr = tag.getBoundingClientRect();
+        if (tr.width <= 0 || tr.height <= 0) return;
+        for (let i = 0; i < 3; i++) {
+          const chip = document.createElement('span');
+          chip.className = 'lamp-frost-chip';
+          chip.style.left = `${(tr.left + tr.width * (0.2 + i * 0.3)).toFixed(1)}px`;
+          chip.style.top = `${(tr.top + tr.height * 0.45).toFixed(1)}px`;
+          chip.style.setProperty('--fc-col', i % 2 === 0 ? '#e8f9ff' : '#bceaff');
+          chip.style.setProperty('--fc-dx', `${((Math.random() - 0.5) * 26).toFixed(1)}px`);
+          chip.style.setProperty('--fc-dy', `${(10 + Math.random() * 14).toFixed(1)}px`);
+          document.body.appendChild(chip);
+          setTimeout(() => chip.remove(), 660);
+        }
+      };
+
       tag.addEventListener('pointerenter', (e) => {
         if (e.pointerType !== 'mouse') return;
         isHovering = true;
@@ -8977,6 +9142,7 @@
         if (tag.textContent !== SECRET_TEXT) {
           tag.textContent = SECRET_TEXT;
           triggerFlash();
+          spawnTagFrost();
           markTagSecret();
         }
       });
@@ -13231,12 +13397,42 @@
         let snowWindTarget = 0;
         let snowWindTimer = null;
         triggerSnowWindGust = (dir = 1, durationMs = 3000) => {
-          snowWindTarget = (dir >= 0 ? 1 : -1) * 2.55;
+          const sign = dir >= 0 ? 1 : -1;
+          snowWindTarget = sign * 2.55;
           clearTimeout(snowWindTimer);
           snowWindTimer = setTimeout(() => {
             snowWindTarget = 0;
           }, durationMs);
+          if (document.body.classList.contains('is-christmas')) {
+            for (let i = 0; i < 6; i++) {
+              const chip = document.createElement('span');
+              chip.className = 'lamp-frost-chip';
+              chip.style.left = `${(18 + Math.random() * 24).toFixed(1)}px`;
+              chip.style.top = `${(80 + Math.random() * 18).toFixed(1)}px`;
+              chip.style.setProperty('--fc-col', i % 2 === 0 ? '#ffe699' : '#fff7d6');
+              chip.style.setProperty('--fc-dx', `${(sign * (36 + Math.random() * 48)).toFixed(1)}px`);
+              chip.style.setProperty('--fc-dy', `${(18 + Math.random() * 26).toFixed(1)}px`);
+              document.body.appendChild(chip);
+              setTimeout(() => chip.remove(), 680);
+            }
+          }
         };
+        // 滚动时让右上角呼吸极光轻微漂移（全模式通用，不改底色）
+        const auroraEl = document.querySelector('.aurora-breath');
+        if (auroraEl) {
+          let auroraScrollRaf = null;
+          const syncAuroraScroll = () => {
+            auroraScrollRaf = null;
+            const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const p = clamp((window.scrollY || 0) / maxScroll, 0, 1);
+            auroraEl.style.setProperty('--aurora-shift-y', `${(p * 24).toFixed(1)}px`);
+            auroraEl.style.setProperty('--aurora-shift-x', `${(-p * 18).toFixed(1)}px`);
+          };
+          window.addEventListener('scroll', () => {
+            if (!auroraScrollRaf) auroraScrollRaf = requestAnimationFrame(syncAuroraScroll);
+          }, { passive: true });
+          syncAuroraScroll();
+        }
         let snowPtrX = -999;
         let snowPtrY = -999;
         let snowPtrActiveAt = 0;
@@ -13358,7 +13554,7 @@
             f.phase += 0.014 * dt * (snowTimeScale < 0 ? -1.1 : (1 - snowZeroGBlend * 0.35));
             const fallFactor = snowTimeScale < 0 ? snowTimeScale : snowTimeScale * (1 - snowZeroGBlend * 0.96);
             const zeroGBobY = snowZeroGBlend > 0.02 ? Math.cos(f.phase * 1.1 + i) * 0.2 * snowZeroGBlend : 0;
-            const windStepX = snowWind * 0.62 * (1 - snowZeroGBlend * 0.55);
+            const windStepX = snowWind * 1.45 * (1 - snowZeroGBlend * 0.55);
             f.x += ((f.vx * 0.8 + Math.sin(f.phase) * 0.32) + windStepX + f.dx) * dt;
             f.y += (f.vy * fallFactor + zeroGBobY + f.dy) * dt;
             f.dx *= dampPush;
@@ -13937,21 +14133,23 @@
           parasolObserver.observe(document.body, { attributes: true, attributeFilter: ['data-lamp-level', 'class'] });
           syncSunEffects();
 
-          // 像素雪人「活着的小动作」：静音、克制的自然眨眼 / 冷空气像素小白气 / 轻晃树枝小手
+          // 像素雪人「活着的小动作」：0 档冰封时哈气更频繁，与冷暖灯泡状态呼应
           let snowmanIdleTimer = null;
           const scheduleSnowmanLivingTick = () => {
             clearTimeout(snowmanIdleTimer);
-            const delay = 5600 + Math.random() * 4200;
+            const isBulbFrozen = (document.body.dataset.lampLevel || '0') === '0';
+            const delay = isBulbFrozen ? (3400 + Math.random() * 2400) : (5600 + Math.random() * 4200);
             snowmanIdleTimer = setTimeout(() => {
               if (!document.hidden && xmasEnabled && document.body.classList.contains('is-christmas')
                 && !smEl.classList.contains('is-sweating') && !smEl.classList.contains('is-snowman-zerog')) {
                 const roll = Math.random();
-                if (roll < 0.54) {
+                const frozenNow = (document.body.dataset.lampLevel || '0') === '0';
+                if (roll < (frozenNow ? 0.34 : 0.54)) {
                   smEl.classList.remove('is-blinking');
                   void smEl.offsetWidth;
                   smEl.classList.add('is-blinking');
                   setTimeout(() => smEl.classList.remove('is-blinking'), 220);
-                } else if (roll < 0.80) {
+                } else if (roll < (frozenNow ? 0.84 : 0.80)) {
                   const puff = document.createElement('span');
                   puff.className = 'snowman-breath';
                   smEl.appendChild(puff);
@@ -13967,6 +14165,27 @@
             }, delay);
           };
           scheduleSnowmanLivingTick();
+        }
+
+        // 「饮食习惯」里的「冰淇淋」每隔几秒极轻飘出一缕冷白像素冷气
+        const dietIcecreamWord = document.getElementById('dietIcecreamWord');
+        if (dietIcecreamWord) {
+          const emitChillMist = () => {
+            if (!document.hidden && !isDossierOpen()) {
+              const r = dietIcecreamWord.getBoundingClientRect();
+              if (r.width > 0 && r.bottom > 70 && r.top < window.innerHeight) {
+                const mist = document.createElement('span');
+                mist.className = 'icecream-chill-mist';
+                mist.style.left = `${(18 + Math.random() * 64).toFixed(0)}%`;
+                mist.style.top = '-2px';
+                mist.style.setProperty('--ic-dx', `${((Math.random() - 0.5) * 10).toFixed(1)}px`);
+                dietIcecreamWord.appendChild(mist);
+                setTimeout(() => mist.remove(), 1700);
+              }
+            }
+            setTimeout(emitChillMist, 3400 + Math.random() * 2200);
+          };
+          setTimeout(emitChillMist, 2200);
         }
 
         resetFrostIdleTimer();
