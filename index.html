@@ -4395,8 +4395,10 @@
       if (isAudioMuted) return;
       const ctx = getSharedAudioCtx();
       if (!ctx) return;
-      const fire = () => {
+      const queuedAt = performance.now();
+      const fire = (fromResume = false) => {
         if (isAudioMuted) return;
+        if (fromResume && performance.now() - queuedAt > 220) return;
         const src = ctx.createBufferSource();
         const gain = ctx.createGain();
         const clamped = Math.max(0.45, Math.min(1.15, intensity));
@@ -4409,9 +4411,9 @@
         src.start(0);
       };
       if (ctx.state === 'suspended') {
-        ctx.resume().then(fire).catch(() => {});
+        ctx.resume().then(() => fire(true)).catch(() => {});
       } else {
-        fire();
+        fire(false);
       }
     };
 
