@@ -3225,7 +3225,7 @@
       ['birthday_melody', '幻末快乐!!!', '用键盘数字键依次弹奏 5 5 6 5 1 7，听八音盒自动续奏《生日快乐歌》'],
       ['portrait_edge', '试图拽出网页', '按住幻末立绘一直往浏览器窗口边缘外面拽'],
       ['portrait_backflip', '笨末倒置', '鼠标按住拖动首页幻末立绘时按下 Shift 键，把 Tealido 倒过来拎着'],
-      ['cat_badge', '小猫拍歪编号牌', '拖着左上角小猫去撞紫色编号牌 T-01-03'],
+      ['portrait_fast_spin', '一只转得很快又能很笨的幻末', '鼠标按住拖动首页幻末立绘时快速连续按 Shift 键，在 5 秒内转满 12 次'],
       ['cat_cuddle', '幻末和小猫贴贴', '把幻末拖到左上角小猫那里，或者把小猫拖到幻末身上'],
       ['cat_lamp', '小猫拍亮小灯泡', '滑到灯泡处，把顶栏小猫拖下来拍一下像素灯泡'],
       ['cat_corner', '小猫闯进没人的角落', '滑到生活习性处，把顶栏小猫拖进“没人的角落”卡片'],
@@ -3255,7 +3255,7 @@
       ['multiverse_icecream', '跨窗空投冰淇淋', '双开两个本网站标签页，把划选弹出的「冰淇淋」拖甩或让小猫拍过左右窗口边缘空投给隔壁宇宙'],
       ['corner_eyes', '没人的角落里的视线', '把鼠标停在“常出没于没人的角落”卡片上静静等 2 秒'],
       ['hero_face', '副标题颜文字变脸', '点一下副标题末尾那个 O.o'],
-      ['top_bump', '顶部撞天花板', '已经在页面最顶部时，试着继续往上猛滚轮 3 下'],
+      ['cat_badge', '小猫拍歪编号牌', '拖着左上角小猫去撞紫色编号牌 T-01-03'],
       ['tab_peek', '切走标签页偷窥', '切去别的标签页再切回来，或者静止发呆 30 秒'],
       ['dossier_open', '翻开异常收集档案', '连续点左下角版权信息 5 下、把小猫拖到版权处，或在控制台输入 archive()'],
       ['shooting_star', '捕捉暗夜流星许愿', '盯紧暗紫星空，偶有紫白像素流星划过，眼疾手快点中它'],
@@ -3933,22 +3933,91 @@
       });
     };
 
-    const playBadgeBumpSound = () => {
-      withAudio((ctx, out) => {
-        const now = ctx.currentTime + 0.004;
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(340, now);
-        osc.frequency.exponentialRampToValueAtTime(155, now + 0.095);
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.036, now + 0.002);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
-        osc.connect(g);
-        g.connect(out);
-        osc.start(now);
-        osc.stop(now + 0.12);
-      });
+    let cachedWallThudBuf = null;
+    const getWallThudBuffer = (ctx) => {
+      if (cachedWallThudBuf && cachedWallThudBuf.sampleRate === ctx.sampleRate) return cachedWallThudBuf;
+      const sr = ctx.sampleRate;
+      const dur = 0.068;
+      const len = Math.floor(sr * dur);
+      const raw = new Float64Array(len);
+      let phase = 0;
+      let seed = 1030917 >>> 0;
+      const hpA = Math.exp((-2 * Math.PI * 320) / sr);
+      const lpA = 1 - Math.exp((-2 * Math.PI * 2400) / sr);
+      let prevIn = 0;
+      let hpOut = 0;
+      let lpOut = 0;
+      for (let i = 0; i < len; i++) {
+        const dt = i / sr;
+        // 紧致零前导延迟的物理轻撞声：第 0ms 立马起音的短促轻触 + 圆润弹性低频下落
+        const freq = 78 + 122 * Math.exp(-dt / 0.013);
+        phase += (2 * Math.PI * freq) / sr;
+        const bodyEnv = (1 - Math.exp(-dt / 0.0008)) * Math.exp(-dt / 0.021);
+        const body = Math.sin(phase) * bodyEnv * 0.88 + Math.sin(phase * 2) * Math.exp(-dt / 0.009) * bodyEnv * 0.22;
+
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const white = (seed / 4294967296) * 2 - 1;
+        hpOut = hpA * (hpOut + white - prevIn);
+        prevIn = white;
+        lpOut += lpA * (hpOut - lpOut);
+        const knockEnv = (1 - Math.exp(-dt / 0.00035)) * Math.exp(-dt / 0.0058);
+        raw[i] = body + lpOut * knockEnv * 0.56;
+      }
+      // 手动做极短淡入（0.2ms）和干净淡出，避免默认淡入削弱撞击瞬态
+      let sum = 0;
+      for (let i = 0; i < len; i++) sum += raw[i];
+      const mean = sum / len;
+      for (let i = 0; i < len; i++) raw[i] -= mean;
+      const fadeInN = Math.max(2, Math.floor(sr * 0.0002));
+      const fadeOutN = Math.max(8, Math.floor(sr * 0.008));
+      for (let i = 0; i < fadeInN; i++) raw[i] *= i / fadeInN;
+      for (let i = 0; i < fadeOutN; i++) {
+        const idx = len - 1 - i;
+        raw[idx] *= 0.5 - 0.5 * Math.cos((Math.PI * i) / fadeOutN);
+      }
+      let maxAbs = 0;
+      for (let i = 0; i < len; i++) {
+        const a = Math.abs(raw[i]);
+        if (a > maxAbs) maxAbs = a;
+      }
+      const scale = maxAbs > 1e-6 ? 0.30 / maxAbs : 0;
+      const buf = ctx.createBuffer(1, len, sr);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = Math.max(-0.9, Math.min(0.9, raw[i] * scale));
+      cachedWallThudBuf = buf;
+      return cachedWallThudBuf;
+    };
+
+    const preloadWallThudSound = () => {
+      if (isAudioMuted) return;
+      const ctx = getSharedAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      getWallThudBuffer(ctx);
+    };
+
+    const playWallThudSound = (intensity = 1) => {
+      if (isAudioMuted) return;
+      const ctx = getSharedAudioCtx();
+      if (!ctx) return;
+      const fire = () => {
+        if (isAudioMuted) return;
+        const src = ctx.createBufferSource();
+        const gain = ctx.createGain();
+        const clamped = Math.max(0.45, Math.min(1.15, intensity));
+        src.buffer = getWallThudBuffer(ctx);
+        src.playbackRate.value = 0.94 + (clamped - 0.45) * 0.14 + (Math.random() - 0.5) * 0.05;
+        gain.gain.value = 0.62 + (clamped - 0.45) * 0.55;
+        // 直连 destination 绕过 DynamicsCompressorNode 的 lookahead 延迟，撞墙瞬间零滞后出声
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(0);
+      };
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(fire).catch(() => {});
+      } else {
+        fire();
+      }
     };
 
     let ambientReverbCtx = null;
@@ -4122,7 +4191,6 @@
     const bumpEyebrowBadge = (text, duration = 1400) => {
       if (!eyebrowBadge) return;
       clearBadgeGlitch();
-      playBadgeBumpSound();
       eyebrowBadge.classList.remove('is-bumped');
       void eyebrowBadge.offsetWidth;
       eyebrowBadge.textContent = text;
@@ -4160,7 +4228,6 @@
           ];
           steps.forEach(([delay, label], idx) => {
             badgeGlitchTimers.push(setTimeout(() => {
-              playBadgeBumpSound();
               eyebrowBadge.classList.remove('is-bumped');
               void eyebrowBadge.offsetWidth;
               eyebrowBadge.textContent = label;
@@ -4862,6 +4929,7 @@
           }
         }
         isCatThrowing = true;
+        preloadWallThudSound();
         undockCat(startX, startY);
         let x = startX;
         let y = startY;
@@ -4904,14 +4972,13 @@
           if (y <= 8) { y = 8; cvy = Math.abs(cvy) * bounceRest; hitWall = true; }
           else if (y >= maxY) { y = maxY; cvy = -Math.abs(cvy) * bounceRest; hitWall = true; }
 
+          catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
           if (hitWall && !bounced) {
             bounced = true;
-            playBadgeBumpSound();
+            playWallThudSound(Math.hypot(cvx, cvy) / 1.4);
             if (!spaceLineShown) showCatMeow('猫被甩飞了喵！！');
             unlockSecret('throw_bounce');
           }
-
-          catButton.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
           if (tryBatIcecreamAtRect(catButton.getBoundingClientRect(), Date.now())) {
             showCatMeow('猫不能吃，但可以拍着玩喵！');
             unlockSecret('cat_bat_icecream');
@@ -6513,6 +6580,7 @@
           }
         }
         isPortraitThrowing = true;
+        preloadWallThudSound();
         portraitStage.classList.add('is-dragging');
         let x = initX;
         let y = initY;
@@ -6551,14 +6619,13 @@
           if (y <= throwWallBounds.minDy) { y = throwWallBounds.minDy; pvy = Math.abs(pvy) * bounceRest; hitWall = true; }
           else if (y >= throwWallBounds.maxDy) { y = throwWallBounds.maxDy; pvy = -Math.abs(pvy) * bounceRest; hitWall = true; }
 
+          portraitStage.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
           if (hitWall && !bounced) {
             bounced = true;
-            playBadgeBumpSound();
+            playWallThudSound(Math.hypot(pvx, pvy) / 1.3);
             if (!spaceLineShown) showPortraitBubble('哇啊啊啊撞墙了TwT');
             unlockSecret('throw_bounce');
           }
-
-          portraitStage.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
           const elapsed = now - t0;
           const speed = Math.hypot(pvx, pvy);
           const maxDur = inZeroG ? 2250 : 860;
@@ -6646,28 +6713,104 @@
           maxDy: Math.max(40, window.innerHeight - pInitRect.bottom - 8)
         };
         try { heroPortrait.setPointerCapture(pointerId); } catch (_) {}
+        clearTimeout(portraitShiftSettleTimer);
+        clearTimeout(portraitShiftResetTimer);
+        portraitShiftSettleTimer = null;
+        portraitShiftResetTimer = null;
+        portraitSpinAngle = 0;
+        portraitShiftPressTimes = [];
+        portraitFastSpinUnlockedThisDrag = false;
+        heroPortrait.style.transition = 'none';
+        heroPortrait.style.rotate = '';
+        void heroPortrait.offsetWidth;
+        heroPortrait.style.transition = '';
         isPortraitShiftHeld = Boolean(e.shiftKey);
         wasPortraitInvertedThisDrag = false;
       });
 
       let isPortraitShiftHeld = false;
       let wasPortraitInvertedThisDrag = false;
+      let portraitSpinAngle = 0;
+      let portraitShiftPressTimes = [];
+      let portraitFastSpinUnlockedThisDrag = false;
+      let portraitShiftSettleTimer = null;
+      let portraitShiftResetTimer = null;
 
-      const syncPortraitInvert = () => {
-        const shouldInvert = Boolean(isDragging && isPortraitShiftHeld);
-        portraitStage.classList.toggle('is-inverted', shouldInvert);
-        if (shouldInvert && !wasPortraitInvertedThisDrag) {
+      const resetPortraitSpinImmediate = () => {
+        clearTimeout(portraitShiftSettleTimer);
+        clearTimeout(portraitShiftResetTimer);
+        portraitShiftSettleTimer = null;
+        portraitShiftResetTimer = null;
+        portraitSpinAngle = 0;
+        portraitStage.classList.remove('is-inverted');
+        heroPortrait.style.transition = 'none';
+        heroPortrait.style.rotate = '';
+        void heroPortrait.offsetWidth;
+        heroPortrait.style.transition = '';
+      };
+
+      const settlePortraitSpinUpright = () => {
+        clearTimeout(portraitShiftSettleTimer);
+        portraitShiftSettleTimer = null;
+        if (portraitSpinAngle === 0) {
+          portraitStage.classList.remove('is-inverted');
+          heroPortrait.style.transition = '';
+          heroPortrait.style.rotate = '';
+          return;
+        }
+        const uprightAngle = Math.ceil(portraitSpinAngle / 360) * 360;
+        portraitSpinAngle = uprightAngle;
+        portraitStage.classList.remove('is-inverted');
+        heroPortrait.style.transition = 'rotate .3s cubic-bezier(.22, 1.32, .36, 1)';
+        heroPortrait.style.rotate = `${uprightAngle}deg`;
+        clearTimeout(portraitShiftResetTimer);
+        portraitShiftResetTimer = setTimeout(() => {
+          if (pointerId !== null && portraitShiftPressTimes.length > 0) return;
+          resetPortraitSpinImmediate();
+        }, 320);
+      };
+
+      const triggerPortraitShiftFlip = (countPress = true) => {
+        clearTimeout(portraitShiftSettleTimer);
+        clearTimeout(portraitShiftResetTimer);
+        portraitShiftSettleTimer = null;
+        portraitShiftResetTimer = null;
+        const nowSpin = performance.now();
+        if (countPress) {
+          portraitShiftPressTimes = portraitShiftPressTimes.filter((t) => nowSpin - t <= 5000);
+          portraitShiftPressTimes.push(nowSpin);
+        }
+        if (portraitSpinAngle === 0) {
+          portraitSpinAngle = 180;
+          heroPortrait.style.transition = 'rotate .26s cubic-bezier(.22, 1.32, .36, 1)';
+        } else {
+          portraitSpinAngle += 360;
+          heroPortrait.style.transition = 'rotate .2s linear';
+        }
+        heroPortrait.style.rotate = `${portraitSpinAngle}deg`;
+        if (!wasPortraitInvertedThisDrag) {
           wasPortraitInvertedThisDrag = true;
-          playBadgeBumpSound();
           showPortraitBubble('救命！！别把我倒过来拎着，脑子里的冰淇淋要洒出来了TwT');
           unlockSecret('portrait_backflip');
+        }
+        if (portraitShiftPressTimes.length >= 12 && !portraitFastSpinUnlockedThisDrag) {
+          portraitFastSpinUnlockedThisDrag = true;
+          showPortraitBubble('呜哇啊啊转晕了！！幻末要变成陀螺了@w@');
+          unlockSecret('portrait_fast_spin');
+        }
+      };
+
+      const syncPortraitInvert = () => {
+        if (isDragging && isPortraitShiftHeld && portraitSpinAngle === 0) {
+          triggerPortraitShiftFlip(true);
         }
       };
 
       window.addEventListener('keydown', (e) => {
-        if (e.key !== 'Shift') return;
+        if (e.key !== 'Shift' || e.repeat) return;
         isPortraitShiftHeld = true;
-        if (pointerId !== null && !isDragging) {
+        if (pointerId === null) return;
+        if (!isDragging) {
           isDragging = true;
           suppressClick = true;
           portraitBox.style.setProperty('--px', '0');
@@ -6675,13 +6818,17 @@
           portraitStage.classList.remove('is-poked', 'is-dizzy');
           portraitStage.classList.add('is-dragging');
         }
-        syncPortraitInvert();
+        triggerPortraitShiftFlip(true);
       });
 
       window.addEventListener('keyup', (e) => {
         if (e.key !== 'Shift') return;
         isPortraitShiftHeld = false;
-        syncPortraitInvert();
+        if (portraitSpinAngle === 0) return;
+        clearTimeout(portraitShiftSettleTimer);
+        portraitShiftSettleTimer = setTimeout(() => {
+          settlePortraitSpinUpright();
+        }, 380);
       });
 
       heroPortrait.addEventListener('pointermove', (e) => {
@@ -6778,7 +6925,6 @@
           if (hitTitle && !hitTitleActive && nowMove > titleHitCooldownUntil && nowMove > badgeHitCooldownUntil - 600 && nowMove > catHitCooldownUntil - 600) {
             hitTitleActive = true;
             titleHitCooldownUntil = nowMove + 1800;
-            playBadgeBumpSound();
             heroTitle.classList.remove('is-bumped');
             void heroTitle.offsetWidth;
             heroTitle.classList.add('is-bumped');
@@ -6835,9 +6981,12 @@
         pointerId = null;
         clearTimeout(holdTimer1);
         clearTimeout(holdTimer2);
+        const didFastSpin = portraitFastSpinUnlockedThisDrag;
         isPortraitShiftHeld = false;
         wasPortraitInvertedThisDrag = false;
-        portraitStage.classList.remove('is-inverted');
+        portraitShiftPressTimes = [];
+        portraitFastSpinUnlockedThisDrag = false;
+        settlePortraitSpinUpright();
         heroButtons.forEach((btn) => btn.classList.remove('is-squished'));
         if (isDragging) {
           isDragging = false;
@@ -6857,6 +7006,9 @@
                 launchPortraitThrow(lastPortraitClampedX, lastPortraitClampedY, vx, vy);
               }
             }
+          }
+          if (didFastSpin && !launchedThrow) {
+            setTimeout(() => playPortraitAnim('is-dizzy', 540), 180);
           }
           portraitVelSamples = [];
           if (!launchedThrow) {
@@ -7081,7 +7233,6 @@
         const nowFlip = Date.now();
         backflipStreak = (nowFlip - lastBackflipAt <= 2600) ? backflipStreak + 1 : 1;
         lastBackflipAt = nowFlip;
-        playBadgeBumpSound();
         playPortraitAnim('is-backflip', 600);
         if (backflipStreak >= 3) {
           backflipStreak = 0;
@@ -7277,7 +7428,6 @@
         const sr = smEl.getBoundingClientRect();
         const sx = sr.left + sr.width * 0.5;
         const sy = sr.top + sr.height * 0.45;
-        playBadgeBumpSound();
         burstIcecreamSparks(sx, sy, 8);
         smEl.classList.add('is-sweating');
         setTimeout(() => smEl.classList.remove('is-sweating'), 560);
@@ -7467,7 +7617,6 @@
             || catRect.bottom < r.top - 14 || catRect.top > r.bottom + 14);
           if (hit) {
             ctrl.batOutFromCat(catCx, catCy);
-            playBadgeBumpSound();
             unlockSecret('scallion_panic');
             unlockSecret('cat_bat_scallion');
             return true;
@@ -7596,7 +7745,6 @@
           clearMeltTimers();
           stopFlight();
           isFlying = true;
-          playBadgeBumpSound();
           burstIcecreamSparks(cx, cy, 4);
 
           // 严格按「小猫起跳/中心 → 冰淇淋中心」两点一线方向发射
@@ -8162,7 +8310,6 @@
             }
             setTimeout(() => {
               if (removed) return;
-              playBadgeBumpSound();
               burstIcecreamSparks(cr.right - 28, cr.bottom - 20, 7);
               document.querySelectorAll('.drop-bubble').forEach((el) => el.remove());
               const tip = document.createElement('span');
@@ -8574,7 +8721,6 @@
           topBumpCount = 0;
           playPortraitAnim('is-poked', 380);
           showPortraitBubble('上面是天花板，撞头了TwT');
-          unlockSecret('top_bump');
         }
       }, { passive: true });
     }
@@ -9833,7 +9979,6 @@
         else if (y >= maxY) { y = maxY; vy = -Math.abs(vy) * 0.92; hitCushion = true; }
         if (isBilliard && hitCushion && !wallHitSoundPlayed) {
           wallHitSoundPlayed = true;
-          playBadgeBumpSound();
         }
 
         // 太空台球与微弱阻尼，高速击球先顺滑减速，最后保持太空微漂速度
@@ -9883,7 +10028,6 @@
         dx /= mag;
         dy /= mag;
       }
-      playBadgeBumpSound();
       startLampSpaceDrift(lampCurrX, lampCurrY, dx * 2.4, dy * 2.4, 1.05, true);
       unlockSecret('space_lamp_billiard');
       return true;
@@ -12880,7 +13024,6 @@
               smVisible.classList.remove('is-reassembling');
               void smVisible.offsetWidth;
               smVisible.classList.add('is-reassembling');
-              playBadgeBumpSound();
               showSnowmanZeroGBubble(smVisible, '咔哒，拼回来了呼——', 1700);
               setTimeout(() => smVisible.classList.remove('is-reassembling'), 520);
             }, 460);
@@ -12953,7 +13096,6 @@
           curChars.pop();
           deleteCountThisRun += 1;
           titleEl.textContent = curChars.length ? curChars.join('') : '\u200B';
-          playBadgeBumpSound();
           titleEl.classList.remove('is-bumped');
           void titleEl.offsetWidth;
           titleEl.classList.add('is-bumped');
