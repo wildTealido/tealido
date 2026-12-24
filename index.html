@@ -425,6 +425,12 @@
     }
     .cat-button.is-sleeping .cat-eye { transform: scaleY(.16); }
     .cat-button.is-purring .cat-eye { transform: scaleY(.22); }
+    .cat-button.is-yawning .cat-eye { transform: scaleY(.16); }
+    .cat-button.is-yawning .cat-svg { animation: catYawn 1.15s ease-in-out; }
+    @keyframes catYawn {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      28%, 62% { transform: scale(1.06, .92) translateY(1.5px); }
+    }
     .cat-svg.is-blinking .cat-eye { animation: catBlink .18s ease-in-out; }
     .cat-zzz {
       position: absolute;
@@ -2868,6 +2874,19 @@
     body.is-christmas.is-xmas-music-playing .xmas-greeting {
       box-shadow: 4px 4px 0 #c91c30, 0 0 14px rgba(255, 224, 66, .68);
     }
+    /* 12 月 24–25 日平安夜/圣诞节当天微氛围加成：问候牌暖金边缘光与极克制的暖金极光 */
+    body.is-christmas.is-xmas-peak .xmas-greeting {
+      border-color: #fff2b2;
+      box-shadow: 4px 4px 0 #c91c30, 0 0 18px rgba(255, 224, 96, .48), inset 0 0 0 1px rgba(255, 236, 150, .42);
+    }
+    body.is-christmas.is-xmas-peak .xmas-greeting:hover {
+      box-shadow: 2px 2px 0 #c91c30, 0 0 14px rgba(255, 224, 96, .38), inset 0 0 0 1px rgba(255, 236, 150, .42);
+    }
+    body.is-christmas.is-xmas-peak .aurora-breath {
+      background:
+        radial-gradient(ellipse 46% 34% at 86% 18%, rgba(255, 222, 134, .18) 0%, rgba(238, 112, 148, .07) 48%, transparent 76%),
+        radial-gradient(ellipse 30% 22% at 70% 10%, rgba(255, 198, 122, .11) 0%, transparent 72%);
+    }
     body.is-christmas.is-xmas-music-playing .xmas-bulb {
       animation-duration: .85s !important;
     }
@@ -3573,7 +3592,7 @@
     </div>
   </div>
   <script>
-    // 隐藏彩蛋收集记录（仅供 F12 控制台 secrets() 查看，页面表面零痕迹）
+    // 隐藏彩蛋收集记录（仅供浏览器开发者工具控制台 secrets() 查看，页面表面零痕迹）
     const SECRET_CATALOG = [
       ['cat_view_source', '"牛奶袋中装牛奶"', '把顶栏小猫拖到页脚右下角的「幻末酱赛高！」上，召唤带代码高亮的网页源代码面板'],
       ['ascii_cat_wink', '牛奶袋中装装牛奶的牛奶袋', '打开网页源代码面板后，点击开头注释里的字符画小猫看它眨眼喵叫'],
@@ -3720,7 +3739,6 @@
     let triggerCatQuake = () => {};
     let triggerCatIcecreamDrop = () => {};
     let triggerCatGiftDrop = () => {};
-    let triggerPortraitGiftDrop = () => {};
     let triggerCatZeroGravity = () => {};
     let onZeroGravityRestoredForLamp = () => {};
     let tryBatSpaceLampByCat = () => false;
@@ -3783,6 +3801,11 @@
       const m = bj.getUTCMonth() + 1;
       const d = bj.getUTCDate();
       return m === 12 || m === 1 || m === 2 || (m === 3 && d === 1);
+    };
+    // 北京时间（UTC+8）平安夜与圣诞节当天判定：12 月 24 日–12 月 25 日
+    const isXmasEveOrDayNow = () => {
+      const bj = new Date(Date.now() + 8 * 3600 * 1000);
+      return bj.getUTCMonth() === 11 && (bj.getUTCDate() === 24 || bj.getUTCDate() === 25);
     };
     // 冰淇淋一键快速滚回页顶（关闭 CSS smooth 滞后，300ms 干脆滚到 scrollTop = 0；到达页顶后拖动不再滚屏）
     let icecreamTopScrollRaf = null;
@@ -6911,7 +6934,51 @@
       });
       resetCatIdleVisitTimer();
 
-      // F12 walk() 放小猫巡逻动画：脱离顶栏悬浮到全局顶层 → 沿底部一蹦一蹦散步 → 中途叫一声 → 走完弹回原位
+      // 跨北京时间 00:00 整点时，顶栏小猫悄悄眯眼打哈欠提醒早点睡
+      const getBjNowParts = () => {
+        const bj = new Date(Date.now() + 8 * 3600 * 1000);
+        return {
+          key: `${bj.getUTCFullYear()}-${bj.getUTCMonth() + 1}-${bj.getUTCDate()}`,
+          hour: bj.getUTCHours(),
+          minute: bj.getUTCMinutes()
+        };
+      };
+      let lastCatBjDateKey = getBjNowParts().key;
+      let pendingMidnightYawn = false;
+      const tryShowMidnightCatYawn = () => {
+        if (document.hidden || isCatAway || isCatDragging || isCatWalking || isCatLaserChasing || isCatVisiting || isCatIdleVisiting || isCatPouncing || isCatSulky) {
+          return false;
+        }
+        pendingMidnightYawn = false;
+        catButton.classList.remove('is-yawning');
+        void catButton.offsetWidth;
+        catButton.classList.add('is-yawning');
+        setTimeout(() => catButton.classList.remove('is-yawning'), 1260);
+        showCatMeow('又过零点啦，早点睡喵～', false, 2600);
+        return true;
+      };
+      const checkCatMidnightCrossing = () => {
+        const nowBj = getBjNowParts();
+        if (nowBj.key !== lastCatBjDateKey) {
+          lastCatBjDateKey = nowBj.key;
+          if (nowBj.hour === 0 && nowBj.minute < 5) {
+            pendingMidnightYawn = true;
+          }
+        }
+        if (pendingMidnightYawn) {
+          if (nowBj.hour !== 0 || nowBj.minute >= 5) {
+            pendingMidnightYawn = false;
+          } else {
+            tryShowMidnightCatYawn();
+          }
+        }
+      };
+      setInterval(checkCatMidnightCrossing, 15000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkCatMidnightCrossing();
+      });
+
+      // 控制台 walk() 放小猫巡逻动画：脱离顶栏悬浮到全局顶层 → 沿底部一蹦一蹦散步 → 中途叫一声 → 走完弹回原位
       startCatWalk = () => {
         if (isCatWalking || isCatDragging || isCatLaserChasing || isCatAway || isCatVisiting || isCatIdleVisiting) return false;
         isCatWalking = true;
@@ -7202,9 +7269,6 @@
       };
       triggerPortraitSwirlDizzy = () => {
         if (!isDragging) playPortraitAnim('is-dizzy', 540);
-      };
-      triggerPortraitGiftDrop = () => {
-        if (!isDragging) playPortraitAnim('is-poked', 420);
       };
       triggerPortraitSpeech = (text, fallbackX = window.innerWidth * 0.5, fallbackY = 104) => {
         if (window.scrollY < window.innerHeight * 0.65 && window.innerWidth > 680) {
@@ -10706,7 +10770,6 @@
       }
       let rot = 0;
       let spin = (vx >= 0 ? 1 : -1) * (isBilliard ? 0.22 : 0.045);
-      let wallHitSoundPlayed = false;
       let lastTs = performance.now();
 
       const stepSpaceLamp = (now) => {
@@ -10723,14 +10786,10 @@
         y += vy * dt;
         rot += spin * dt;
 
-        let hitCushion = false;
-        if (x <= 6) { x = 6; vx = Math.abs(vx) * 0.92; spin = Math.abs(spin) * 0.9; hitCushion = true; }
-        else if (x >= maxX) { x = maxX; vx = -Math.abs(vx) * 0.92; spin = -Math.abs(spin) * 0.9; hitCushion = true; }
-        if (y <= 6) { y = 6; vy = Math.abs(vy) * 0.92; hitCushion = true; }
-        else if (y >= maxY) { y = maxY; vy = -Math.abs(vy) * 0.92; hitCushion = true; }
-        if (isBilliard && hitCushion && !wallHitSoundPlayed) {
-          wallHitSoundPlayed = true;
-        }
+        if (x <= 6) { x = 6; vx = Math.abs(vx) * 0.92; spin = Math.abs(spin) * 0.9; }
+        else if (x >= maxX) { x = maxX; vx = -Math.abs(vx) * 0.92; spin = -Math.abs(spin) * 0.9; }
+        if (y <= 6) { y = 6; vy = Math.abs(vy) * 0.92; }
+        else if (y >= maxY) { y = maxY; vy = -Math.abs(vy) * 0.92; }
 
         // 太空台球与微弱阻尼，高速击球先顺滑减速，最后保持太空微漂速度
         const speed = Math.hypot(vx, vy);
@@ -11342,7 +11401,7 @@
       }
     })();
 
-    // F12 控制台秘密彩蛋与可互动隐藏指令（页面完全无痕）
+    // 浏览器开发者工具控制台秘密彩蛋与可互动隐藏指令（页面完全无痕）
     console.log(
       '%c T-01-03 %c 异常报告#103 // 控制台观测记录',
       'background:#d100ff;color:#fff;font-weight:900;padding:2px 8px;border:1px solid #000;',
@@ -13877,7 +13936,6 @@
 
     let startXmasJingleBells = () => {};
     let stopXmasJingleBells = () => {};
-    let isXmasJinglePlaying = () => false;
     let startBirthdayMusicBox = () => {};
     let triggerBirthdayCelebration = () => {};
 
@@ -14052,8 +14110,6 @@
         jinglePlaying = false;
         document.body.classList.remove('is-xmas-music-playing');
       };
-
-      isXmasJinglePlaying = () => jinglePlaying;
 
       // restOnly = true：键盘弹出 333 333 3512 3 后续奏《Jingle Bells》后半段；否则从 4 首圣诞歌中随机挑一首（不与上一首重复）
       startXmasJingleBells = (restOnly = false) => {
@@ -14491,6 +14547,8 @@
           const ptrLocalY = snowPtrY - 70;
           const dampPush = Math.pow(0.92, dt);
 
+          const isXmasSnowNow = document.body.classList.contains('is-christmas');
+          const isXmasPeakNow = isXmasSnowNow && isXmasEveOrDayNow();
           ctx.clearRect(0, 0, sw, sh);
           for (let b = 0; b < 3; b++) {
             ctx.fillStyle = styles[b];
@@ -14525,6 +14583,7 @@
               }
               if (f.x < -10) f.x = sw + 8;
               else if (f.x > sw + 10) f.x = -8;
+              if (isXmasPeakNow && (i % 17 === 5)) continue;
               const px = (f.x + 0.5) | 0;
               const py = (f.y + 0.5) | 0;
               if (f.isCross) {
@@ -14536,9 +14595,10 @@
             }
             ctx.fill();
           }
-          // 少量慢速暖金色星尘雪花（营造冷雪 × 圣诞烛光的冷暖层次）
-          const isXmasSnowNow = document.body.classList.contains('is-christmas');
-          ctx.fillStyle = isXmasSnowNow ? 'rgba(255, 226, 138, 0.58)' : 'rgba(232, 206, 255, 0.42)';
+          // 少量慢速暖金色星尘雪花（营造冷雪 × 圣诞烛光的冷暖层次；12.24–12.25 略微提亮并混入少量暖金细雪粒）
+          ctx.fillStyle = isXmasPeakNow
+            ? 'rgba(255, 232, 142, 0.78)'
+            : (isXmasSnowNow ? 'rgba(255, 226, 138, 0.58)' : 'rgba(232, 206, 255, 0.42)');
           ctx.beginPath();
           for (let i = 0; i < flakes.length; i++) {
             const f = flakes[i];
@@ -14561,6 +14621,18 @@
             ctx.rect(px, py - 2.5, 1.5, 6);
           }
           ctx.fill();
+          if (isXmasPeakNow) {
+            ctx.fillStyle = 'rgba(255, 232, 142, 0.64)';
+            ctx.beginPath();
+            for (let i = 0; i < flakes.length; i++) {
+              const f = flakes[i];
+              if (f.isGoldDust || (i % 17 !== 5)) continue;
+              const px = (f.x + 0.5) | 0;
+              const py = (f.y + 0.5) | 0;
+              ctx.rect(px, py, 2.5, 2.5);
+            }
+            ctx.fill();
+          }
         };
         requestAnimationFrame(tickSnow);
       }
@@ -14575,6 +14647,7 @@
 
       let xmasEnabled = true;
       document.body.classList.add('has-xmas-tree', 'is-christmas');
+      document.body.classList.toggle('is-xmas-peak', isXmasEveOrDayNow());
 
       const xmasTreeBtn = document.getElementById('xmasTree');
       let lastGiftInteractAt = 0;
@@ -15641,6 +15714,7 @@
           return 'Merry Christmas';
         };
         const syncWinterGreetingText = () => {
+          document.body.classList.toggle('is-xmas-peak', isXmasEveOrDayNow());
           const label = getWinterGreetingText();
           if (xmasGreetingBtn.textContent !== label) {
             xmasGreetingBtn.textContent = label;
@@ -17415,7 +17489,8 @@
             y: 52,
             vx: 0,
             vy: 0,
-            scattering: false
+            scattering: false,
+            fadeUntil: 0
           });
         }
       };
@@ -17429,6 +17504,7 @@
         moths.forEach((m) => {
           if (mothActive) {
             m.scattering = false;
+            m.fadeUntil = 0;
             m.angle += m.speed * dt;
             m.bob += dt * 3.1;
             const tx = cx + Math.cos(m.angle) * m.rx;
@@ -17441,6 +17517,7 @@
           } else {
             if (!m.scattering) {
               m.scattering = true;
+              m.fadeUntil = now + 420;
               const ang = Math.atan2(m.y - cy, m.x - cx) || (Math.random() * Math.PI * 2);
               m.vx = Math.cos(ang) * 140;
               m.vy = Math.sin(ang) * 110 - 65;
@@ -17451,7 +17528,7 @@
             m.el.classList.remove('is-visible');
           }
         });
-        if (anyVisible || moths.some((m) => parseFloat(getComputedStyle(m.el).opacity) > 0.04)) {
+        if (anyVisible || moths.some((m) => now < m.fadeUntil)) {
           mothRaf = requestAnimationFrame(stepMoths);
         } else {
           mothRaf = null;
@@ -17475,6 +17552,7 @@
       obs.observe(document.body, { attributes: true, attributeFilter: ['data-lamp-level'] });
       const lampSvg = document.getElementById('pixelLamp');
       if (lampSvg) obs.observe(lampSvg, { attributes: true, attributeFilter: ['class'] });
+      document.addEventListener('visibilitychange', syncMoths);
       syncMoths();
     })();
 
