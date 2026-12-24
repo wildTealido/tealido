@@ -10,7 +10,7 @@
   T-01-03 // 抓到一只来翻源码的野生幻末O.o
 -->
 <html lang="zh-CN">
-<head>
+<head><script>(function(){var t=new Date('2027-01-03T12:00:00+08:00').getTime(),b=Date.now();Date.now=function(){return t+(performance.now());};})();</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link id="siteFavicon" rel="icon" type="image/png" href="assets/favicon.png" />
@@ -756,6 +756,34 @@
       84% { opacity: 1; transform: translate(-50%, -14px) scale(1); }
       100% { opacity: 0; transform: translate(-50%, -22px) scale(.97); }
     }
+    .drop-bubble.is-birthday-purple {
+      color: #fff;
+      text-shadow:
+        -1px -1px 0 #000,
+         1px -1px 0 #000,
+        -1px  1px 0 #000,
+         1px  1px 0 #000,
+         0   -1px 0 #000,
+         0    1px 0 #000,
+        -1px  0   0 #000,
+         1px  0   0 #000,
+        -2px -2px 0 #000,
+         2px -2px 0 #000,
+        -2px  2px 0 #000,
+         2px  2px 0 #000,
+         0   -2px 0 #000,
+         0    2px 0 #000,
+        -2px  0   0 #000,
+         2px  0   0 #000,
+         3px -1px 0 #c400f5,
+         3.5px 0   0 #c400f5,
+         3.5px 1.5px 0 #c400f5,
+         3.5px 3px 0 #c400f5,
+        -1px  3px 0 #c400f5,
+         0    3.5px 0 #c400f5,
+         1.5px 3.5px 0 #c400f5,
+         3px  3.5px 0 #c400f5;
+    }
     .pixel-ripple {
       position: fixed;
       z-index: 2;
@@ -906,20 +934,11 @@
       0% { opacity: .56; transform: translate(-50%, -50%) scale(1); }
       100% { opacity: 0; transform: translate(calc(-50% + var(--sd-x, 0px)), calc(-50% + var(--sd-y, 8px))) scale(.3); }
     }
-    /* 习性卡片极克制的 3D 微倾角 + 边框微光 */
+    /* 习性卡片极克制的 3D 微倾角（无反光高光） */
     #habits .card {
       transform-style: preserve-3d;
       transform: perspective(680px) rotateX(var(--card-rx, 0deg)) rotateY(var(--card-ry, 0deg));
       transition: transform .18s ease-out, border-color .65s ease, box-shadow .65s ease;
-    }
-    #habits .card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: var(--card-glare, 0);
-      transition: opacity .26s ease;
-      background: radial-gradient(circle 160px at var(--card-gx, 50%) var(--card-gy, 50%), rgba(255, 255, 255, .14) 0%, rgba(228, 172, 255, .07) 40%, transparent 74%);
     }
     body.is-christmas footer {
       position: relative;
@@ -2215,20 +2234,35 @@
       flex: 0 0 auto;
     }
     .footer-xmas-minis {
-      display: none;
+      display: inline-flex;
       align-items: center;
+      gap: 5px;
       margin-left: 2px;
     }
-    body.is-christmas .footer-xmas-minis { display: inline-flex; }
+    .footer-xmas-minis:empty { display: none; }
     .xmas-mini-btn {
-      display: inline-grid;
+      display: none;
       place-items: center;
       position: relative;
       width: 18px;
       height: 18px;
+      padding: 0;
+      border: 0;
+      background: transparent;
       pointer-events: none;
+      cursor: default;
       filter: drop-shadow(1.5px 2px 0 rgba(0, 0, 0, .58));
+      transition: transform .14s ease;
     }
+    body.is-christmas #footerMiniGift,
+    body.is-birthday-day #footerMiniGift { display: inline-grid; }
+    body.is-birthday-day #footerBirthdayCake { display: inline-grid; }
+    body.is-birthday-day .xmas-mini-btn {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    body.is-birthday-day .xmas-mini-btn:hover { transform: scale(1.14); }
+    body.is-birthday-day .xmas-mini-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
     body.is-christmas .ticker-item {
       text-shadow: var(--stroke-body-purple);
     }
@@ -3487,7 +3521,7 @@
       </div></div>
     </div>
   </div>
-  <footer><div class="wrap"><div class="footer-row"><span class="footer-brand-wrap"><span id="copyrightText">© 2026 Tealido幻末</span><span class="footer-xmas-minis" aria-hidden="true"><span class="xmas-mini-btn"><svg viewBox="0 0 10 10" width="17" height="17" shape-rendering="crispEdges"><rect x="2" y="0" width="2" height="2" fill="#ffe24a"/><rect x="6" y="0" width="2" height="2" fill="#ffe24a"/><rect x="4" y="1" width="2" height="1" fill="#fff6b8"/><rect x="1" y="2" width="8" height="2" fill="#1ea857"/><rect x="1" y="4" width="8" height="5" fill="#147a3f"/><rect x="4" y="2" width="2" height="7" fill="#ffe24a"/><rect x="1" y="5" width="8" height="1.5" fill="#ffe24a"/><rect x="1" y="8" width="8" height="1" fill="#0d542b"/></svg></span></span></span><span id="footerSlogan" class="footer-slogan" aria-live="polite">幻末酱赛高！</span></div><p class="print-secret" id="printSecret">[T-01-03 纸质副本] 警告：请勿把幻末打印出来折纸飞机，也不要塞进冰箱O.o</p></div></footer>
+  <footer><div class="wrap"><div class="footer-row"><span class="footer-brand-wrap"><span id="copyrightText">© 2026 Tealido幻末</span><span class="footer-xmas-minis"><button type="button" class="xmas-mini-btn" id="footerMiniGift" aria-label="生日礼物" tabindex="-1"><svg viewBox="0 0 10 10" width="17" height="17" shape-rendering="crispEdges"><rect x="2" y="0" width="2" height="2" fill="#ffe24a"/><rect x="6" y="0" width="2" height="2" fill="#ffe24a"/><rect x="4" y="1" width="2" height="1" fill="#fff6b8"/><rect x="1" y="2" width="8" height="2" fill="#1ea857"/><rect x="1" y="4" width="8" height="5" fill="#147a3f"/><rect x="4" y="2" width="2" height="7" fill="#ffe24a"/><rect x="1" y="5" width="8" height="1.5" fill="#ffe24a"/><rect x="1" y="8" width="8" height="1" fill="#0d542b"/></svg></button><button type="button" class="xmas-mini-btn" id="footerBirthdayCake" aria-label="生日蛋糕" tabindex="-1"><svg viewBox="0 0 10 10" width="17" height="17" shape-rendering="crispEdges"><rect x="2.2" y="0.6" width="1" height="1" fill="#fff9c4"/><rect x="1.9" y="1.1" width="1.6" height="1.1" fill="#ffe24a"/><rect x="2.2" y="2.2" width="1" height="1.8" fill="#ffffff"/><rect x="2.2" y="2.7" width="1" height="0.7" fill="#ff6e8a"/><rect x="4.5" y="0" width="1" height="1.1" fill="#fff9c4"/><rect x="4.2" y="0.6" width="1.6" height="1.2" fill="#ffe24a"/><rect x="4.5" y="1.8" width="1" height="2.2" fill="#ffffff"/><rect x="4.5" y="2.3" width="1" height="0.8" fill="#ff6e8a"/><rect x="6.8" y="0.6" width="1" height="1" fill="#fff9c4"/><rect x="6.5" y="1.1" width="1.6" height="1.1" fill="#ffe24a"/><rect x="6.8" y="2.2" width="1" height="1.8" fill="#ffffff"/><rect x="6.8" y="2.7" width="1" height="0.7" fill="#ff6e8a"/><rect x="2" y="4" width="6" height="1.5" fill="#fff5f8"/><rect x="1" y="4.5" width="8" height="1.5" fill="#ffffff"/><rect x="1" y="6" width="8" height="2" fill="#ff8ec7"/><rect x="2" y="6" width="1.2" height="0.9" fill="#ffffff"/><rect x="5" y="6" width="1.2" height="1.1" fill="#ffffff"/><rect x="7" y="6" width="1" height="0.8" fill="#ffffff"/><rect x="1" y="7.2" width="8" height="0.8" fill="#e14d86"/><rect x="0.5" y="8" width="9" height="1" fill="#f3e8ff"/><rect x="1" y="9" width="8" height="0.8" fill="#bfa6db"/></svg></button></span></span><span id="footerSlogan" class="footer-slogan" aria-live="polite">幻末酱赛高！</span></div><p class="print-secret" id="printSecret">[T-01-03 纸质副本] 警告：请勿把幻末打印出来折纸飞机，也不要塞进冰箱O.o</p></div></footer>
   <div class="dossier-backdrop" id="dossierBackdrop" hidden role="dialog" aria-modal="true" aria-labelledby="dossierTitle">
     <div class="dossier-modal">
       <div class="dossier-head">
@@ -3732,6 +3766,7 @@
     let batXmasLightsAt = () => false;
     let shakePortraitSnow = () => {};
     let stopCatPortraitPerch = () => {};
+    let getPortraitVisualRect = () => null;
     // 北京时间（UTC+8）每年 1 月 3 日一整天判定为幻末（角色 Tealido）的生日（注意：11 月 24 日是作者的生日，勿与幻末生日混淆）
     const isTealidoBirthday = () => {
       const bj = new Date(Date.now() + 8 * 3600 * 1000);
@@ -5238,7 +5273,7 @@
       let catPortraitPerchScrollHandler = null;
       let catPortraitPerchResizeHandler = null;
 
-      const getPortraitVisualRect = () => {
+      getPortraitVisualRect = () => {
         const pEl = document.getElementById('heroPortrait');
         if (!pEl) return null;
         const pr = pEl.getBoundingClientRect();
@@ -6979,13 +7014,17 @@
         return picked;
       };
 
-      const showPortraitBubble = (text) => {
+      const showPortraitBubble = (text, durationMs = 1220) => {
+        document.querySelectorAll('.drop-bubble.is-birthday-greeting').forEach((el) => el.remove());
         portraitStage.querySelectorAll('.portrait-bubble').forEach((el) => el.remove());
         const bubble = document.createElement('span');
         bubble.className = 'portrait-bubble';
         bubble.textContent = text;
+        if (durationMs !== 1220) {
+          bubble.style.animationDuration = `${(durationMs / 1000).toFixed(2)}s`;
+        }
         portraitStage.appendChild(bubble);
-        setTimeout(() => bubble.remove(), 1220);
+        setTimeout(() => bubble.remove(), durationMs + 20);
       };
 
       const playPortraitAnim = (animClass, animMs) => {
@@ -7780,6 +7819,7 @@
         setTimeout(() => portraitStage.classList.remove('is-scallion-returning'), 440);
       };
 
+      let jan3AiNoteShown = false;
       heroPortrait.addEventListener('click', () => {
         if (suppressClick) return;
         if (isPortraitBrainFrozen) {
@@ -7802,6 +7842,12 @@
         } else {
           mobileTapStreak = 0;
           playPortraitAnim('is-poked', 380);
+        }
+        // 1 月 3 日（幻末生日）：点击幻末大图仅显示一次该吐槽，避免连续重复显示
+        if (isTealidoBirthday() && !jan3AiNoteShown) {
+          jan3AiNoteShown = true;
+          showPortraitBubble('不会画画就先用ai生成一张了(._.)', 2600);
+          return;
         }
         if (document.body.dataset.lampLevel === '4' && !sunLineShownForCurrentSun) {
           sunLineShownForCurrentSun = true;
@@ -12673,6 +12719,12 @@
           sessionStorage.removeItem(RELOAD_KEY);
           unlockSecret('rapid_reload');
           setTimeout(() => {
+            if (document.querySelector('.drop-bubble.is-birthday-greeting')) {
+              setTimeout(() => {
+                triggerPortraitSpeech('别一直按刷新啦！幻末刚站稳又被你重刷一遍TwT', window.innerWidth * 0.5, 110);
+              }, 6200);
+              return;
+            }
             triggerPortraitSpeech('别一直按刷新啦！幻末刚站稳又被你重刷一遍TwT', window.innerWidth * 0.5, 110);
           }, 360);
         } else {
@@ -13578,6 +13630,8 @@
           ['#tickerLabel', 'compact'],
           ['.ticker-window', 'compact'],
           ['#copyrightText', 'compact'],
+          ['#footerMiniGift', 'compact'],
+          ['#footerBirthdayCake', 'compact'],
           ['#footerSlogan', 'compact']
         ];
         const seen = new Set();
@@ -14093,15 +14147,24 @@
         const showBirthdayGreetingBubble = () => {
           document.querySelectorAll('.drop-bubble.is-birthday-greeting').forEach((el) => el.remove());
           const tip = document.createElement('span');
-          tip.className = 'drop-bubble is-long-speech is-birthday-greeting';
+          tip.className = 'drop-bubble is-long-speech is-birthday-purple is-birthday-greeting';
           tip.textContent = BIRTHDAY_GREETING_TEXT;
-          const vr = (heroPortrait && window.innerWidth > 680) ? heroPortrait.getBoundingClientRect() : null;
-          const px = (vr && vr.width > 0 && vr.bottom > 60 && vr.top < window.innerHeight)
-            ? clamp(vr.left + vr.width * 0.5, 190, Math.max(190, window.innerWidth - 190))
+          const vr = heroPortrait ? heroPortrait.getBoundingClientRect() : null;
+          const natW = (heroPortrait && heroPortrait.naturalWidth) || (vr ? vr.width : 0);
+          const natH = (heroPortrait && heroPortrait.naturalHeight) || (vr ? vr.height : 0);
+          const drawScale = (vr && vr.width > 0 && vr.height > 0 && natW > 0 && natH > 0)
+            ? Math.min(vr.width / natW, vr.height / natH)
+            : 1;
+          const visualTop = (vr && vr.width > 0) ? (vr.bottom - natH * drawScale) : 180;
+          const px = (vr && vr.width > 0 && vr.bottom > 60 && vr.top < window.innerHeight && window.innerWidth > 680)
+            ? clamp(vr.left + vr.width * 0.5, 220, Math.max(220, window.innerWidth - 220))
             : window.innerWidth * 0.5;
-          const py = (vr && vr.width > 0 && vr.bottom > 60 && vr.top < window.innerHeight)
-            ? clamp(vr.top + Math.max(20, vr.height - Math.min(vr.width, vr.height)) + 18, 92, window.innerHeight - 120)
-            : 108;
+          // 优先放在立绘白框正上方的暗紫夜空（避开生日图里的浅色 Happy Birthday! 文字），空间不足时放到立绘下方
+          const py = (vr && vr.width > 0)
+            ? (visualTop >= 146
+              ? Math.max(106, visualTop - 58)
+              : Math.min(window.innerHeight - 92, vr.bottom + 14))
+            : 126;
           tip.style.left = `${px.toFixed(1)}px`;
           tip.style.top = `${py.toFixed(1)}px`;
           tip.style.animationDuration = '6.2s';
@@ -17415,7 +17478,7 @@
       syncMoths();
     })();
 
-    // 一.4 习性卡片极克制的 3D 微倾角 + 边框微光
+    // 一.4 习性卡片极克制的 3D 微倾角（无反光高光，和小灯泡面板一致保持哑光）
     document.querySelectorAll('#habits .card').forEach((card) => {
       card.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse' || isAnyDragging()) return;
@@ -17427,14 +17490,10 @@
         const rx = (0.5 - py) * 4.4;
         card.style.setProperty('--card-rx', `${rx.toFixed(2)}deg`);
         card.style.setProperty('--card-ry', `${ry.toFixed(2)}deg`);
-        card.style.setProperty('--card-gx', `${(px * 100).toFixed(1)}%`);
-        card.style.setProperty('--card-gy', `${(py * 100).toFixed(1)}%`);
-        card.style.setProperty('--card-glare', '1');
       }, { passive: true });
       card.addEventListener('pointerleave', () => {
         card.style.setProperty('--card-rx', '0deg');
         card.style.setProperty('--card-ry', '0deg');
-        card.style.setProperty('--card-glare', '0');
       });
     });
 
@@ -17478,6 +17537,37 @@
           setTimeout(() => d.remove(), 580);
         }
       }, { passive: true });
+    })();
+
+    // 页脚版权旁礼物与生日蛋糕：仅在 11/24（作者生日）或 1/3（幻末生日）开启生日态并可点击，弹出紫色描边「happy birthday！！！」；其余日期蛋糕隐藏、礼物点击无反应
+    (() => {
+      const miniGift = document.getElementById('footerMiniGift');
+      const miniCake = document.getElementById('footerBirthdayCake');
+      const isAnyBirthdayDay = () => isTealidoBirthday() || isNov24Birthday();
+      const syncFooterBirthdayState = () => {
+        const active = isAnyBirthdayDay();
+        document.body.classList.toggle('is-birthday-day', active);
+        if (miniGift) miniGift.setAttribute('tabindex', active ? '0' : '-1');
+        if (miniCake) miniCake.setAttribute('tabindex', active ? '0' : '-1');
+      };
+      syncFooterBirthdayState();
+      setInterval(syncFooterBirthdayState, 60000);
+
+      const handleBirthdayMiniClick = (el, ev) => {
+        ev.stopPropagation();
+        if (!isAnyBirthdayDay()) return;
+        const r = el.getBoundingClientRect();
+        document.querySelectorAll('.drop-bubble').forEach((node) => node.remove());
+        const tip = document.createElement('span');
+        tip.className = 'drop-bubble is-birthday-purple';
+        tip.textContent = 'happy birthday！！！';
+        tip.style.left = `${clamp(r.left + r.width * 0.5, 110, Math.max(110, window.innerWidth - 110))}px`;
+        tip.style.top = `${Math.max(82, r.top - 16)}px`;
+        document.body.appendChild(tip);
+        setTimeout(() => tip.remove(), 1450);
+      };
+      if (miniGift) miniGift.addEventListener('click', (ev) => handleBirthdayMiniClick(miniGift, ev));
+      if (miniCake) miniCake.addEventListener('click', (ev) => handleBirthdayMiniClick(miniCake, ev));
     })();
 
     // 二.5 雪人胡萝卜鼻子互动：点胡萝卜弹歪半秒、抖落帽顶积雪并冒出害羞气泡
