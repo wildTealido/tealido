@@ -1715,7 +1715,96 @@
       transform: translate(-50%, -6px) scaleY(.18);
       transition: opacity .12s ease, transform .12s ease;
     }
-    .portrait-stage.is-inverted .portrait-snow-cap { opacity: 0 !important; }
+    /* 旋转/倒置/拖动/晕眩期间彻底隐藏立绘顶部积雪，避免违和浮在空中 */
+    .portrait-stage.is-inverted .portrait-snow-cap,
+    .portrait-stage.is-dragging .portrait-snow-cap,
+    .portrait-stage.is-rotating .portrait-snow-cap,
+    .portrait-stage.is-backflip .portrait-snow-cap,
+    .portrait-stage.is-dizzy .portrait-snow-cap {
+      opacity: 0 !important;
+      transition: opacity .08s ease !important;
+    }
+    /* 冬夜圣诞模式：小猫与幻末立绘轻轻呼出的像素白雾 */
+    .portrait-breath-anchor {
+      display: none;
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 3;
+    }
+    body.is-christmas .portrait-breath-anchor { display: block; }
+    .portrait-stage.is-inverted .portrait-breath-anchor,
+    .portrait-stage.is-dragging .portrait-breath-anchor,
+    .portrait-stage.is-rotating .portrait-breath-anchor,
+    .portrait-stage.is-backflip .portrait-breath-anchor,
+    .portrait-stage.is-dizzy .portrait-breath-anchor { display: none; }
+    .portrait-breath {
+      position: absolute;
+      left: 43%;
+      top: 47%;
+      width: 5px;
+      height: 5px;
+      pointer-events: none;
+      background: rgba(235, 248, 255, .64);
+      box-shadow: 5px -2px 0 rgba(235, 248, 255, .36), -2px -4px 0 rgba(255, 255, 255, .28);
+      animation: portraitBreathPuff 1.75s ease-out forwards;
+    }
+    @keyframes portraitBreathPuff {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.65); }
+      20% { opacity: .74; transform: translate3d(-4px, -3px, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(-16px, -16px, 0) scale(1.65); }
+    }
+    .cat-breath {
+      position: absolute;
+      left: 62%;
+      top: 44%;
+      width: 3px;
+      height: 3px;
+      pointer-events: none;
+      z-index: 12;
+      background: rgba(235, 248, 255, .66);
+      box-shadow: 3px -1px 0 rgba(235, 248, 255, .38);
+      animation: catBreathPuff 1.55s ease-out forwards;
+    }
+    @keyframes catBreathPuff {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.7); }
+      22% { opacity: .72; transform: translate3d(4px, -3px, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(12px, -11px, 0) scale(1.55); }
+    }
+    /* 全屏「冰淇淋雨天」像素甜筒雨滴 */
+    .icecream-rain-drop {
+      position: fixed;
+      top: -42px;
+      z-index: 54;
+      width: 22px;
+      height: 30px;
+      pointer-events: none;
+      image-rendering: pixelated;
+      background-repeat: no-repeat;
+      background-size: contain;
+      filter: drop-shadow(1px 2px 0 rgba(0, 0, 0, .42));
+      animation: icecreamRainFall var(--ir-dur, 2.8s) linear forwards;
+    }
+    @keyframes icecreamRainFall {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(var(--ir-r0, -10deg)) scale(var(--ir-scale, 1)); }
+      8% { opacity: .98; }
+      88% { opacity: .95; }
+      100% { opacity: 0; transform: translate3d(var(--ir-dx, 28px), calc(100vh + 64px), 0) rotate(var(--ir-r1, 18deg)) scale(var(--ir-scale, 1)); }
+    }
+    .icecream-rain-drop.ic-strawberry {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16' shape-rendering='crispEdges'%3E%3Crect x='5' y='0' width='2' height='2' fill='%23ff2e4e'/%3E%3Crect x='3' y='2' width='6' height='2' fill='%23ff8ec7'/%3E%3Crect x='2' y='4' width='8' height='3' fill='%23ff72b8'/%3E%3Crect x='3' y='3' width='2' height='1' fill='%23fff0f7'/%3E%3Crect x='2' y='7' width='8' height='1.5' fill='%23ffffff'/%3E%3Crect x='3' y='8.5' width='6' height='2' fill='%23d9934a'/%3E%3Crect x='4' y='10.5' width='4' height='2' fill='%23c47e37'/%3E%3Crect x='5' y='12.5' width='2' height='2.5' fill='%23a66527'/%3E%3C/svg%3E");
+    }
+    .icecream-rain-drop.ic-vanilla {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16' shape-rendering='crispEdges'%3E%3Crect x='4' y='1' width='1' height='1' fill='%23ff69b4'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%2346beff'/%3E%3Crect x='3' y='2' width='6' height='2' fill='%23fffce0'/%3E%3Crect x='2' y='4' width='8' height='3' fill='%23fff2b2'/%3E%3Crect x='3' y='3' width='2' height='1' fill='%23ffffff'/%3E%3Crect x='2' y='7' width='8' height='1.5' fill='%23ffe680'/%3E%3Crect x='3' y='8.5' width='6' height='2' fill='%23d9934a'/%3E%3Crect x='4' y='10.5' width='4' height='2' fill='%23c47e37'/%3E%3Crect x='5' y='12.5' width='2' height='2.5' fill='%23a66527'/%3E%3C/svg%3E");
+    }
+    .icecream-rain-drop.ic-taro {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16' shape-rendering='crispEdges'%3E%3Crect x='5' y='0' width='2' height='2' fill='%23ffe24a'/%3E%3Crect x='3' y='2' width='6' height='2' fill='%23d7a3ff'/%3E%3Crect x='2' y='4' width='8' height='3' fill='%23bc6eff'/%3E%3Crect x='3' y='3' width='2' height='1' fill='%23f7e8ff'/%3E%3Crect x='2' y='7' width='8' height='1.5' fill='%23e8c4ff'/%3E%3Crect x='3' y='8.5' width='6' height='2' fill='%23d9934a'/%3E%3Crect x='4' y='10.5' width='4' height='2' fill='%23c47e37'/%3E%3Crect x='5' y='12.5' width='2' height='2.5' fill='%23a66527'/%3E%3C/svg%3E");
+    }
+    .icecream-rain-drop.ic-mint {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16' shape-rendering='crispEdges'%3E%3Crect x='4' y='3' width='1' height='1' fill='%234a2b17'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%234a2b17'/%3E%3Crect x='3' y='2' width='6' height='2' fill='%23a8ffeb'/%3E%3Crect x='2' y='4' width='8' height='3' fill='%236ef2d6'/%3E%3Crect x='3' y='3' width='2' height='1' fill='%23ebfffb'/%3E%3Crect x='2' y='7' width='8' height='1.5' fill='%234ad1b6'/%3E%3Crect x='3' y='8.5' width='6' height='2' fill='%23d9934a'/%3E%3Crect x='4' y='10.5' width='4' height='2' fill='%23c47e37'/%3E%3Crect x='5' y='12.5' width='2' height='2.5' fill='%23a66527'/%3E%3C/svg%3E");
+    }
     @media (max-width: 900px) {
       .portrait-snow-cap { width: min(340px, 78vw); }
     }
@@ -1723,7 +1812,7 @@
       .portrait-snow-cap { width: 290px; }
     }
     @media print {
-      .lamp-ambient, .midnight-stars, .dark-cursor-glow, .dossier-backdrop, .source-backdrop, .shooting-star, .cat-pawprint, .laser-dot, .sky-charge-ring, .icecream-flake, .dark-firefly, .dropped-icecream, .dropped-scallion, .music-note, .drop-bubble, .portrait-sulk, .cat-away-note, .observation-hud { display: none !important; }
+      .lamp-ambient, .midnight-stars, .dark-cursor-glow, .dossier-backdrop, .source-backdrop, .shooting-star, .cat-pawprint, .laser-dot, .sky-charge-ring, .icecream-flake, .icecream-rain-drop, .portrait-breath-anchor, .cat-breath, .dark-firefly, .dropped-icecream, .dropped-scallion, .music-note, .drop-bubble, .portrait-sulk, .cat-away-note, .observation-hud { display: none !important; }
       .print-secret {
         display: block;
         margin: 18px 0 0;
@@ -3052,7 +3141,7 @@
         </div>
       </div>
      <div class="portrait" id="portraitBox" aria-label="幻末 Tealido 像素立绘">
-       <div class="portrait-stage" id="portraitStage"><div class="portrait-float"><span class="portrait-snow-cap" id="portraitSnowCap" aria-hidden="true"></span><img id="heroPortrait" src="assets/tealido-normal.png" alt="幻末（Tealido）像素立绘" /></div></div>
+       <div class="portrait-stage" id="portraitStage"><div class="portrait-float"><span class="portrait-snow-cap" id="portraitSnowCap" aria-hidden="true"></span><span class="portrait-breath-anchor" id="portraitBreathAnchor" aria-hidden="true"></span><img id="heroPortrait" src="assets/tealido-normal.png" alt="幻末（Tealido）像素立绘" /></div></div>
      </div>
     </div>
 <section id="profile"><div class="wrap profile-layout"><div class="profile-main"><h2 class="headline section-title">幻末图鉴</h2><p class="profile-facts">喜欢的天气：<button type="button" id="secretWeather" class="secret-tag" data-secret="冰淇淋雨天" aria-live="polite">？？？</button><br />尾巴长度：<button type="button" id="secretTail" class="secret-tag" data-secret="似乎会受到外界观测的影响(0_x)" aria-live="polite">数据异常</button><br />喜欢的冰淇淋口味：<button type="button" id="secretFlavor" class="secret-tag" data-secret="反正不是冰箱里的串味冰淇淋" aria-live="polite">机密</button></p><p id="introLine" class="intro-line">由于幻末极为神秘，图鉴暂未更新。</p></div><div class="xmas-tree-stage" id="xmasTreeStage"><button type="button" class="xmas-tree-wrap" id="xmasTree" aria-pressed="true" aria-label="切换圣诞主题">
@@ -3354,7 +3443,7 @@
       ['cat_edge', '小猫扒住网页边框', '按住左上角小猫一直往浏览器窗口边缘外面拽'],
       ['cat_dizzy', '把小猫晃晕', '鼠标左键拎起左上角小猫，快速左右猛甩'],
       ['cat_hotkey', '键盘一键吸猫', '在网页任意处直接按一下键盘字母 M'],
-      ['console_cmd', '控制台隐藏指令', '在 F12 控制台试试输入 walk()、feed() 或 observe()'],
+      ['icecream_rain', '冰淇淋雨天', '在幻末图鉴的「冰淇淋雨天」上停留鼠标满 10 秒，召唤全屏冰淇淋雨'],
       ['portrait_hold', '悬空拎太久抗议', '左键按住幻末立绘拖离原位，悬空拎着 4 秒以上不松手'],
       ['button_squish', '用幻末踩扁按钮', '拖着幻末立绘扫过首屏那两个按钮'],
       ['stay_3min', '陪伴发呆满三分钟', '在页面里陪幻末安静待满 3 分钟'],
@@ -3534,6 +3623,13 @@
     const isTealidoBirthday = () => {
       const bj = new Date(Date.now() + 8 * 3600 * 1000);
       return bj.getUTCMonth() === 0 && bj.getUTCDate() === 3;
+    };
+    // 北京时间（UTC+8）圣诞季判定：12 月 1 日至次年 3 月 1 日
+    const isChristmasPeriodNow = () => {
+      const bj = new Date(Date.now() + 8 * 3600 * 1000);
+      const m = bj.getUTCMonth() + 1;
+      const d = bj.getUTCDate();
+      return m === 12 || m === 1 || m === 2 || (m === 3 && d === 1);
     };
     // 冰淇淋一键快速滚回页顶（关闭 CSS smooth 滞后，300ms 干脆滚到 scrollTop = 0；到达页顶后拖动不再滚屏）
     let icecreamTopScrollRaf = null;
@@ -7031,7 +7127,7 @@
         portraitShiftSettleTimer = null;
         portraitShiftResetTimer = null;
         portraitSpinAngle = 0;
-        portraitStage.classList.remove('is-inverted');
+        portraitStage.classList.remove('is-inverted', 'is-rotating');
         heroPortrait.style.transition = 'none';
         heroPortrait.style.rotate = '';
         void heroPortrait.offsetWidth;
@@ -7050,6 +7146,7 @@
         const uprightAngle = Math.ceil(portraitSpinAngle / 360) * 360;
         portraitSpinAngle = uprightAngle;
         portraitStage.classList.remove('is-inverted');
+        portraitStage.classList.add('is-rotating');
         heroPortrait.style.transition = 'rotate .3s cubic-bezier(.22, 1.32, .36, 1)';
         heroPortrait.style.rotate = `${uprightAngle}deg`;
         clearTimeout(portraitShiftResetTimer);
@@ -7076,6 +7173,8 @@
           portraitSpinAngle += 360;
           heroPortrait.style.transition = 'rotate .2s linear';
         }
+        portraitStage.classList.add('is-rotating');
+        shakePortraitSnow();
         heroPortrait.style.rotate = `${portraitSpinAngle}deg`;
         if (!wasPortraitInvertedThisDrag) {
           wasPortraitInvertedThisDrag = true;
@@ -7529,6 +7628,7 @@
         const nowFlip = Date.now();
         backflipStreak = (nowFlip - lastBackflipAt <= 2600) ? backflipStreak + 1 : 1;
         lastBackflipAt = nowFlip;
+        shakePortraitSnow();
         playPortraitAnim('is-backflip', 600);
         if (backflipStreak >= 3) {
           backflipStreak = 0;
@@ -8560,24 +8660,30 @@
 
           if (canJumpTop && !jumpedTop) {
             const upDist = startDragY - ev.clientY;
-            const cornerCardEl = document.getElementById('cornerCard');
-            const lampPanelEl = document.querySelector('.lamp-panel');
+            const profileEl = document.getElementById('profile');
+            const xmasTreeEl = document.getElementById('xmasTree');
+            const introLineEl = document.getElementById('introLine');
             let shouldJumpTop = false;
-            if (cornerCardEl && lampPanelEl) {
-              const cRect = cornerCardEl.getBoundingClientRect();
-              const lRect = lampPanelEl.getBoundingClientRect();
-              if (lRect.top > cRect.bottom - 24) {
-                const gapMidY = (cRect.bottom + lRect.top) * 0.5;
-                if (startDragY > gapMidY + 24) {
-                  shouldJumpTop = ev.clientY <= gapMidY && upDist >= 80;
+            if (profileEl) {
+              const pRect = profileEl.getBoundingClientRect();
+              const tRect = xmasTreeEl ? xmasTreeEl.getBoundingClientRect() : null;
+              const iRect = introLineEl ? introLineEl.getBoundingClientRect() : null;
+              const contentBottom = (tRect && tRect.height > 0)
+                ? Math.min(tRect.bottom + 36, pRect.bottom)
+                : (iRect && iRect.height > 0 ? Math.min(iRect.bottom + 42, pRect.bottom) : pRect.bottom);
+              if (contentBottom >= 48) {
+                // 圣诞树 / 幻末图鉴下方一小段作为触发线，避免拖到栖息地卡片或小灯泡时误触滚屏
+                if (startDragY > contentBottom + 24) {
+                  shouldJumpTop = ev.clientY <= contentBottom && upDist >= 120;
                 } else {
-                  shouldJumpTop = upDist >= 260;
+                  shouldJumpTop = upDist >= Math.max(360, window.innerHeight * 0.52);
                 }
               } else {
-                shouldJumpTop = upDist >= 260;
+                // 若当前视口滚动得很靠下、图鉴已滚出顶边，需一直上拖到靠近屏幕顶部
+                shouldJumpTop = ev.clientY <= 110 && upDist >= Math.max(280, window.innerHeight * 0.42);
               }
             } else {
-              shouldJumpTop = upDist >= 260;
+              shouldJumpTop = upDist >= Math.max(360, window.innerHeight * 0.52);
             }
             if (shouldJumpTop) {
               jumpedTop = true;
@@ -9601,6 +9707,63 @@
         }
       };
 
+      const triggerMassiveIcecreamRain = (() => {
+        let rainCooldownUntil = 0;
+        const flavors = ['ic-strawberry', 'ic-vanilla', 'ic-taro', 'ic-mint'];
+        const flakeColors = ['#ffffff', '#ffd4ec', '#e8b8ff', '#fff4b8', '#c8f7ff'];
+        return () => {
+          const now = Date.now();
+          if (now < rainCooldownUntil) return;
+          rainCooldownUntil = now + 5200;
+          const waves = 4;
+          for (let w = 0; w < waves; w++) {
+            setTimeout(() => {
+              if (document.hidden) return;
+              // 每一波同时落下大量像素甜筒 + 冰淇淋星屑
+              for (let i = 0; i < 22; i++) {
+                const drop = document.createElement('span');
+                drop.className = `icecream-rain-drop ${flavors[(i + w) % flavors.length]}`;
+                drop.style.left = `${(Math.random() * 98).toFixed(1)}vw`;
+                const dur = (2.1 + Math.random() * 1.4).toFixed(2);
+                drop.style.setProperty('--ir-dur', `${dur}s`);
+                drop.style.setProperty('--ir-dx', `${((Math.random() - 0.5) * 120).toFixed(0)}px`);
+                drop.style.setProperty('--ir-r0', `${(-18 + Math.random() * 36).toFixed(0)}deg`);
+                drop.style.setProperty('--ir-r1', `${(-28 + Math.random() * 56).toFixed(0)}deg`);
+                drop.style.setProperty('--ir-scale', (0.78 + Math.random() * 0.58).toFixed(2));
+                drop.style.animationDelay = `${(Math.random() * 0.55).toFixed(2)}s`;
+                document.body.appendChild(drop);
+                setTimeout(() => drop.remove(), Math.ceil((parseFloat(dur) + 0.7) * 1000));
+              }
+              for (let j = 0; j < 14; j++) {
+                const flake = document.createElement('span');
+                flake.className = 'icecream-flake';
+                flake.style.left = `${(Math.random() * 98).toFixed(1)}vw`;
+                flake.style.background = flakeColors[(j + w) % flakeColors.length];
+                flake.style.setProperty('--flake-dx', `${((Math.random() - 0.5) * 110).toFixed(0)}px`);
+                flake.style.setProperty('--flake-rot', `${(180 + Math.random() * 280).toFixed(0)}deg`);
+                const fDur = (1.6 + Math.random() * 1.1).toFixed(2);
+                flake.style.setProperty('--flake-dur', `${fDur}s`);
+                flake.style.animationDelay = `${(Math.random() * 0.5).toFixed(2)}s`;
+                document.body.appendChild(flake);
+                setTimeout(() => flake.remove(), Math.ceil((parseFloat(fDur) + 0.65) * 1000));
+              }
+            }, w * 820);
+          }
+          unlockSecret('icecream_rain');
+          playStarWishSound(1.18);
+          setTimeout(() => playStarWishSound(1.42), 160);
+          triggerPortraitSpeech('哇啊啊啊！！真的下冰淇淋雨了！！UwU', window.innerWidth * 0.5, 112);
+        };
+      })();
+
+      let weatherRainTimer = null;
+      const clearWeatherRainTimer = () => {
+        if (weatherRainTimer) {
+          clearTimeout(weatherRainTimer);
+          weatherRainTimer = null;
+        }
+      };
+
       tag.addEventListener('pointerenter', (e) => {
         if (e.pointerType !== 'mouse') return;
         isHovering = true;
@@ -9612,11 +9775,20 @@
           spawnTagFrost();
           markTagSecret();
         }
+        if (tag.id === 'secretWeather') {
+          clearWeatherRainTimer();
+          weatherRainTimer = setTimeout(() => {
+            weatherRainTimer = null;
+            if (!isHovering || tag.textContent !== SECRET_TEXT) return;
+            triggerMassiveIcecreamRain();
+          }, 10000);
+        }
       });
 
       tag.addEventListener('pointerleave', (e) => {
         if (e.pointerType !== 'mouse') return;
         isHovering = false;
+        clearWeatherRainTimer();
         clearTimeout(revertTimer);
         const elapsed = Date.now() - enteredAt;
         const delay = elapsed < 650 ? 650 - elapsed : 80;
@@ -10942,7 +11114,6 @@
     ];
     let feedIdx = 0;
     window.feed = (item) => {
-      unlockSecret('console_cmd');
       const text = typeof item === 'string' ? item.trim() : '';
       let msg;
       if (text && /(葱|蒜|串味)/.test(text)) {
@@ -10969,7 +11140,6 @@
     let observeIdx = 0;
     let setObservationPreview = () => {};
     window.observe = (previewLvl) => {
-      unlockSecret('console_cmd');
       if (previewLvl !== undefined) {
         if (previewLvl === 'auto' || previewLvl === null) {
           setObservationPreview(null);
@@ -11057,14 +11227,12 @@
     };
 
     window.party = () => {
-      unlockSecret('console_cmd');
       launchPartyPixels(44);
       logAbnormality('T-01-03 派对', '★ 像素礼花已发射！幻末酱赛高！');
       return '🎉';
     };
 
     window.walk = () => {
-      unlockSecret('console_cmd');
       if (!startCatWalk()) {
         logAbnormality('T-01-03 巡逻', '小猫已经在外面撒欢啦，等它回来再放它出去O.o');
         return '忙着呢喵';
@@ -11074,7 +11242,6 @@
     };
 
     window.mute = () => {
-      unlockSecret('console_cmd');
       const muted = toggleAudioMute();
       logAbnormality('T-01-03 音效', muted ? '已静音（小猫捂住了嘴喵）' : '音效已恢复喵~');
       return muted ? '🔇 已静音' : '🔊 已恢复';
@@ -11084,18 +11251,19 @@
       const total = SECRET_CATALOG.length;
       const found = SECRET_CATALOG.filter(([id]) => unlockedSecrets.has(id)).length;
       logAbnormality('T-01-03 探索图鉴', `已发现隐藏异常：${found} / ${total}`);
-      const rows = SECRET_CATALOG.map(([id, title, hint], i) => {
+      const mainRows = SECRET_CATALOG.map(([id, title, hint], i) => {
         const num = String(i + 1).padStart(2, '0');
         return unlockedSecrets.has(id)
           ? `✓ ${num}. ${title}`
           : `□ ${num}. ???   （线索：${hint}）`;
-      }).concat(
-        BONUS_SECRET_CATALOG.map(([id, num, title, hint]) => (
-          unlockedSecrets.has(id)
-            ? `✓ ${num}. ${title}`
-            : `□ ${num}. ${title}   （线索：${hint}）`
-        ))
-      ).join('\n');
+      });
+      const bonusRows = BONUS_SECRET_CATALOG.map(([id, num, title, hint]) => (
+        unlockedSecrets.has(id)
+          ? `✓ ${num}. ${title}`
+          : `□ ${num}. ${title}   （线索：${hint}）`
+      ));
+      const putBonusFirst = isChristmasPeriodNow() || document.body.classList.contains('is-christmas');
+      const rows = (putBonusFirst ? bonusRows.concat(mainRows) : mainRows.concat(bonusRows)).join('\n');
       console.log(
         `%c${rows}`,
         'color:#d8c4ee;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.75;'
@@ -11134,47 +11302,59 @@
         if (thanksEl) thanksEl.hidden = !isComplete;
         listEl.innerHTML = '';
         const frag = document.createDocumentFragment();
-        SECRET_CATALOG.forEach(([id, title, hint], idx) => {
-          const unlocked = unlockedSecrets.has(id);
-          const num = String(idx + 1).padStart(2, '0');
-          const row = document.createElement('div');
-          row.className = `dossier-item${unlocked ? ' is-unlocked' : ''}`;
-          const mark = document.createElement('span');
-          mark.className = 'dossier-mark';
-          mark.textContent = unlocked ? `✓${num}` : `□${num}`;
-          const body = document.createElement('div');
-          const t = document.createElement('div');
-          t.className = 'dossier-item-title';
-          t.textContent = unlocked ? title : '???';
-          body.appendChild(t);
-          const h = document.createElement('div');
-          h.className = 'dossier-item-hint';
-          h.textContent = unlocked ? `已收录 · ${hint}` : `线索：${hint}`;
-          body.appendChild(h);
-          row.appendChild(mark);
-          row.appendChild(body);
-          frag.appendChild(row);
-        });
-        BONUS_SECRET_CATALOG.forEach(([id, num, title, hint]) => {
-          const unlocked = unlockedSecrets.has(id);
-          const row = document.createElement('div');
-          row.className = `dossier-item is-bonus${unlocked ? ' is-unlocked' : ''}`;
-          const mark = document.createElement('span');
-          mark.className = 'dossier-mark';
-          mark.textContent = unlocked ? `✓${num}` : `□${num}`;
-          const body = document.createElement('div');
-          const t = document.createElement('div');
-          t.className = 'dossier-item-title';
-          t.textContent = title;
-          body.appendChild(t);
-          const h = document.createElement('div');
-          h.className = 'dossier-item-hint';
-          h.textContent = unlocked ? `已收录 · ${hint}` : `线索：${hint}`;
-          body.appendChild(h);
-          row.appendChild(mark);
-          row.appendChild(body);
-          frag.appendChild(row);
-        });
+        const appendBonusItems = () => {
+          BONUS_SECRET_CATALOG.forEach(([id, num, title, hint]) => {
+            const unlocked = unlockedSecrets.has(id);
+            const row = document.createElement('div');
+            row.className = `dossier-item is-bonus${unlocked ? ' is-unlocked' : ''}`;
+            const mark = document.createElement('span');
+            mark.className = 'dossier-mark';
+            mark.textContent = unlocked ? `✓${num}` : `□${num}`;
+            const body = document.createElement('div');
+            const t = document.createElement('div');
+            t.className = 'dossier-item-title';
+            t.textContent = title;
+            body.appendChild(t);
+            const h = document.createElement('div');
+            h.className = 'dossier-item-hint';
+            h.textContent = unlocked ? `已收录 · ${hint}` : `线索：${hint}`;
+            body.appendChild(h);
+            row.appendChild(mark);
+            row.appendChild(body);
+            frag.appendChild(row);
+          });
+        };
+        const appendMainItems = () => {
+          SECRET_CATALOG.forEach(([id, title, hint], idx) => {
+            const unlocked = unlockedSecrets.has(id);
+            const num = String(idx + 1).padStart(2, '0');
+            const row = document.createElement('div');
+            row.className = `dossier-item${unlocked ? ' is-unlocked' : ''}`;
+            const mark = document.createElement('span');
+            mark.className = 'dossier-mark';
+            mark.textContent = unlocked ? `✓${num}` : `□${num}`;
+            const body = document.createElement('div');
+            const t = document.createElement('div');
+            t.className = 'dossier-item-title';
+            t.textContent = unlocked ? title : '???';
+            body.appendChild(t);
+            const h = document.createElement('div');
+            h.className = 'dossier-item-hint';
+            h.textContent = unlocked ? `已收录 · ${hint}` : `线索：${hint}`;
+            body.appendChild(h);
+            row.appendChild(mark);
+            row.appendChild(body);
+            frag.appendChild(row);
+          });
+        };
+        const putBonusFirst = isChristmasPeriodNow() || document.body.classList.contains('is-christmas');
+        if (putBonusFirst) {
+          appendBonusItems();
+          appendMainItems();
+        } else {
+          appendMainItems();
+          appendBonusItems();
+        }
         listEl.appendChild(frag);
       };
 
@@ -11407,7 +11587,6 @@
       }
 
       window.archive = () => {
-        unlockSecret('console_cmd');
         openDossier();
         logAbnormality('T-01-03 档案', '已展开站内异常收集档案面板');
         return '📂';
@@ -11880,7 +12059,6 @@
       scheduleStar(true);
 
       window.meteor = () => {
-        unlockSecret('console_cmd');
         spawnShootingStar();
         logAbnormality('T-01-03 流星', '★ 暗夜深空刚划过一颗像素流星，眼疾手快点中它试试！');
         return '🌠';
@@ -12630,7 +12808,7 @@
       });
     })();
 
-    // 14) PC 端全屏壁纸模式（Windows: Alt+Enter / F11 / F12；Mac: Fn+F11 / Fn+F12 / Command+F / Option+Enter；同步触发全屏抓包彩蛋）
+    // 14) PC 端全屏壁纸模式（Windows: Alt+Enter / F11；Mac: Fn+F11 / Command+F / Option+Enter；F12 交还浏览器用于召唤控制台；同步触发全屏抓包彩蛋）
     (() => {
       const isMacPlatform = /Mac/i.test(navigator.platform || navigator.userAgent || '');
       const isApiFullscreen = () => Boolean(
@@ -12737,9 +12915,8 @@
         const keyLower = (e.key || '').toLowerCase();
         const isAltEnter = e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === 'Enter' || e.code === 'Enter');
         const isF11 = !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.key === 'F11' || e.code === 'F11');
-        const isF12 = !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.key === 'F12' || e.code === 'F12');
         const isMacCmdF = isMacPlatform && e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && keyLower === 'f';
-        if (!isAltEnter && !isF11 && !isF12 && !isMacCmdF) return;
+        if (!isAltEnter && !isF11 && !isMacCmdF) return;
         if (isFsModalBlocked() && isMacCmdF) return;
 
         // 若处于浏览器原生 F11 全屏而非 Fullscreen API，按 F11 时交还浏览器自行退出
@@ -13696,10 +13873,32 @@
       };
 
       if (isTealidoBirthday()) {
-        // 打开或刷新页面立即撒一轮彩色纸屑，并尝试直接播放《生日快乐歌》；若受浏览器自动播放策略限制，则在首次轻点/按键瞬间自动响起
+        // 打开或刷新页面立即撒一轮彩色纸屑、幻末直接说生日台词，并尝试直接播放《生日快乐歌》；若受浏览器自动播放策略限制，则在首次轻点/按键瞬间自动响起
+        const BIRTHDAY_GREETING_TEXT = '原来今天是我的生日吗？我都不记得了……才……才没有期待什么蛋糕……(￣^￣)ゞ';
+        const showBirthdayGreetingBubble = () => {
+          document.querySelectorAll('.drop-bubble.is-birthday-greeting').forEach((el) => el.remove());
+          const tip = document.createElement('span');
+          tip.className = 'drop-bubble is-long-speech is-birthday-greeting';
+          tip.textContent = BIRTHDAY_GREETING_TEXT;
+          const vr = (heroPortrait && window.innerWidth > 680) ? heroPortrait.getBoundingClientRect() : null;
+          const px = (vr && vr.width > 0 && vr.bottom > 60 && vr.top < window.innerHeight)
+            ? clamp(vr.left + vr.width * 0.5, 190, Math.max(190, window.innerWidth - 190))
+            : window.innerWidth * 0.5;
+          const py = (vr && vr.width > 0 && vr.bottom > 60 && vr.top < window.innerHeight)
+            ? clamp(vr.top + Math.max(20, vr.height - Math.min(vr.width, vr.height)) + 18, 92, window.innerHeight - 120)
+            : 108;
+          tip.style.left = `${px.toFixed(1)}px`;
+          tip.style.top = `${py.toFixed(1)}px`;
+          tip.style.animationDuration = '6.2s';
+          document.body.appendChild(tip);
+          setTimeout(() => tip.remove(), 6300);
+        };
         setTimeout(() => {
           if (!document.hidden) launchPartyPixels(56, false, BIRTHDAY_CONFETTI_COLORS);
         }, 120);
+        setTimeout(() => {
+          if (!document.hidden) showBirthdayGreetingBubble();
+        }, 280);
         const ctx = getSharedAudioCtx();
         if (ctx && ctx.state === 'running') {
           startBirthdayMusicBox();
@@ -15880,8 +16079,18 @@
         }
       };
 
-      const makeSnowShakable = (el, getRect, count = 9) => {
+      const makeSnowShakable = (el, getRect, count = 9, canRegrow = null) => {
         if (!el) return () => {};
+        const scheduleRegrow = () => {
+          clearTimeout(el._snowRegrowTimer);
+          el._snowRegrowTimer = setTimeout(() => {
+            if (canRegrow && !canRegrow()) {
+              scheduleRegrow();
+              return;
+            }
+            el.classList.remove('is-snow-shaken');
+          }, 7000);
+        };
         return () => {
           if (!document.body.classList.contains('is-christmas')) return;
           if (el.classList.contains('is-snow-shaken')) return;
@@ -15889,10 +16098,7 @@
           if (!r || r.width <= 0) return;
           el.classList.add('is-snow-shaken');
           spawnSnowCrumbs(r.left, r.top, r.width, count);
-          clearTimeout(el._snowRegrowTimer);
-          el._snowRegrowTimer = setTimeout(() => {
-            el.classList.remove('is-snow-shaken');
-          }, 7000);
+          scheduleRegrow();
         };
       };
 
@@ -15906,9 +16112,11 @@
       });
 
       const portraitSnowCap = document.getElementById('portraitSnowCap');
+      const portraitBreathAnchor = document.getElementById('portraitBreathAnchor');
+      const portraitStageForSnow = document.getElementById('portraitStage');
       const heroPortraitImg = document.getElementById('heroPortrait');
       const syncPortraitSnowCapPos = () => {
-        if (!portraitSnowCap || !heroPortraitImg) return;
+        if (!heroPortraitImg) return;
         const pr = heroPortraitImg.getBoundingClientRect();
         if (pr.width <= 0 || pr.height <= 0) return;
         const natW = heroPortraitImg.naturalWidth || pr.width;
@@ -15916,8 +16124,16 @@
         const scale = Math.min(pr.width / natW, pr.height / natH);
         const drawW = natW * scale;
         const drawH = natH * scale;
-        portraitSnowCap.style.width = `${Math.round(drawW)}px`;
-        portraitSnowCap.style.top = `${Math.round(pr.height - drawH)}px`;
+        const topPx = Math.round(pr.height - drawH);
+        if (portraitSnowCap) {
+          portraitSnowCap.style.width = `${Math.round(drawW)}px`;
+          portraitSnowCap.style.top = `${topPx}px`;
+        }
+        if (portraitBreathAnchor) {
+          portraitBreathAnchor.style.width = `${Math.round(drawW)}px`;
+          portraitBreathAnchor.style.height = `${Math.round(drawH)}px`;
+          portraitBreathAnchor.style.top = `${topPx}px`;
+        }
       };
       syncPortraitSnowCapPos();
       if (heroPortraitImg) {
@@ -15925,11 +16141,66 @@
         else heroPortraitImg.addEventListener('load', syncPortraitSnowCapPos, { once: true });
       }
       window.addEventListener('resize', syncPortraitSnowCapPos, { passive: true });
-      shakePortraitSnow = makeSnowShakable(portraitSnowCap, () => {
-        if (!portraitSnowCap) return null;
-        const r = portraitSnowCap.getBoundingClientRect();
-        return { left: r.left + 6, top: r.top + 6, width: Math.max(40, r.width - 12) };
-      }, 13);
+      shakePortraitSnow = makeSnowShakable(
+        portraitSnowCap,
+        () => {
+          if (!portraitSnowCap) return null;
+          const r = portraitSnowCap.getBoundingClientRect();
+          return { left: r.left + 6, top: r.top + 6, width: Math.max(40, r.width - 12) };
+        },
+        13,
+        () => !portraitStageForSnow || !(
+          portraitStageForSnow.classList.contains('is-dragging')
+          || portraitStageForSnow.classList.contains('is-rotating')
+          || portraitStageForSnow.classList.contains('is-inverted')
+          || portraitStageForSnow.classList.contains('is-backflip')
+          || portraitStageForSnow.classList.contains('is-dizzy')
+        )
+      );
+
+      // 冬夜呼吸白雾：圣诞模式下小猫与首页幻末立绘每隔几秒轻轻呼出一缕极淡像素白气
+      const schedulePortraitBreath = () => {
+        const delay = 4800 + Math.random() * 3600;
+        setTimeout(() => {
+          if (portraitBreathAnchor && portraitStageForSnow && !document.hidden && !isDossierOpen()
+            && document.body.classList.contains('is-christmas')
+            && !(portraitStageForSnow.classList.contains('is-dragging')
+              || portraitStageForSnow.classList.contains('is-rotating')
+              || portraitStageForSnow.classList.contains('is-inverted')
+              || portraitStageForSnow.classList.contains('is-backflip')
+              || portraitStageForSnow.classList.contains('is-dizzy'))) {
+            const pr = portraitBreathAnchor.getBoundingClientRect();
+            if (pr.width > 0 && pr.bottom > 70 && pr.top < window.innerHeight) {
+              const puff = document.createElement('span');
+              puff.className = 'portrait-breath';
+              portraitBreathAnchor.appendChild(puff);
+              setTimeout(() => puff.remove(), 1800);
+            }
+          }
+          schedulePortraitBreath();
+        }, delay);
+      };
+      schedulePortraitBreath();
+
+      const catBtnForBreath = document.getElementById('catButton');
+      const scheduleCatBreath = () => {
+        const isNap = catBtnForBreath && catBtnForBreath.classList.contains('is-sleeping');
+        const delay = isNap ? (2900 + Math.random() * 1700) : (4600 + Math.random() * 3400);
+        setTimeout(() => {
+          if (catBtnForBreath && !document.hidden && !isDossierOpen()
+            && document.body.classList.contains('is-christmas')
+            && !catBtnForBreath.classList.contains('is-portal-away')
+            && !catBtnForBreath.classList.contains('is-dragging')
+            && !catBtnForBreath.classList.contains('is-sulky')) {
+            const puff = document.createElement('span');
+            puff.className = 'cat-breath';
+            catBtnForBreath.appendChild(puff);
+            setTimeout(() => puff.remove(), 1600);
+          }
+          scheduleCatBreath();
+        }, delay);
+      };
+      scheduleCatBreath();
 
       // 光标/手指划过顶部圣诞彩灯串时像拨风铃琴弦一样叮咚作响（灯带保持静止不晃动）；划过最左端双金铃铛则响起叮铃铃并刮起 3 秒雪风
       let lastGarlandChimeAt = 0;
