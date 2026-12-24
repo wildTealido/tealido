@@ -5939,6 +5939,10 @@
 
       window.addEventListener('pointermove', (e) => {
         if (catPointerId === null || e.pointerId !== catPointerId) return;
+        if (e.pointerType === 'mouse' && (e.buttons & 1) === 0) {
+          endCatDrag(e);
+          return;
+        }
         const dx = e.clientX - catStartX;
         const dy = e.clientY - catStartY;
         const dragThreshold = e.pointerType === 'touch' ? 8 : 6;
@@ -8326,6 +8330,10 @@
 
         const onMove = (ev) => {
           if (chipPointerId === null || ev.pointerId !== chipPointerId) return;
+          if (ev.pointerType === 'mouse' && (ev.buttons & 1) === 0) {
+            onUp(ev);
+            return;
+          }
           cx = clamp(ev.clientX, 36, window.innerWidth - 36);
           cy = clamp(ev.clientY, 24, window.innerHeight - 24);
           chip.style.left = `${cx.toFixed(1)}px`;
@@ -8447,8 +8455,12 @@
           window.removeEventListener('touchmove', onChipTouchMove);
           window.removeEventListener('pointerup', onUp);
           window.removeEventListener('pointercancel', onUp);
+          window.removeEventListener('blur', onChipBlur);
+          chip.removeEventListener('lostpointercapture', onUp);
           chip.remove();
         };
+
+        const onChipBlur = () => onUp();
 
         const onChipTouchMove = (ev) => {
           if (chipPointerId !== null) ev.preventDefault();
@@ -8478,6 +8490,8 @@
         window.addEventListener('touchmove', onChipTouchMove, { passive: false });
         window.addEventListener('pointerup', onUp);
         window.addEventListener('pointercancel', onUp);
+        window.addEventListener('blur', onChipBlur);
+        chip.addEventListener('lostpointercapture', onUp);
         armMeltTimers(initialLifeMs, ignoreInitialSolar);
         return chipCtrl;
       };
@@ -8653,6 +8667,10 @@
 
         const onMove = (ev) => {
           if (ptrId === null || ev.pointerId !== ptrId) return;
+          if (ev.pointerType === 'mouse' && (ev.buttons & 1) === 0) {
+            onUp(ev);
+            return;
+          }
           cx = clamp(ev.clientX, 36, window.innerWidth - 36);
           cy = clamp(ev.clientY, 24, window.innerHeight - 24);
           chip.style.left = `${cx.toFixed(1)}px`;
@@ -8773,8 +8791,12 @@
           window.removeEventListener('touchmove', onScalTouchMove);
           window.removeEventListener('pointerup', onUp);
           window.removeEventListener('pointercancel', onUp);
+          window.removeEventListener('blur', onScalBlur);
+          chip.removeEventListener('lostpointercapture', onUp);
           chip.remove();
         };
+
+        const onScalBlur = () => onUp();
 
         const onScalTouchMove = (ev) => {
           if (ptrId !== null) ev.preventDefault();
@@ -8792,7 +8814,7 @@
           activeIcecreamChipDragging = true;
           startDragY = ev.clientY;
           const scroller = document.scrollingElement || document.documentElement;
-          // 无论雪人是否在当前视口内，允许继续向上拖动较长距离（越过栖息地与小灯泡之间）后再滚到顶部；短距离追雪人时仍会触发雪人逃避
+          // 无论雪人是否在当前视口内，允许继续向上拖动到圣诞树 / 幻末图鉴下方后再滚到顶部；短距离追雪人或拖进栖息地卡片时不会误触滚屏
           canJumpTop = scroller.scrollTop > 4;
           jumpedTop = false;
           chip.classList.add('is-dragging');
@@ -8802,6 +8824,8 @@
         window.addEventListener('touchmove', onScalTouchMove, { passive: false });
         window.addEventListener('pointerup', onUp);
         window.addEventListener('pointercancel', onUp);
+        window.addEventListener('blur', onScalBlur);
+        chip.addEventListener('lostpointercapture', onUp);
         armTimers(initialLifeMs);
       };
 
@@ -11149,7 +11173,7 @@
         const n = Number(previewLvl);
         if (Number.isInteger(n) && n >= 0 && n <= 4) {
           setObservationPreview(n);
-          logAbnormality('T-01-03 观测等级', `正在预览 PC 端右上角「观察等级 ${n}」（输入 observe("auto") 恢复自动）`);
+          logAbnormality('T-01-03 观测等级', `正在预览首屏「观察等级 ${n}」（输入 observe("auto") 恢复自动）`);
           return `观察等级 ${n}`;
         }
       }
@@ -15171,9 +15195,14 @@
         const onGiftTouchMove = (ev) => {
           if (giftPointerId !== null) ev.preventDefault();
         };
+        const onGiftBlur = () => onGiftUp();
 
         const onGiftMove = (ev) => {
           if (giftPointerId === null || ev.pointerId !== giftPointerId) return;
+          if (ev.pointerType === 'mouse' && (ev.buttons & 1) === 0) {
+            onGiftUp(ev);
+            return;
+          }
           const dx = ev.clientX - giftStartX;
           const dy = ev.clientY - giftStartY;
           if (!giftMoved) {
@@ -15236,6 +15265,8 @@
           window.removeEventListener('touchmove', onGiftTouchMove);
           window.removeEventListener('pointerup', onGiftUp);
           window.removeEventListener('pointercancel', onGiftUp);
+          window.removeEventListener('blur', onGiftBlur);
+          xmasGiftBtn.removeEventListener('lostpointercapture', onGiftUp);
 
           // 仅点击（未拖动）：既不触发圣诞树切换，也不把已拖出的礼物弹回原位
           if (!giftMoved) return;
@@ -15337,6 +15368,8 @@
           window.addEventListener('touchmove', onGiftTouchMove, { passive: false });
           window.addEventListener('pointerup', onGiftUp);
           window.addEventListener('pointercancel', onGiftUp);
+          window.addEventListener('blur', onGiftBlur);
+          xmasGiftBtn.addEventListener('lostpointercapture', onGiftUp);
         });
       }
 
