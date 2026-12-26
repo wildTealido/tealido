@@ -7045,7 +7045,7 @@
       };
     }
 
-    // 北京时间（UTC+8）每年1月3日一整天：首屏先显示默认幻末大图（点击后切换为生日专属大图并弹出AI生成吐槽），并在幻末资讯中新增“祝幻末酱生日快乐！”
+    // 北京时间（UTC+8）每年1月3日一整天：首屏先显示默认幻末大图（点击后切换为生日专属大图并弹出AI生成吐槽，6秒后自动切回默认大图），并在幻末资讯中新增“祝幻末酱生日快乐！”
     const ticker = document.getElementById('tickerTrack');
     const heroPortrait = document.getElementById('heroPortrait');
     const bjNow = new Date(Date.now() + 8 * 3600 * 1000);
@@ -7885,15 +7885,23 @@
         setTimeout(() => portraitStage.classList.remove('is-scallion-returning'), 440);
       };
 
-      let jan3AiNoteShown = false;
       let jan3BirthdayPortraitShown = false;
+      let jan3BirthdayRevertTimer = null;
+      const revertJan3BirthdayPortrait = () => {
+        if (jan3BirthdayRevertTimer) {
+          clearTimeout(jan3BirthdayRevertTimer);
+          jan3BirthdayRevertTimer = null;
+        }
+        jan3BirthdayPortraitShown = false;
+        if (heroPortrait && !heroPortrait.src.endsWith('assets/tealido-normal.png')) {
+          heroPortrait.src = 'assets/tealido-normal.png';
+        }
+      };
       const attachBirthdayPortraitFallback = () => {
         if (heroPortrait.dataset.bdayErrBound === '1') return;
         heroPortrait.dataset.bdayErrBound = '1';
         heroPortrait.addEventListener('error', () => {
-          if (!heroPortrait.src.endsWith('assets/tealido-normal.png')) {
-            heroPortrait.src = 'assets/tealido-normal.png';
-          }
+          revertJan3BirthdayPortrait();
         });
       };
       heroPortrait.addEventListener('click', () => {
@@ -7919,14 +7927,15 @@
           mobileTapStreak = 0;
           playPortraitAnim('is-poked', 380);
         }
-        // 1 月 3 日（幻末生日）：首屏默认显示普通立绘，首次点击幻末大图后切换为生日专属大图并显示 AI 生成吐槽（仅触发一次，避免连续重复）
-        if (isTealidoBirthday() && (!jan3BirthdayPortraitShown || !jan3AiNoteShown)) {
-          if (!jan3BirthdayPortraitShown) {
-            jan3BirthdayPortraitShown = true;
-            attachBirthdayPortraitFallback();
-            heroPortrait.src = 'assets/tealido-birthday.png';
-          }
-          jan3AiNoteShown = true;
+        // 1 月 3 日（幻末生日）：首屏默认显示普通立绘，点击后切换为生日专属大图并显示 AI 生成吐槽，6 秒后自动切回默认立绘（切回后再次点击可重新触发）
+        if (isTealidoBirthday() && !jan3BirthdayPortraitShown) {
+          jan3BirthdayPortraitShown = true;
+          attachBirthdayPortraitFallback();
+          heroPortrait.src = 'assets/tealido-birthday.png';
+          if (jan3BirthdayRevertTimer) clearTimeout(jan3BirthdayRevertTimer);
+          jan3BirthdayRevertTimer = setTimeout(() => {
+            revertJan3BirthdayPortrait();
+          }, 6000);
           showPortraitBubble('不会画画就先用ai生成一张了(._.)', 2600);
           return;
         }
