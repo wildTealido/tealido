@@ -7045,7 +7045,7 @@
       };
     }
 
-    // 北京时间（UTC+8）每年1月3日一整天：切换生日专属大图并在幻末资讯中新增“祝幻末酱生日快乐！”
+    // 北京时间（UTC+8）每年1月3日一整天：首屏先显示默认幻末大图（点击后切换为生日专属大图并弹出AI生成吐槽），并在幻末资讯中新增“祝幻末酱生日快乐！”
     const ticker = document.getElementById('tickerTrack');
     const heroPortrait = document.getElementById('heroPortrait');
     const bjNow = new Date(Date.now() + 8 * 3600 * 1000);
@@ -7886,6 +7886,16 @@
       };
 
       let jan3AiNoteShown = false;
+      let jan3BirthdayPortraitShown = false;
+      const attachBirthdayPortraitFallback = () => {
+        if (heroPortrait.dataset.bdayErrBound === '1') return;
+        heroPortrait.dataset.bdayErrBound = '1';
+        heroPortrait.addEventListener('error', () => {
+          if (!heroPortrait.src.endsWith('assets/tealido-normal.png')) {
+            heroPortrait.src = 'assets/tealido-normal.png';
+          }
+        });
+      };
       heroPortrait.addEventListener('click', () => {
         if (suppressClick) return;
         if (isPortraitBrainFrozen) {
@@ -7909,8 +7919,13 @@
           mobileTapStreak = 0;
           playPortraitAnim('is-poked', 380);
         }
-        // 1 月 3 日（幻末生日）：点击幻末大图仅显示一次该吐槽，避免连续重复显示
-        if (isTealidoBirthday() && !jan3AiNoteShown) {
+        // 1 月 3 日（幻末生日）：首屏默认显示普通立绘，首次点击幻末大图后切换为生日专属大图并显示 AI 生成吐槽（仅触发一次，避免连续重复）
+        if (isTealidoBirthday() && (!jan3BirthdayPortraitShown || !jan3AiNoteShown)) {
+          if (!jan3BirthdayPortraitShown) {
+            jan3BirthdayPortraitShown = true;
+            attachBirthdayPortraitFallback();
+            heroPortrait.src = 'assets/tealido-birthday.png';
+          }
           jan3AiNoteShown = true;
           showPortraitBubble('不会画画就先用ai生成一张了(._.)', 2600);
           return;
@@ -9708,12 +9723,9 @@
     const isBirthdayToday = isTealidoBirthday();
     if (isBirthdayToday) {
       if (heroPortrait) {
-        heroPortrait.addEventListener('error', () => {
-          if (!heroPortrait.src.endsWith('assets/tealido-normal.png')) {
-            heroPortrait.src = 'assets/tealido-normal.png';
-          }
-        }, { once: true });
-        heroPortrait.src = 'assets/tealido-birthday.png';
+        // 1 月 3 日首屏保持显示当前普通立绘，后台预加载生日图以便点击后瞬切
+        const preloadBirthdayPortrait = new Image();
+        preloadBirthdayPortrait.src = 'assets/tealido-birthday.png';
       }
       const bdayItem = document.createElement('div');
       bdayItem.className = 'ticker-item';
@@ -14152,17 +14164,70 @@
 
       // 1 月 3 日专属：像素八音盒版《生日快乐歌》+ 彩色纸屑庆祝
       let pendingBirthdayAutoPlay = false;
+      let birthdayAudioStateCtx = null;
+      const BIRTHDAY_UNLOCK_EVENTS = ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'];
+      const onBirthdayAudioStateChange = () => {
+        if (!pendingBirthdayAutoPlay) return;
+        if (!isTealidoBirthday() && !isNov24Birthday()) {
+          clearPendingBirthdayAutoPlay();
+          return;
+        }
+        if (birthdayAudioStateCtx && birthdayAudioStateCtx.state === 'running') {
+          startBirthdayMusicBox();
+        }
+      };
       const clearPendingBirthdayAutoPlay = () => {
         if (!pendingBirthdayAutoPlay) return;
         pendingBirthdayAutoPlay = false;
-        window.removeEventListener('pointerdown', onFirstBirthdayGesture, true);
-        window.removeEventListener('keydown', onFirstBirthdayGesture, true);
+        BIRTHDAY_UNLOCK_EVENTS.forEach((evt) => {
+          window.removeEventListener(evt, onFirstBirthdayGesture, true);
+        });
+        if (birthdayAudioStateCtx) {
+          birthdayAudioStateCtx.removeEventListener('statechange', onBirthdayAudioStateChange);
+          birthdayAudioStateCtx = null;
+        }
       };
       const onFirstBirthdayGesture = (ev) => {
+        if (!pendingBirthdayAutoPlay) return;
+        if (ev && ev.target && ev.target.closest && ev.target.closest('#xmasGreeting')) {
+          clearPendingBirthdayAutoPlay();
+          return;
+        }
+        if (!isTealidoBirthday() && !isNov24Birthday()) {
+          clearPendingBirthdayAutoPlay();
+          return;
+        }
+        const ctx = unlockSharedAudio();
+        if (!ctx || ctx.state === 'running') {
+          startBirthdayMusicBox();
+        } else {
+          ctx.resume().then(() => {
+            if (pendingBirthdayAutoPlay && ctx.state === 'running') {
+              startBirthdayMusicBox();
+            }
+          }).catch(() => {});
+        }
+      };
+      const armBirthdayAutoPlay = () => {
         clearPendingBirthdayAutoPlay();
-        if (ev && ev.target && ev.target.closest && ev.target.closest('#xmasGreeting')) return;
-        if (!isTealidoBirthday() && !isNov24Birthday()) return;
-        startBirthdayMusicBox();
+        const ctx = getSharedAudioCtx();
+        if (ctx && ctx.state === 'running') {
+          startBirthdayMusicBox();
+          return;
+        }
+        pendingBirthdayAutoPlay = true;
+        BIRTHDAY_UNLOCK_EVENTS.forEach((evt) => {
+          window.addEventListener(evt, onFirstBirthdayGesture, { capture: true, passive: true });
+        });
+        if (ctx) {
+          birthdayAudioStateCtx = ctx;
+          ctx.addEventListener('statechange', onBirthdayAudioStateChange);
+          ctx.resume().then(() => {
+            if (pendingBirthdayAutoPlay && ctx.state === 'running') {
+              startBirthdayMusicBox();
+            }
+          }).catch(() => {});
+        }
       };
 
       startBirthdayMusicBox = (restOnly = false) => {
@@ -14237,23 +14302,14 @@
         }, 280);
       }
       if (isTealidoBirthday() || isNov24Birthday()) {
-        // 1 月 3 日（幻末的生日）/ 11 月 24 日（作者的生日）打开或刷新页面尝试直接播放《生日快乐歌》；若受浏览器自动播放策略限制，则在首次轻点/按键瞬间自动响起
-        const ctx = getSharedAudioCtx();
-        if (ctx && ctx.state === 'running') {
-          startBirthdayMusicBox();
-        } else {
-          pendingBirthdayAutoPlay = true;
-          window.addEventListener('pointerdown', onFirstBirthdayGesture, { capture: true, passive: true });
-          window.addEventListener('keydown', onFirstBirthdayGesture, { capture: true, passive: true });
-          if (ctx) {
-            ctx.resume().then(() => {
-              if (pendingBirthdayAutoPlay && ctx.state === 'running') {
-                startBirthdayMusicBox();
-              }
-            }).catch(() => {});
-          }
-        }
+        // 1 月 3 日（幻末的生日）/ 11 月 24 日（作者的生日）打开或刷新页面尝试直接播放《生日快乐歌》；若受浏览器自动播放策略限制，则在首次轻点/按键解锁音频瞬间自动响起
+        armBirthdayAutoPlay();
       }
+      window.addEventListener('pageshow', (ev) => {
+        if (ev.persisted && (isTealidoBirthday() || isNov24Birthday())) {
+          armBirthdayAutoPlay();
+        }
+      });
 
       let birthdayMelodyCooldownUntil = 0;
       window.addEventListener('keydown', (e) => {
@@ -16504,7 +16560,7 @@
       syncPortraitSnowCapPos();
       if (heroPortraitImg) {
         if (heroPortraitImg.complete) syncPortraitSnowCapPos();
-        else heroPortraitImg.addEventListener('load', syncPortraitSnowCapPos, { once: true });
+        heroPortraitImg.addEventListener('load', syncPortraitSnowCapPos);
       }
       window.addEventListener('resize', syncPortraitSnowCapPos, { passive: true });
       shakePortraitSnow = makeSnowShakable(
